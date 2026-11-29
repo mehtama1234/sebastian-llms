@@ -78,3 +78,7 @@ The repo already has one strong execution target:
 So the first practical use of this topic is:
 
 build an eval layer that can grade `coding-agent-v1` and future agents at the tool-call, trace, and end-to-end outcome levels.
+
+## Implementation Package
+
+- [`../code/`](../code/README.md) (`agent_evals`): standalone zero-dependency Python 3.11+ package implementing trace schema validation, 9-mode trace grading, unbiased `pass@k` / `pass^k`, Cohen's $\kappa$ calibration, a 5-attack-class red-team suite, and a bounded self-evolving harness optimizer.

@@ -57,6 +57,10 @@ def rotate_half(x: Tensor) -> Tensor:
 
 def apply_rope(x: Tensor, rope_cache: RopeCache, *, offset: int = 0) -> Tensor:
     seq_len = x.shape[-2]
+    if offset < 0 or offset + seq_len > rope_cache.cos.shape[0]:
+        raise ValueError(
+            f"RoPE range [{offset}, {offset + seq_len}) exceeds cache length {rope_cache.cos.shape[0]}"
+        )
     cos = rope_cache.cos[offset : offset + seq_len].to(dtype=x.dtype, device=x.device)
     sin = rope_cache.sin[offset : offset + seq_len].to(dtype=x.dtype, device=x.device)
     cos = cos.unsqueeze(0).unsqueeze(0)
@@ -74,6 +78,51 @@ class Qwen3MLP(nn.Module):
 
     def forward(self, x: Tensor) -> Tensor:
         return self.down_proj(self.act(self.gate_proj(x)) * self.up_proj(x))
+
+
+class KVCache:
+    """Per-layer GQA key/value cache storing un-repeated KV tensors.
+
+    Each cached layer entry is a ``(k, v)`` pair of shape
+    ``(batch, num_key_value_heads, cached_len, head_dim)``.
+    """
+
+    def __init__(self, num_layers: int) -> None:
+        if num_layers <= 0:
+            raise ValueError(f"num_layers must be positive, got {num_layers}")
+        self.num_layers = num_layers
+        self._layers: list[tuple[Tensor, Tensor] | None] = [None] * num_layers
+
+    @property
+    def seq_len(self) -> int:
+        first = self._layers[0]
+        if first is None:
+            return 0
+        return int(first[0].shape[2])
+
+    @property
+    def offset(self) -> int:
+        return self.seq_len
+
+    def get(self, layer_idx: int) -> tuple[Tensor, Tensor] | None:
+        if layer_idx < 0 or layer_idx >= self.num_layers:
+            raise IndexError(f"layer_idx {layer_idx} out of range [0, {self.num_layers})")
+        return self._layers[layer_idx]
+
+    def update(self, layer_idx: int, k: Tensor, v: Tensor) -> tuple[Tensor, Tensor]:
+        if layer_idx < 0 or layer_idx >= self.num_layers:
+            raise IndexError(f"layer_idx {layer_idx} out of range [0, {self.num_layers})")
+        existing = self._layers[layer_idx]
+        if existing is None:
+            updated = (k, v)
+        else:
+            prev_k, prev_v = existing
+            updated = (torch.cat((prev_k, k), dim=2), torch.cat((prev_v, v), dim=2))
+        self._layers[layer_idx] = updated
+        return updated
+
+    def reset(self) -> None:
+        self._layers = [None] * self.num_layers
 
 
 class GroupedQueryAttention(nn.Module):
@@ -113,6 +162,8 @@ class GroupedQueryAttention(nn.Module):
         rope_cache: RopeCache,
         attention_mask: Tensor | None = None,
         offset: int = 0,
+        kv_cache: KVCache | None = None,
+        layer_idx: int | None = None,
     ) -> Tensor:
         q = self._reshape_q(self.q_proj(x))
         k = self._reshape_kv(self.k_proj(x))
@@ -123,6 +174,11 @@ class GroupedQueryAttention(nn.Module):
 
         q = apply_rope(q, rope_cache, offset=offset)
         k = apply_rope(k, rope_cache, offset=offset)
+
+        if kv_cache is not None:
+            if layer_idx is None:
+                raise ValueError("layer_idx must be provided when kv_cache is used")
+            k, v = kv_cache.update(layer_idx, k, v)
 
         if self.group_size > 1:
             k = k.repeat_interleave(self.group_size, dim=1)
@@ -154,12 +210,16 @@ class Qwen3DecoderLayer(nn.Module):
         rope_cache: RopeCache,
         attention_mask: Tensor | None = None,
         offset: int = 0,
+        kv_cache: KVCache | None = None,
+        layer_idx: int | None = None,
     ) -> Tensor:
         x = x + self.self_attn(
             self.input_layernorm(x),
             rope_cache=rope_cache,
             attention_mask=attention_mask,
             offset=offset,
+            kv_cache=kv_cache,
+            layer_idx=layer_idx,
         )
         x = x + self.mlp(self.post_attention_layernorm(x))
         return x

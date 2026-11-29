@@ -55,6 +55,9 @@ arch-adv-training-followup-assessment = "arch_adv_2026.training_followup_assessm
 arch-adv-decision-stack = "arch_adv_2026.decision_stack:main"
 arch-adv-decision-stack-validate = "arch_adv_2026.decision_stack_validate:main"
 arch-adv-benchmark-matrix = "arch_adv_2026.benchmark_matrix:main"
+arch-adv-2026-mla = "arch_adv_2026.mla:main"
+arch-adv-2026-dsa-indexer = "arch_adv_2026.dsa_indexer:main"
+arch-adv-2026-moe-hybrid = "arch_adv_2026.moe_and_hybrid:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}

@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rlvr-grpo-lab"
+version = "0.1.0"
+description = "From-scratch RLVR / GRPO / Dr. GRPO / DAPO trainer and real test-time scaling lab in pure NumPy."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.24.0"]
+
+[project.scripts]
+rlvr-grpo-lab = "rlvr_grpo_lab.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
