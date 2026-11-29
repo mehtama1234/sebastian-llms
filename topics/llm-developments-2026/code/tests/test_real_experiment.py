@@ -82,10 +82,10 @@ def test_real_experiment_supports_repo_retrieval():
     }
     assert "architecture-advances-2026/docs/compressed-attention-promotion-goal.md" in retrieved["topics.inspect.deepseek_architecture_lane"]
     assert "architecture-advances-2026/docs/compressed-attention-promotion-goal.md" in retrieved["topics.inspect.architecture_runtime_entrypoints"]
-    assert retrieved["topics.inspect.real_indexer_bridge"] == [
+    assert set(retrieved["topics.inspect.real_indexer_bridge"]) == {
         "architecture-advances-2026/code/src/arch_adv_2026/real_indexer_vs_attention.py",
         "architecture-advances-2026/projects/indexer-vs-attention-goal.md",
-    ]
+    }
     assert "llm-developments-2026/projects/experiment-findings.md" in retrieved["topics.inspect.policy_memo_runtime_update"]
     assert "architecture-advances-2026/docs/compressed-attention.md" in retrieved["topics.inspect.attention_budgeting_connection"]
 

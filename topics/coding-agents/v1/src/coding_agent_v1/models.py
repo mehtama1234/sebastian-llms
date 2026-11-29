@@ -66,6 +66,7 @@ class SessionEvent:
     kind: str
     message: str
     created_at: datetime = field(default_factory=utc_now)
+    ok: bool | None = None
 
 
 @dataclass(slots=True)

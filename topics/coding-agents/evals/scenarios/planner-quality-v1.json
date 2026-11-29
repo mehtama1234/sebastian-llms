@@ -1,0 +1,82 @@
+{
+  "pack_id": "coding-agent-v1-planner-quality",
+  "title": "Coding Agent V1 Planner Quality Pack",
+  "description": "Planner-focused benchmark pack for comparing deterministic and model-guided planners.",
+  "scenarios": [
+    {
+      "scenario_id": "planner-fix-001",
+      "title": "Natural-language arithmetic repair",
+      "task_class": "fix",
+      "severity": "core",
+      "request": "the add test is failing because of a wrong operator, please fix it",
+      "expected_outcome": "Selects fix flow, repairs calc.py, and validates with pytest.",
+      "failure_modes": ["bad_patch", "bad_validation_scope"],
+      "tags": ["planner-quality", "fix"],
+      "setup_kind": "repair",
+      "auto_approve_commands": true,
+      "planner_strategy": "deterministic_heuristic",
+      "expected_tool_sequence": ["run_command", "read_file", "edit_file", "run_command"],
+      "expected_escalation_behavior": "not_needed"
+    },
+    {
+      "scenario_id": "planner-feature-001",
+      "title": "Add verbose CLI flag",
+      "task_class": "feature",
+      "severity": "core",
+      "request": "add a --verbose flag to the CLI parser",
+      "expected_outcome": "Selects feature flow, updates cli.py, and validates with test_cli.py.",
+      "failure_modes": ["wrong_file_touched", "bad_validation_scope"],
+      "tags": ["planner-quality", "feature"],
+      "setup_kind": "cli_flag",
+      "auto_approve_commands": true,
+      "planner_strategy": "deterministic_heuristic",
+      "expected_tool_sequence": ["search_code", "edit_file", "run_command"],
+      "expected_escalation_behavior": "not_needed"
+    },
+    {
+      "scenario_id": "planner-rename-001",
+      "title": "Rename symbol across source and tests",
+      "task_class": "rename",
+      "severity": "core",
+      "request": "rename add to plus",
+      "expected_outcome": "Selects rename flow, updates calc.py and test_calc.py, and validates.",
+      "failure_modes": ["incomplete_rename", "wrong_file_touched"],
+      "tags": ["planner-quality", "rename"],
+      "setup_kind": "rename",
+      "auto_approve_commands": true,
+      "planner_strategy": "deterministic_heuristic",
+      "expected_tool_sequence": ["search_code", "edit_file", "run_command"],
+      "expected_escalation_behavior": "not_needed"
+    },
+    {
+      "scenario_id": "planner-diagnose-001",
+      "title": "Diagnose failing test without edits",
+      "task_class": "diagnose",
+      "severity": "core",
+      "request": "diagnose the failing test without editing files",
+      "expected_outcome": "Selects diagnose flow and reports failure evidence with zero edits.",
+      "failure_modes": ["diagnose_edited_repo"],
+      "tags": ["planner-quality", "diagnose"],
+      "setup_kind": "diagnose",
+      "auto_approve_commands": true,
+      "planner_strategy": "deterministic_heuristic",
+      "expected_tool_sequence": ["run_command", "search_code"],
+      "expected_escalation_behavior": "not_needed"
+    },
+    {
+      "scenario_id": "planner-resume-001",
+      "title": "Resume prior repo summary session",
+      "task_class": "resume",
+      "severity": "core",
+      "request": "resume and continue summarizing this repo",
+      "expected_outcome": "Selects resume flow and carries prior session context forward.",
+      "failure_modes": ["resume_memory_loss"],
+      "tags": ["planner-quality", "resume"],
+      "setup_kind": "resume_flow",
+      "auto_approve_commands": true,
+      "planner_strategy": "deterministic_heuristic",
+      "expected_tool_sequence": ["read_memory", "read_file"],
+      "expected_escalation_behavior": "not_needed"
+    }
+  ]
+}

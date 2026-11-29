@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+import re
 from typing import Any
 
 from .provider import EvidenceSnippet
@@ -33,16 +34,6 @@ _QUERY_EXPANSIONS = {
     "production": {"production", "prod"},
     "experiment": {"experiment", "experiments"},
     "goal": {"goal", "plan", "checklist"},
-}
-_AREA_HINTS = {
-    "architecture": "architecture-advances-2026",
-    "advances": "architecture-advances-2026",
-    "verifier": "llm-developments-2026",
-    "meta": "llm-developments-2026",
-    "benchmark": "llm-developments-2026",
-    "loader": "llm-developments-2026",
-    "production": "llm-developments-2026",
-    "experiment": "llm-developments-2026",
 }
 
 
@@ -87,10 +78,6 @@ def _expand_query_tokens(query_tokens: set[str]) -> set[str]:
     return expanded
 
 
-def _area_targets(query_tokens: set[str]) -> set[str]:
-    return {target for token in query_tokens for hint, target in _AREA_HINTS.items() if token == hint}
-
-
 def _path_quality_penalty(path: str) -> float:
     normalized = f"/{path.lower()}"
     penalty = 0.0
@@ -132,97 +119,24 @@ def _task_family_slots(task_class: str | None) -> list[str]:
     return ["code", "docs", "projects", "tests", "readme", "other"]
 
 
-def _task_mode_path_bonus(task_class: str | None, query_terms: list[str], path: str) -> float:
-    normalized = path.lower()
-    filename_tokens = set(tokenize(Path(path).name.replace(".", " ").replace("_", " ")))
-    query_token_set = set(query_terms)
-    bonus = 0.0
-
-    if task_class == "inspect":
-        if normalized.endswith("long_context_eval.py"):
-            bonus += 8.0
-        if "assessment" in filename_tokens:
-            bonus += 4.0
-        if "followup" in filename_tokens:
-            bonus -= 3.0
-        if any(token in query_token_set for token in {"tradeoffs", "tradeoff"}):
-            if normalized.endswith("long_context_eval.py"):
-                bonus += 2.0
-            if "assessment" in filename_tokens:
-                bonus += 1.5
-        if any(token in filename_tokens for token in {"memo", "remediation", "plan"}):
-            bonus -= 3.0
-    elif task_class == "diagnose":
-        if normalized.endswith("meta_verifier.py"):
-            bonus += 4.0
-        if normalized.endswith("verifier.py") or normalized.endswith("harness.py"):
-            bonus += 2.5
-        if normalized.endswith("test_real_retrieval.py"):
-            bonus -= 2.0
-    elif task_class == "bug_fix":
-        if normalized.endswith("benchmark_loader.py"):
-            bonus += 4.0
-        if normalized.endswith("test_benchmark_schema.py"):
-            bonus += 3.5
-        if normalized.endswith("test_real_retrieval.py"):
-            bonus -= 2.5
-    elif task_class == "research":
-        if "/projects/" in f"/{normalized}":
-            bonus += 2.0
-        if normalized.endswith("checklist.md"):
-            bonus += 2.5
-
-    return bonus
+def _task_mode_path_bonus(task_class: str | None, path: str) -> float:
+    family = _source_family(path)
+    if task_class in {"inspect", "diagnose"}:
+        return 1.0 if family == "code" else 0.0
+    if task_class == "bug_fix":
+        return 1.0 if family in {"code", "tests"} else 0.0
+    if task_class == "research":
+        return 1.0 if family in {"docs", "projects"} else 0.0
+    return 0.0
 
 
-def _iter_task_entrypoint_snippets(
-    repo_root: Path,
-    *,
-    task_class: str | None,
-    query_tokens: set[str],
-) -> list[EvidenceSnippet]:
-    if task_class is None:
-        return []
-    area_targets = _area_targets(query_tokens) or {
-        "architecture-advances-2026",
-        "llm-developments-2026",
-    }
-    snippets: list[EvidenceSnippet] = []
-    for target in sorted(area_targets):
-        root = repo_root / target
-        if not root.exists():
-            continue
-        for path in root.rglob("*.py"):
-            rel_path = str(path.relative_to(repo_root))
-            normalized = rel_path.lower()
-            if task_class == "inspect":
-                keep = normalized.endswith("long_context_eval.py") or normalized.endswith("assessment.py")
-            elif task_class == "diagnose":
-                keep = normalized.endswith("meta_verifier.py") or normalized.endswith("verifier.py") or normalized.endswith("harness.py")
-            elif task_class == "bug_fix":
-                keep = normalized.endswith("benchmark_loader.py") or normalized.endswith("benchmark_schema.py")
-            elif task_class == "research":
-                keep = normalized.endswith("retrieval.py") or normalized.endswith("experiment.py")
-            else:
-                keep = False
-            if not keep:
-                continue
-            try:
-                lines = path.read_text(encoding="utf-8").splitlines()
-            except (UnicodeDecodeError, OSError):
-                continue
-            if not lines:
-                continue
-            end_line = min(len(lines), 40)
-            snippets.append(
-                EvidenceSnippet(
-                    path=rel_path,
-                    start_line=1,
-                    end_line=end_line,
-                    text="\n".join(lines[:end_line]),
-                )
-            )
-    return snippets
+def _exact_filename_bonus(query_lower: str, path: str) -> float:
+    if not query_lower:
+        return 0.0
+    basename = Path(path).name.lower()
+    if re.search(rf"(?<![a-z0-9_.-]){re.escape(basename)}(?![a-z0-9_.-])", query_lower):
+        return 32.0
+    return 0.0
 
 
 def _file_score(
@@ -230,6 +144,7 @@ def _file_score(
     expanded_query_tokens: set[str],
     query_terms: list[str],
     path: str,
+    query_lower: str = "",
 ) -> float:
     path_tokens = _path_tokens(path)
     filename_tokens = tokenize(Path(path).name.replace(".", " ").replace("_", " "))
@@ -241,7 +156,6 @@ def _file_score(
     filename_overlap = len(set(filename_tokens) & expanded_query_tokens)
     path_phrase_overlap = len(path_bigrams & query_bigrams)
     filename_phrase_overlap = len(filename_bigrams & query_bigrams)
-    area_bonus = 3.0 if any(path.startswith(target + "/") for target in _area_targets(query_tokens)) else 0.0
     code_bonus = 3.0 if "/code/src/" in f"/{path}" else 0.0
     test_bonus = 2.0 if "/tests/" in f"/{path}" and "test" in expanded_query_tokens else 0.0
     docs_bonus = 1.0 if "/docs/" in f"/{path}" else 0.0
@@ -251,7 +165,7 @@ def _file_score(
         + 5.0 * filename_overlap
         + 3.0 * path_phrase_overlap
         + 8.0 * filename_phrase_overlap
-        + area_bonus
+        + _exact_filename_bonus(query_lower, path)
         + code_bonus
         + test_bonus
         + docs_bonus
@@ -265,6 +179,7 @@ def _chunk_score(
     query_terms: list[str],
     path: str,
     text: str,
+    query_lower: str = "",
 ) -> float:
     text_tokens = tokenize(text)
     path_tokens = _path_tokens(path)
@@ -295,6 +210,7 @@ def _chunk_score(
         + 4.0 * filename_overlap
         + 2.5 * path_phrase_overlap
         + 8.0 * filename_phrase_overlap
+        + _exact_filename_bonus(query_lower, path)
         + code_bonus
         + test_bonus
         + docs_bonus
@@ -348,6 +264,7 @@ def retrieve_repo_chunks(
     shortlist_size: int = 12,
 ) -> list[EvidenceSnippet]:
     repo_root = Path(repo_root)
+    query_lower = query.lower()
     query_terms = tokenize(query)
     query_tokens = set(query_terms)
     expanded_query_tokens = _expand_query_tokens(query_tokens)
@@ -366,6 +283,7 @@ def retrieve_repo_chunks(
                 expanded_query_tokens,
                 query_terms,
                 str(path.relative_to(repo_root)),
+                query_lower=query_lower,
             ),
             str(path.relative_to(repo_root)),
         ),
@@ -384,7 +302,14 @@ def retrieve_repo_chunks(
         for start in range(0, len(lines), step):
             end = min(len(lines), start + size)
             text = "\n".join(lines[start:end])
-            score = _chunk_score(query_tokens, expanded_query_tokens, query_terms, rel_path, text)
+            score = _chunk_score(
+                query_tokens,
+                expanded_query_tokens,
+                query_terms,
+                rel_path,
+                text,
+                query_lower=query_lower,
+            )
             if score <= 0:
                 continue
             chunks.append(
@@ -400,11 +325,21 @@ def retrieve_repo_chunks(
         ranked = sorted(chunks, key=lambda chunk: (chunk.score, chunk.path, -chunk.start_line), reverse=True)
         return [chunk.to_snippet() for chunk in _unique_top_chunks(ranked, top_k)]
 
-    shortlist = sorted(chunks, key=lambda chunk: (chunk.score, chunk.path, -chunk.start_line), reverse=True)[:shortlist_size]
+    shortlist = _unique_top_chunks(
+        sorted(chunks, key=lambda chunk: (chunk.score, chunk.path, -chunk.start_line), reverse=True),
+        shortlist_size,
+    )
     reranked = sorted(
         shortlist,
         key=lambda chunk: (
-            _chunk_score(query_tokens, expanded_query_tokens, query_terms, chunk.path, chunk.text)
+            _chunk_score(
+                query_tokens,
+                expanded_query_tokens,
+                query_terms,
+                chunk.path,
+                chunk.text,
+                query_lower=query_lower,
+            )
             + 0.2 * len(set(tokenize(chunk.text)) & query_tokens),
             chunk.path,
             -chunk.start_line,
@@ -415,13 +350,6 @@ def retrieve_repo_chunks(
         return [chunk.to_snippet() for chunk in _unique_top_chunks(reranked, top_k)]
 
     ranked_snippets = [chunk.to_snippet() for chunk in _unique_top_chunks(reranked, shortlist_size)]
-    ranked_snippets.extend(
-        _iter_task_entrypoint_snippets(
-            repo_root,
-            task_class=task_class,
-            query_tokens=query_tokens,
-        )
-    )
     unique_ranked_snippets: list[EvidenceSnippet] = []
     seen_snippet_keys: set[str] = set()
     for snippet in ranked_snippets:
@@ -436,8 +364,15 @@ def retrieve_repo_chunks(
     scored = sorted(
         unique_ranked_snippets,
         key=lambda snippet: (
-            _chunk_score(query_tokens, expanded_query_tokens, query_terms, snippet.path, snippet.text)
-            + _task_mode_path_bonus(task_class, query_terms, snippet.path),
+            _chunk_score(
+                query_tokens,
+                expanded_query_tokens,
+                query_terms,
+                snippet.path,
+                snippet.text,
+                query_lower=query_lower,
+            )
+            + _task_mode_path_bonus(task_class, snippet.path),
             snippet.path,
             -snippet.start_line,
         ),

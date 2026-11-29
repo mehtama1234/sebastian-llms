@@ -358,3 +358,45 @@ def test_session_store_rejects_invalid_procedural_repair_record_status(tmp_path:
 
     with pytest.raises(ValueError, match="invalid repair status"):
         store.update_procedural_repair_status("r1", "promoted")
+
+
+def test_session_store_rejects_path_traversal_identifiers(tmp_path: Path) -> None:
+    store = SessionStore(tmp_path / "sessions")
+
+    for bad_id in ("../escape", "a/b", "a\\b", ""):
+        with pytest.raises(ValueError, match="invalid session_id"):
+            store.load(bad_id)
+        with pytest.raises(ValueError, match="invalid repair_id"):
+            store.load_procedural_repair_record(bad_id)
+        with pytest.raises(ValueError, match="invalid audit_id"):
+            store.load_procedural_repair_status_audit(bad_id)
+
+
+def test_build_compact_context_keeps_newest_items_and_rejects_negative_keep_newest(tmp_path: Path) -> None:
+    from coding_agent_v1.models import SessionRecord, WorkingMemory
+
+    store = SessionStore(tmp_path / "sessions")
+    record = SessionRecord(
+        session_id="s-newest",
+        request="test compaction",
+        workspace_root=tmp_path,
+        inspected_files=[f"file_{i}.py" for i in range(12)],
+        changed_files=[f"changed_{i}.py" for i in range(10)],
+        working_memory=WorkingMemory(
+            belief=[f"b{i}" for i in range(9)],
+            progress=[f"p{i}" for i in range(9)],
+            experience=[f"e{i}" for i in range(9)],
+        ),
+    )
+
+    artifact = store.build_compact_context_artifact(record)
+
+    assert artifact.belief == ["b3", "b4", "b5", "b6", "b7", "b8"]
+    assert artifact.progress == ["p3", "p4", "p5", "p6", "p7", "p8"]
+    assert artifact.experience == ["e3", "e4", "e5", "e6", "e7", "e8"]
+    assert artifact.inspected_files == [f"file_{i}.py" for i in range(4, 12)]
+    assert artifact.changed_files == [f"changed_{i}.py" for i in range(2, 10)]
+
+    with pytest.raises(ValueError, match="keep_newest"):
+        store.build_compact_context_prune_summary(keep_newest=-1)
+

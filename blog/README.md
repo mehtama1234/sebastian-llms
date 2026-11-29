@@ -1,6 +1,6 @@
 # Blog: building an experiment lab for 2026 LLM papers
 
-This is a plain-language series about the code in `code/llm-developments-2026/`
+This is a plain-language series about the code in `topics/llm-developments-2026/code/`
 and the experiments it runs. It starts from the question "which ideas from the
 2026 paper pile are actually worth adopting?" and ends with a harness that
 answers that question by measurement instead of taste.

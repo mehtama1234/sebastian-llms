@@ -122,6 +122,40 @@ def _causal_mask(seq_len: int) -> np.ndarray:
     return mask
 
 
+def _history_compression_causal_mask(
+    seq_len: int,
+    *,
+    recent_window: int,
+    compression_ratio: int,
+) -> np.ndarray:
+    """Return boolean mask (seq_len, memory_len) where True means masked out.
+
+    A query at position t can only attend to compressed history blocks whose
+    ending token index is <= t, and recent-window tokens at positions <= t.
+    """
+    recent = min(recent_window, seq_len)
+    old_len = max(0, seq_len - recent)
+    mem_end_positions: list[int] = []
+    for start in range(0, old_len, compression_ratio):
+        end = min(old_len, start + compression_ratio) - 1
+        mem_end_positions.append(end)
+    for pos in range(old_len, seq_len):
+        mem_end_positions.append(pos)
+    end_arr = np.asarray(mem_end_positions, dtype=np.int64)
+    q_pos = np.arange(seq_len, dtype=np.int64)[:, None]
+    return end_arr[None, :] > q_pos
+
+
+def sinkhorn_knopp(logits: np.ndarray, *, num_iters: int = 20, eps: float = 1e-8) -> np.ndarray:
+    """Project square matrices onto the Birkhoff polytope (doubly stochastic)."""
+    shifted = logits - np.max(logits, axis=-1, keepdims=True)
+    mat = np.exp(shifted)
+    for _ in range(num_iters):
+        mat = mat / (mat.sum(axis=-1, keepdims=True) + eps)
+        mat = mat / (mat.sum(axis=-2, keepdims=True) + eps)
+    return mat
+
+
 def _estimate_kv_cache_bytes(config: ModelConfig, batch_size: int, seq_len: int, owner_cache_count: int) -> int:
     cached_tokens = _effective_history_tokens(config, seq_len)
     return batch_size * owner_cache_count * config.n_kv_heads * cached_tokens * _effective_head_dim(config, seq_len) * 2 * 4
@@ -242,9 +276,6 @@ def prepare_numeric_demo(
         ple_gate_proj = rng.normal(0.0, 0.02, size=(config.d_model, config.d_model)).astype(np.float32)
         token_ids = rng.integers(0, config.vocab_size, size=(batch_size, seq_len))
 
-    cached_k: list[np.ndarray | None] = [None] * config.n_layers
-    cached_v: list[np.ndarray | None] = [None] * config.n_layers
-    layer_means: list[float] = []
     estimated_flops = estimate_numeric_flops(config, batch_size=batch_size, seq_len=seq_len)
     mhc_rank = _mhc_mix_rank(config)
     layers: list[PreparedNumericLayer] = []
@@ -275,7 +306,7 @@ def prepare_numeric_demo(
             streams = config.variant.residual_stream_count
             mix_in = rng.normal(0.0, 0.02, size=(config.d_model, streams * mhc_rank)).astype(np.float32)
             mix_out = rng.normal(0.0, 0.02, size=(streams, mhc_rank, config.d_model)).astype(np.float32)
-            gate_proj = rng.normal(0.0, 0.02, size=(config.d_model, streams)).astype(np.float32)
+            gate_proj = rng.normal(0.0, 0.02, size=(config.d_model, streams * streams)).astype(np.float32)
         layers.append(
             PreparedNumericLayer(
                 q_proj=q_proj,
@@ -306,7 +337,7 @@ def prepare_numeric_demo(
     )
 
 
-def run_prepared_numeric_demo(prepared: PreparedNumericDemo) -> NumericRunResult:
+def _forward_prepared_numeric_demo(prepared: PreparedNumericDemo) -> tuple[np.ndarray, NumericRunResult]:
     config = prepared.config
     seq_len = prepared.seq_len
     batch_size = prepared.batch_size
@@ -318,8 +349,14 @@ def run_prepared_numeric_demo(prepared: PreparedNumericDemo) -> NumericRunResult
     layer_means: list[float] = []
     estimated_kv_projection_bytes_written = 0
     mhc_rank = _mhc_mix_rank(config)
+    x_streams: np.ndarray | None = None
+    if mhc_rank is not None:
+        streams = config.variant.residual_stream_count
+        x_streams = np.repeat(x[:, :, None, :], streams, axis=2)
 
     for layer, layer_weights in zip(prepared.graph.layers, prepared.layers, strict=True):
+        if x_streams is not None:
+            x = x_streams.mean(axis=2)
         resid = x
         q_heads = layer.n_query_heads
         q_repeat = q_heads // config.n_kv_heads
@@ -357,37 +394,52 @@ def run_prepared_numeric_demo(prepared: PreparedNumericDemo) -> NumericRunResult
         v_for_q = _repeat_kv(v, q_repeat)
         memory_len = k_for_q.shape[2]
         scores = np.einsum("bhid,bhjd->bhij", q, k_for_q) / np.sqrt(attn_head_dim)
-        if memory_len == seq_len and config.variant.kind != "history_compression":
+        all_masked: np.ndarray | None = None
+        if config.variant.kind == "history_compression":
+            mask = _history_compression_causal_mask(
+                seq_len,
+                recent_window=_history_recent_window(config) or seq_len,
+                compression_ratio=_history_compression_ratio(config) or 1,
+            )
+            all_masked = mask.all(axis=-1)
+            safe_mask = mask.copy()
+            if np.any(all_masked):
+                safe_mask[all_masked, 0] = False
+            scores = np.where(safe_mask[None, None, :, :], -1.0e9, scores)
+        elif memory_len == seq_len:
             mask = _causal_mask(seq_len)
             scores = np.where(mask[None, None, :, :], -1.0e9, scores)
         scores = scores - scores.max(axis=-1, keepdims=True)
         attn = np.exp(scores)
         attn = attn / attn.sum(axis=-1, keepdims=True)
+        if all_masked is not None and np.any(all_masked):
+            attn = np.where(all_masked[None, None, :, None], 0.0, attn)
         context = np.einsum("bhij,bhjd->bhid", attn, v_for_q)
         context = context.transpose(0, 2, 1, 3).reshape(batch_size, seq_len, q_heads * attn_head_dim)
         attn_out = (context @ layer_weights.out_proj) * attn_output_scale
 
         up_x = attn_out @ layer_weights.up
         gate_x = attn_out @ layer_weights.gate
-        ff = (up_x * (1.0 / (1.0 + np.exp(-gate_x)))) @ layer_weights.down
+        silu_gate = gate_x * (1.0 / (1.0 + np.exp(-gate_x)))
+        ff = (up_x * silu_gate) @ layer_weights.down
 
         x = resid + attn_out + ff
         if config.variant.ple_enabled and prepared.ple_table is not None and prepared.ple_gate_proj is not None and prepared.token_ids is not None:
             ple_vec = prepared.ple_table[layer.index][prepared.token_ids]
             ple_gate = 1.0 / (1.0 + np.exp(-(x @ prepared.ple_gate_proj)))
             x = x + (ple_vec * ple_gate)
-        if mhc_rank is not None:
+        if mhc_rank is not None and x_streams is not None:
             if layer_weights.mix_in is None or layer_weights.mix_out is None or layer_weights.gate_proj is None:
                 raise RuntimeError(f"layer {layer.index} missing MHC weights")
-            stream_logits = x @ layer_weights.gate_proj
-            stream_logits = stream_logits - stream_logits.max(axis=-1, keepdims=True)
-            stream_weights = np.exp(stream_logits)
-            stream_weights = stream_weights / stream_weights.sum(axis=-1, keepdims=True)
             streams = config.variant.residual_stream_count
+            h_res_logits = (x @ layer_weights.gate_proj).reshape(batch_size, seq_len, streams, streams)
+            h_res = sinkhorn_knopp(h_res_logits)
+            mixed_streams = np.einsum("bsij,bsjd->bsid", h_res, x_streams)
             mixed_basis = (x @ layer_weights.mix_in).reshape(batch_size, seq_len, streams, mhc_rank)
             stream_updates = np.einsum("bsur,urd->bsud", mixed_basis, layer_weights.mix_out)
-            mhc_update = np.einsum("bsu,bsud->bsd", stream_weights, stream_updates)
-            x = x + mhc_update
+            delta = (attn_out + ff)[:, :, None, :]
+            x_streams = mixed_streams + delta + stream_updates
+            x = x_streams.mean(axis=2)
         layer_means.append(float(np.mean(x)))
 
     cache_shapes = []
@@ -398,7 +450,7 @@ def run_prepared_numeric_demo(prepared: PreparedNumericDemo) -> NumericRunResult
             cache_shapes.append(tuple(int(v) for v in cached_k[idx].shape))
 
     owner_cache_count = sum(shape is not None for shape in cache_shapes)
-    return NumericRunResult(
+    result = NumericRunResult(
         output_shape=tuple(int(v) for v in x.shape),
         cache_shapes=cache_shapes,
         owner_cache_count=owner_cache_count,
@@ -413,6 +465,12 @@ def run_prepared_numeric_demo(prepared: PreparedNumericDemo) -> NumericRunResult
         ),
         estimated_kv_projection_bytes_written=estimated_kv_projection_bytes_written,
     )
+    return x, result
+
+
+def run_prepared_numeric_demo(prepared: PreparedNumericDemo) -> NumericRunResult:
+    _, result = _forward_prepared_numeric_demo(prepared)
+    return result
 
 
 def run_numeric_demo(

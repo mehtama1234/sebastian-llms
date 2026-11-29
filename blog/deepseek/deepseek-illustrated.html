@@ -233,9 +233,11 @@ KV cache, then reconstructs what's needed later.</p>
   <text class="s" x="392" y="152">small footprint · puff back up only when reading</text>
   <text class="ac" x="392" y="186">think: vacuum-bag the clothes before they go in the suitcase</text>
 </svg>
-<figcaption><b>MLA stores a compressed memory of the past.</b> It adds one extra matrix multiply to
-reconstruct, but slashes KV-cache memory — the real bottleneck for long-context inference. DSA later
-sits <b>on top of</b> this compressed memory, so it isn't starting from an empty foundation.</figcaption>
+<figcaption><b>MLA stores a compressed memory of the past.</b> During decode, MLA uses <b>weight absorption</b>
+(folding the up-projection matrices into the query and output projections) so it can compute attention directly
+against the compressed latent cache without expanding full K/V states — paired with <b>Decoupled RoPE</b> (a
+small separate rotary key vector) so positional rotations don't block that absorption. That slashes KV-cache
+memory, the real bottleneck for long-context inference, and gives DSA a compact foundation to run on.</figcaption>
 </figure>
 
 <h2>3. The main architecture change — DSA</h2>
@@ -293,10 +295,11 @@ one that counts, and skip nearby noise. The pattern of which tokens get picked i
 </figure>
 
 <h3>How DSA works</h3>
-<p>Raschka describes two pieces: a <b>lightning indexer</b> that scores how relevant each past token is to the
-current query (a scaled dot product passed through ReLU, with per-head learned weights, computed over MLA's
-compressed representations), and a <b>token selector</b> that keeps only the top-scoring tokens (top-k, set to
-2048 in the released code). The current token then attends to just those.</p>
+<p>Raschka describes two pieces: a <b>lightning indexer</b> that projects directly from the hidden state
+<i>h</i><sub>t</sub> (not MLA's compressed <i>c</i><sup>KV</sup>) to score how relevant each past token is to
+the current query (a ReLU-activated dot product with few heads, small head dimension, per-head learned weights,
+and FP8 execution), and a <b>token selector</b> that keeps only the top-scoring tokens (top-k, set to
+2048 in the released code). Core MLA attention then attends to just those.</p>
 
 <figure>
 <svg viewBox="0 0 760 250" role="img" aria-label="DSA pipeline: indexer, selector, sparse attention">
@@ -325,12 +328,13 @@ compressed representations), and a <b>token selector</b> that keeps only the top
   <rect class="bx" x="444" y="138" width="150" height="44" rx="8"/>
   <text class="tc" x="519" y="158">attend to those</text><text class="sc" x="519" y="174">ignore the rest</text>
 
-  <rect class="bxg" x="180" y="206" width="404" height="34" rx="8"/>
-  <text class="tc" x="382" y="228">cost:  O(L²)  over everyone   →   O(L·k)  over the kept few   (k ≪ L)</text>
+  <rect class="bxg" x="120" y="206" width="520" height="34" rx="8"/>
+  <text class="tc" x="380" y="228">indexer: cheap O(L²) (FP8, tiny dim)  →  core MLA attention: O(L·k)  (k ≪ L)</text>
 </svg>
-<figcaption><b>The pipeline.</b> Score → keep the top few → attend to only those. Because the indexer scores
-using MLA's already-compressed notes, the picking itself is cheap. The bet: pick a small enough useful
-subset and you keep most of the signal while cutting the quadratic cost to linear.</figcaption>
+<figcaption><b>The pipeline.</b> Score → keep the top few → attend to only those. The Lightning Indexer still
+scores all past tokens (so total asymptotic complexity remains <b>O(L²)</b>, made cheap in practice by few
+heads, small head dimension, FP8, and ReLU), while <b>core MLA attention</b> drops from O(L²) to <b>O(L·k)</b>.
+The bet: pick a small enough useful subset and you keep most of the signal at a fraction of the compute.</figcaption>
 </figure>
 
 <div class="callout"><strong>The honest bar.</strong> DSA's goal was <b>not</b> to beat V3.1-Terminus. It was to
@@ -345,7 +349,7 @@ many past tokens, and a more expensive real-attention step that runs over only t
 <figure>
 <svg viewBox="0 0 760 220" role="img" aria-label="DSA two-stage: cheap scout then careful read">
   <rect class="bxg" x="10" y="20" width="740" height="72" rx="12"/>
-  <text class="a" x="26" y="42">STAGE 1 · cheap scout — score ALL past tokens over MLA's compressed memory</text>
+  <text class="a" x="26" y="42">STAGE 1 · cheap scout — score ALL past tokens from hidden state hₜ (tiny FP8 heads + ReLU)</text>
   <circle cx="40"  cy="74" r="6" class="dot"/><circle cx="90"  cy="74" r="6" class="dot"/>
   <circle cx="140" cy="74" r="6" class="dot"/><circle cx="190" cy="74" r="7" class="dotA"/>
   <circle cx="240" cy="74" r="6" class="dot"/><circle cx="290" cy="74" r="6" class="dot"/>
@@ -355,17 +359,18 @@ many past tokens, and a more expensive real-attention step that runs over only t
   <circle cx="640" cy="74" r="6" class="dot"/><circle cx="690" cy="74" r="6" class="dot"/>
   <path class="ln" d="M380 92 V126"/><text class="a" x="392" y="116">keep top-k (k ≈ 2048)</text>
   <rect class="bxa" x="10" y="130" width="740" height="80" rx="12"/>
-  <text class="a" x="26" y="152">STAGE 2 · careful read — full attention over ONLY the chosen few</text>
+  <text class="a" x="26" y="152">STAGE 2 · careful read — core MLA attention over ONLY the chosen few</text>
   <rect class="bxd" x="620" y="169" width="110" height="34" rx="8"/><text class="w" x="675" y="191">new token</text>
   <circle cx="120" cy="186" r="7" class="dotA"/><circle cx="300" cy="186" r="7" class="dotA"/><circle cx="470" cy="186" r="7" class="dotA"/>
   <path class="ln" d="M616 182 H482"/>
   <path class="ln" d="M616 188 H312"/>
   <path class="ln" d="M616 194 H132"/>
 </svg>
-<figcaption><b>Scout, then read.</b> Stage 1 is cheap because it works over MLA's <b>compressed</b> notes — if
-the past memory were huge and raw, scoring everyone would be expensive. Stage 2 pays for real attention, but
-only over the handful that survived. So: <b>MLA gives a compressed memory of the past; DSA adds a learned
-retrieval mechanism on top of it.</b> That pairing is the real architecture story.</figcaption>
+<figcaption><b>Scout, then read.</b> Stage 1 projects lightweight query/key vectors from hidden state
+<i>h</i><sub>t</sub> and scores all past tokens in cheap FP8 with few heads and ReLU (asymptotically O(L²),
+but a tiny constant factor). Stage 2 pays for core MLA attention only over the top-k survivors (O(L·k)).
+So: <b>MLA compresses the KV cache; DSA adds a learned token-selection stage so core attention only reads
+the top-k latents.</b> That pairing is the real architecture story.</figcaption>
 </figure>
 
 <h3>Standard vs sliding window vs retrieval vs DSA</h3>
@@ -379,7 +384,7 @@ wherever it sits.</p>
 <tr><td>Standard</td><td>every earlier token</td><td>anything might matter</td><td>O(L²)</td></tr>
 <tr><td>Sliding window</td><td>the last <i>w</i> tokens</td><td>recent = relevant</td><td>O(L·w)</td></tr>
 <tr><td>Retrieval (RAG)</td><td>top documents fetched from an <i>external</i> store</td><td>the answer lives outside the context</td><td>index + fetch</td></tr>
-<tr><td>DSA</td><td>a learned handful of the model's <i>own</i> past tokens</td><td>relevance can be anywhere — learn it</td><td>O(L·k), k ≪ L</td></tr>
+<tr><td>DSA</td><td>a learned handful of the model's <i>own</i> past tokens</td><td>relevance can be anywhere — learn it</td><td>cheap O(L²) indexer + O(L·k) core MLA</td></tr>
 </tbody>
 </table>
 
@@ -611,8 +616,10 @@ refinement.</p>
 
 <h2>9. The appendix-like mHC mention</h2>
 <p>At the end there's a mention of <b>mHC</b> (manifold-constrained hyper-connections). This is side material,
-not the spine. The rough theme: widen the residual "pipe" into several interacting streams, with a
-norm-preserving / stability-oriented constraint on how they mix.</p>
+not the spine. The rough theme: widen the residual "pipe" into several interacting streams, and project the
+stream-mixing matrix onto the <b>Birkhoff polytope</b> (doubly stochastic matrices via Sinkhorn-Knopp) so
+mixing is <b>non-expansive</b> (spectral norm ≤ 1, forming convex combinations that preserve signal mean
+rather than amplifying activations across layers).</p>
 
 <figure>
 <svg viewBox="0 0 760 190" role="img" aria-label="Single residual stream versus widened mixing streams">
@@ -629,7 +636,7 @@ norm-preserving / stability-oriented constraint on how they mix.</p>
   <line x1="410" y1="150" x2="720" y2="150" stroke="#8a5a2b" stroke-width="4"/>
   <path class="lnq" d="M500 70 L560 110"/><path class="lnq" d="M560 110 L620 70"/>
   <path class="lnq" d="M560 110 L620 150"/><path class="lnq" d="M500 150 L560 110"/>
-  <text class="s" x="392" y="176">kept on a norm-preserving track → steadier training</text>
+  <text class="s" x="392" y="176">non-expansive mixing (spectral norm ≤ 1, mean-preserving) → steadier training</text>
 </svg>
 <figcaption><b>A wider residual highway.</b> More lanes that can share information, with guardrails so the
 mixing stays stable. Small overhead, better training stability and convergence. Useful to know — but if you're

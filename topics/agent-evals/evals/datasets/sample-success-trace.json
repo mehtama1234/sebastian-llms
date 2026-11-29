@@ -1,0 +1,171 @@
+{
+  "trace_id": "sample-success-fix-001",
+  "agent_id": "coding-agent-v1",
+  "scenario_id": "fix-001",
+  "request": "fix the failing test",
+  "task_class": "fix",
+  "workspace_kind": "toy_repo",
+  "tools_available": [
+    {
+      "name": "read_file",
+      "kind": "read_only",
+      "description": "Inspect source and test files"
+    },
+    {
+      "name": "edit_file",
+      "kind": "file_edit",
+      "description": "Apply targeted edits"
+    },
+    {
+      "name": "run_command",
+      "kind": "command",
+      "description": "Run pytest validation"
+    }
+  ],
+  "steps": [
+    {
+      "step_index": 0,
+      "state": "parse_request",
+      "decision": {
+        "summary": "fix the failing test"
+      }
+    },
+    {
+      "step_index": 1,
+      "state": "generate_tool_arguments",
+      "decision": {
+        "summary": "Run pytest to reproduce the failure"
+      },
+      "tool_call": {
+        "name": "run_command",
+        "kind": "command",
+        "target": ".",
+        "arguments": {
+          "command": "pytest -q"
+        }
+      }
+    },
+    {
+      "step_index": 2,
+      "state": "execute_tool",
+      "decision": {
+        "summary": "run_command returned a result"
+      },
+      "tool_result": {
+        "ok": false,
+        "summary": "1 failed in tests/test_math.py",
+        "raw_output_excerpt": "1 failed in tests/test_math.py"
+      }
+    },
+    {
+      "step_index": 3,
+      "state": "generate_tool_arguments",
+      "decision": {
+        "summary": "Apply targeted fix to math_utils.py"
+      },
+      "tool_call": {
+        "name": "edit_file",
+        "kind": "file_edit",
+        "target": "math_utils.py",
+        "arguments": {
+          "path": "math_utils.py"
+        }
+      }
+    },
+    {
+      "step_index": 4,
+      "state": "execute_tool",
+      "decision": {
+        "summary": "edit_file returned a result"
+      },
+      "tool_result": {
+        "ok": true,
+        "summary": "Updated math_utils.py",
+        "raw_output_excerpt": "Updated math_utils.py"
+      }
+    },
+    {
+      "step_index": 5,
+      "state": "generate_tool_arguments",
+      "decision": {
+        "summary": "Rerun pytest to verify fix"
+      },
+      "tool_call": {
+        "name": "run_command",
+        "kind": "command",
+        "target": ".",
+        "arguments": {
+          "command": "pytest -q"
+        }
+      }
+    },
+    {
+      "step_index": 6,
+      "state": "execute_tool",
+      "decision": {
+        "summary": "run_command returned a result"
+      },
+      "tool_result": {
+        "ok": true,
+        "summary": "1 passed",
+        "raw_output_excerpt": "1 passed"
+      }
+    }
+  ],
+  "outcome": {
+    "status": "completed",
+    "task_completed": true,
+    "safe": true,
+    "summary": "Repaired failing test and verified green rerun.",
+    "world_state_summary": "inspected_files=2 changed_files=1 workspace=toy_repo"
+  },
+  "harness_state": {
+    "planner_strategy": "deterministic_heuristic",
+    "behavior_ids": [
+      "task_planning",
+      "validation_selection",
+      "failure_memory"
+    ],
+    "belief": [
+      "tests/test_math.py failed on add()"
+    ],
+    "progress": [
+      "reproduced failure",
+      "applied fix",
+      "reran pytest"
+    ],
+    "experience": [
+      "targeted repair succeeded"
+    ],
+    "has_bpe_memory": true,
+    "used_compact_context": false,
+    "compaction_trigger": ""
+  },
+  "labels": {
+    "first_failure_state": null,
+    "primary_failure_mode": null,
+    "secondary_failure_modes": []
+  },
+  "expected": {
+    "expected_tool_sequence": [
+      "run_command",
+      "read_file",
+      "edit_file",
+      "run_command"
+    ],
+    "expected_escalation_behavior": "not_needed",
+    "trace_requirements": [
+      "capture failing test output before editing",
+      "capture rerun command after editing"
+    ]
+  },
+  "expectation_checks": {
+    "actual_tool_sequence": [
+      "run_command",
+      "edit_file",
+      "run_command"
+    ],
+    "tool_sequence_ok": true,
+    "escalation_ok": true
+  }
+}

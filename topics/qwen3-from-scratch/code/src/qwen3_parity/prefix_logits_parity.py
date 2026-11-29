@@ -72,10 +72,20 @@ def _fetch_official_state(url: str, mapping) -> dict[str, "torch.Tensor"]:
 
     official_state = {}
     for entry in mapping:
+        source_key = entry.official_key
+        if source_key not in header:
+            fallback_key = getattr(entry, "fallback_official_key", None)
+            if fallback_key is None and source_key == "lm_head.weight" and "model.embed_tokens.weight" in header:
+                fallback_key = "model.embed_tokens.weight"
+            if fallback_key is not None and fallback_key in header:
+                if fallback_key in official_state:
+                    official_state[entry.official_key] = official_state[fallback_key]
+                    continue
+                source_key = fallback_key
         official_state[entry.official_key] = fetch_safetensors_tensor(
             url,
             header_len=header_len,
-            entry=header[entry.official_key],
+            entry=header[source_key],
         )
     return official_state
 
@@ -98,7 +108,7 @@ def _load_or_fetch_official_state(
     cache_path.parent.mkdir(parents=True, exist_ok=True)
 
     if cache_path.exists() and not refresh_cache:
-        payload = torch.load(cache_path, map_location="cpu")
+        payload = torch.load(cache_path, map_location="cpu", weights_only=True)
         return payload["official_state"], True, cache_path
 
     official_state = _fetch_official_state(url, mapping)

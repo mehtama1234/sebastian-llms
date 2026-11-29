@@ -126,7 +126,7 @@ def execute_edit_file(request: ToolRequest, workspace_root: Path) -> ToolResult:
         return ToolResult(name=request.name, ok=False, output="Target text is ambiguous.")
     updated = text.replace(old_text, new_text, 1)
     path.write_text(updated, encoding="utf-8")
-    rel = path.relative_to(workspace_root)
+    rel = path.relative_to(workspace_root.resolve())
     return ToolResult(name=request.name, ok=True, output=f"Edited {rel}")
 
 
@@ -147,7 +147,7 @@ def execute_rename_symbol_in_file(request: ToolRequest, workspace_root: Path) ->
         return ToolResult(name=request.name, ok=False, output=f"Symbol {old_name!r} not found in {path.name}.")
     updated = pattern.sub(new_name, text)
     path.write_text(updated, encoding="utf-8")
-    rel = path.relative_to(workspace_root)
+    rel = path.relative_to(workspace_root.resolve())
     return ToolResult(
         name=request.name,
         ok=True,
@@ -155,21 +155,44 @@ def execute_rename_symbol_in_file(request: ToolRequest, workspace_root: Path) ->
     )
 
 
+_PYTEST_COMMAND_RE = re.compile(
+    r"^\s*(?:[A-Za-z_][A-Za-z0-9_]*=\S+\s+)*(?:(?:[\w./-]*python\d*(?:\.\d+)?)\s+-m\s+)?(?:[\w./-]*/)?pytest(?:\s|$)"
+)
+_CACHE_SKIP_PARTS = frozenset({".venv", "venv", ".git", "node_modules", ".tox", ".nox"})
+
+
+def _is_pytest_command(command: str) -> bool:
+    return _PYTEST_COMMAND_RE.match(command) is not None
+
+
 def execute_run_command(request: ToolRequest, workspace_root: Path) -> ToolResult:
     command = request.args.get("command", "").strip()
     if not command:
         raise ValueError("run_command requires a command")
     timeout = float(request.args.get("timeout_seconds", "10"))
-    if "pytest" in command:
+    if _is_pytest_command(command):
         _clear_python_caches(workspace_root)
-    result = subprocess.run(
-        command,
-        cwd=workspace_root,
-        shell=True,
-        capture_output=True,
-        text=True,
-        timeout=timeout,
-    )
+    try:
+        result = subprocess.run(
+            command,
+            cwd=workspace_root,
+            shell=True,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+        )
+    except subprocess.TimeoutExpired:
+        return ToolResult(
+            name=request.name,
+            ok=False,
+            output=f"Command timed out after {timeout:g}s: {command}",
+        )
+    except OSError as exc:
+        return ToolResult(
+            name=request.name,
+            ok=False,
+            output=f"Command execution failed: {exc}",
+        )
     combined = (result.stdout or "") + (("\n" + result.stderr) if result.stderr else "")
     max_chars = int(request.args.get("max_chars", "4000"))
     output = combined[:max_chars]
@@ -180,10 +203,23 @@ def execute_run_command(request: ToolRequest, workspace_root: Path) -> ToolResul
 
 
 def _clear_python_caches(workspace_root: Path) -> None:
-    for cache_dir in workspace_root.rglob("__pycache__"):
+    resolved_root = workspace_root.resolve()
+    for cache_dir in resolved_root.rglob("__pycache__"):
+        try:
+            rel_parts = cache_dir.relative_to(resolved_root).parts
+        except ValueError:
+            continue
+        if any(part in _CACHE_SKIP_PARTS for part in rel_parts):
+            continue
         if cache_dir.is_dir():
             shutil.rmtree(cache_dir, ignore_errors=True)
-    for pyc_file in workspace_root.rglob("*.pyc"):
+    for pyc_file in resolved_root.rglob("*.pyc"):
+        try:
+            rel_parts = pyc_file.relative_to(resolved_root).parts
+        except ValueError:
+            continue
+        if any(part in _CACHE_SKIP_PARTS for part in rel_parts):
+            continue
         try:
             pyc_file.unlink()
         except OSError:

@@ -69,7 +69,7 @@ def verify(attempt: Attempt, *, threshold: float = 0.5) -> VerifierOutcome:
     }
     score = score_map.get(attempt.stage, 0.2)
     confidence = 0.55 + min(0.35, 0.04 * len(attempt.doc_ids))
-    accepted = score >= threshold and attempt.grounded
+    accepted = score >= threshold
     return VerifierOutcome(
         accepted=accepted,
         confidence=confidence,

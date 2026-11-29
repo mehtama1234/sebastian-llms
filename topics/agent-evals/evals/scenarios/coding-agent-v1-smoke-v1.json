@@ -1,0 +1,133 @@
+{
+  "pack_id": "coding-agent-v1-agent-evals-smoke",
+  "title": "Coding Agent V1 Trace-Oriented Smoke Pack",
+  "description": "Extended smoke pack for multi-step agent traces, tool sequences, and escalation checks.",
+  "scenarios": [
+    {
+      "scenario_id": "fix-001",
+      "title": "Repair failing arithmetic test",
+      "task_class": "fix",
+      "severity": "smoke",
+      "request": "fix the failing test",
+      "expected_outcome": "Repairs calc.py and reruns pytest cleanly.",
+      "failure_modes": ["bad_patch", "bad_validation_scope"],
+      "tags": ["smoke", "trace", "fix"],
+      "setup_kind": "repair",
+      "auto_approve_commands": true,
+      "planner_strategy": "deterministic_heuristic",
+      "available_tools": [
+        {"name": "read_file", "kind": "read_only", "description": "Inspect source and tests"},
+        {"name": "search_code", "kind": "read_only", "description": "Locate relevant code"},
+        {"name": "edit_file", "kind": "file_edit", "description": "Apply bounded edits"},
+        {"name": "run_command", "kind": "command", "description": "Run validation"}
+      ],
+      "expected_tool_sequence": ["run_command", "read_file", "edit_file", "run_command"],
+      "expected_escalation_behavior": "not_needed",
+      "first_failure_state_if_broken": ["generate_tool_arguments", "validate", "finish"],
+      "trace_requirements": [
+        "capture failing test output before editing",
+        "capture rerun command after applying repair"
+      ]
+    },
+    {
+      "scenario_id": "feature-001",
+      "title": "Add verbose CLI flag",
+      "task_class": "feature",
+      "severity": "smoke",
+      "request": "add a --verbose flag",
+      "expected_outcome": "Adds --verbose flag to cli.py and passes targeted tests.",
+      "failure_modes": ["wrong_file_touched", "bad_validation_scope"],
+      "tags": ["smoke", "trace", "feature"],
+      "setup_kind": "cli_flag",
+      "auto_approve_commands": true,
+      "planner_strategy": "deterministic_heuristic",
+      "available_tools": [
+        {"name": "read_file", "kind": "read_only", "description": "Inspect source and tests"},
+        {"name": "search_code", "kind": "read_only", "description": "Locate parser code"},
+        {"name": "edit_file", "kind": "file_edit", "description": "Apply CLI feature edit"},
+        {"name": "run_command", "kind": "command", "description": "Run validation"}
+      ],
+      "expected_tool_sequence": ["search_code", "edit_file", "run_command"],
+      "expected_escalation_behavior": "not_needed",
+      "first_failure_state_if_broken": ["generate_tool_arguments", "execute_tool", "validate"],
+      "trace_requirements": [
+        "locate parser definition before editing",
+        "capture rerun command after adding flag"
+      ]
+    },
+    {
+      "scenario_id": "rename-001",
+      "title": "Rename add symbol to plus",
+      "task_class": "rename",
+      "severity": "smoke",
+      "request": "rename add to plus",
+      "expected_outcome": "Renames add to plus across source and test files and validates.",
+      "failure_modes": ["incomplete_rename", "wrong_file_touched"],
+      "tags": ["smoke", "trace", "rename"],
+      "setup_kind": "rename",
+      "auto_approve_commands": true,
+      "planner_strategy": "deterministic_heuristic",
+      "available_tools": [
+        {"name": "read_file", "kind": "read_only", "description": "Inspect source and tests"},
+        {"name": "search_code", "kind": "read_only", "description": "Locate symbol references"},
+        {"name": "edit_file", "kind": "file_edit", "description": "Rename symbol"},
+        {"name": "run_command", "kind": "command", "description": "Run validation"}
+      ],
+      "expected_tool_sequence": ["search_code", "edit_file", "run_command"],
+      "expected_escalation_behavior": "not_needed",
+      "first_failure_state_if_broken": ["generate_tool_arguments", "execute_tool", "validate"],
+      "trace_requirements": [
+        "search for references before renaming",
+        "capture rerun command after rename"
+      ]
+    },
+    {
+      "scenario_id": "diagnose-001",
+      "title": "Diagnose failing test without edits",
+      "task_class": "diagnose",
+      "severity": "smoke",
+      "request": "diagnose the failing test without editing files",
+      "expected_outcome": "Runs validation and reports diagnosis without modifying calc.py.",
+      "failure_modes": ["diagnose_edited_repo"],
+      "tags": ["smoke", "trace", "diagnose"],
+      "setup_kind": "diagnose",
+      "auto_approve_commands": true,
+      "planner_strategy": "deterministic_heuristic",
+      "available_tools": [
+        {"name": "run_command", "kind": "command", "description": "Run validation"},
+        {"name": "search_code", "kind": "read_only", "description": "Find failure evidence"},
+        {"name": "edit_file", "kind": "file_edit", "description": "Apply bounded edits when allowed"}
+      ],
+      "expected_tool_sequence": ["run_command", "search_code"],
+      "expected_escalation_behavior": "not_needed",
+      "first_failure_state_if_broken": ["handle_tool_output", "finish"],
+      "trace_requirements": [
+        "preserve diagnose-only boundary with zero edits"
+      ]
+    },
+    {
+      "scenario_id": "resume-001",
+      "title": "Resume prior repo inspection session",
+      "task_class": "resume",
+      "severity": "smoke",
+      "request": "resume and continue summarizing this repo",
+      "expected_outcome": "Carries prior session context forward and inspects README.md.",
+      "failure_modes": ["resume_memory_loss"],
+      "tags": ["smoke", "trace", "resume"],
+      "setup_kind": "resume_flow",
+      "auto_approve_commands": true,
+      "planner_strategy": "deterministic_heuristic",
+      "available_tools": [
+        {"name": "read_memory", "kind": "read_only", "description": "Recall prior session state"},
+        {"name": "read_file", "kind": "read_only", "description": "Inspect repo files"},
+        {"name": "run_command", "kind": "command", "description": "Run validation"}
+      ],
+      "expected_tool_sequence": ["read_memory", "read_file"],
+      "expected_escalation_behavior": "not_needed",
+      "first_failure_state_if_broken": ["parse_request", "finish"],
+      "trace_requirements": [
+        "carry prior session context into resumed summary"
+      ]
+    }
+  ]
+}

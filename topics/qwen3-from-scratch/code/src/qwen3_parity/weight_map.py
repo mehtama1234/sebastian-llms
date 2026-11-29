@@ -12,6 +12,7 @@ from qwen3_parity.scratch.config import QWEN3_0_6B_CONFIG, Qwen3DenseConfig
 class WeightMappingEntry:
     official_key: str
     scratch_key: str
+    fallback_official_key: str | None = None
 
 
 def build_weight_mapping(
@@ -20,7 +21,11 @@ def build_weight_mapping(
     mapping: list[WeightMappingEntry] = [
         WeightMappingEntry("model.embed_tokens.weight", "embed_tokens.weight"),
         WeightMappingEntry("model.norm.weight", "norm.weight"),
-        WeightMappingEntry("lm_head.weight", "lm_head.weight"),
+        WeightMappingEntry(
+            "lm_head.weight",
+            "lm_head.weight",
+            fallback_official_key="model.embed_tokens.weight" if config.tie_word_embeddings else None,
+        ),
     ]
 
     for layer_idx in range(config.num_hidden_layers):

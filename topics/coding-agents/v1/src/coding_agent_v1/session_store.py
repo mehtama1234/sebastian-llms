@@ -85,8 +85,21 @@ class SessionStore:
         self.base_dir = base_dir
         self.base_dir.mkdir(parents=True, exist_ok=True)
 
+    @staticmethod
+    def _validate_identifier(identifier: str, label: str) -> str:
+        if (
+            not identifier
+            or ".." in identifier
+            or "/" in identifier
+            or "\\" in identifier
+            or "\x00" in identifier
+        ):
+            raise ValueError(f"invalid {label}: {identifier!r}")
+        return identifier
+
     def save(self, record: SessionRecord) -> Path:
-        path = self.base_dir / f"{record.session_id}.json"
+        session_id = self._validate_identifier(record.session_id, "session_id")
+        path = self.base_dir / f"{session_id}.json"
         payload = asdict(record)
         payload["workspace_root"] = str(record.workspace_root)
         payload["events"] = [
@@ -94,6 +107,7 @@ class SessionStore:
                 "kind": event.kind,
                 "message": event.message,
                 "created_at": event.created_at.isoformat(),
+                **({"ok": event.ok} if event.ok is not None else {}),
             }
             for event in record.events
         ]
@@ -101,30 +115,34 @@ class SessionStore:
         return path
 
     def save_compact_context(self, record: SessionRecord) -> Path:
+        session_id = self._validate_identifier(record.session_id, "session_id")
         artifact = self.build_compact_context_artifact(record)
         compact_dir = self.base_dir / "compactions"
         compact_dir.mkdir(parents=True, exist_ok=True)
-        path = compact_dir / f"{record.session_id}.compact.json"
+        path = compact_dir / f"{session_id}.compact.json"
         path.write_text(json.dumps(asdict(artifact), indent=2), encoding="utf-8")
         return path
 
     def save_handoff(self, record: SessionRecord, *, reason: str) -> Path:
+        session_id = self._validate_identifier(record.session_id, "session_id")
         artifact = self.build_handoff_artifact(record, reason=reason)
         handoff_dir = self.base_dir / "handoffs"
         handoff_dir.mkdir(parents=True, exist_ok=True)
-        path = handoff_dir / f"{record.session_id}.handoff.json"
+        path = handoff_dir / f"{session_id}.handoff.json"
         path.write_text(json.dumps(asdict(artifact), indent=2), encoding="utf-8")
         return path
 
     def save_procedural_repair_record(self, repair: ProceduralRepairRecord) -> Path:
+        repair_id = self._validate_identifier(repair.repair_id, "repair_id")
         repair_dir = self.base_dir / "repair-records"
         repair_dir.mkdir(parents=True, exist_ok=True)
-        path = repair_dir / f"{repair.repair_id}.json"
+        path = repair_dir / f"{repair_id}.json"
         path.write_text(json.dumps(asdict(repair), indent=2), encoding="utf-8")
         return path
 
     def load_procedural_repair_record(self, repair_id: str) -> ProceduralRepairRecord:
-        path = self.base_dir / "repair-records" / f"{repair_id}.json"
+        safe_id = self._validate_identifier(repair_id, "repair_id")
+        path = self.base_dir / "repair-records" / f"{safe_id}.json"
         payload = json.loads(path.read_text(encoding="utf-8"))
         return self._procedural_repair_from_payload(payload)
 
@@ -156,16 +174,18 @@ class SessionStore:
         return repair
 
     def save_procedural_repair_status_audit(self, audit: ProceduralRepairStatusAudit) -> Path:
+        audit_id = self._validate_identifier(audit.audit_id, "audit_id")
         audit_dir = self.base_dir / "repair-status-audits"
         audit_dir.mkdir(parents=True, exist_ok=True)
-        path = audit_dir / f"{audit.audit_id}.json"
+        path = audit_dir / f"{audit_id}.json"
         payload = asdict(audit)
         payload["created_at"] = audit.created_at.isoformat()
         path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
         return path
 
     def load_procedural_repair_status_audit(self, audit_id: str) -> ProceduralRepairStatusAudit:
-        path = self.base_dir / "repair-status-audits" / f"{audit_id}.json"
+        safe_id = self._validate_identifier(audit_id, "audit_id")
+        path = self.base_dir / "repair-status-audits" / f"{safe_id}.json"
         payload = json.loads(path.read_text(encoding="utf-8"))
         return self._procedural_repair_status_audit_from_payload(payload)
 
@@ -208,7 +228,8 @@ class SessionStore:
         return records
 
     def load_handoff(self, session_id: str) -> HandoffArtifact:
-        path = self.base_dir / "handoffs" / f"{session_id}.handoff.json"
+        safe_id = self._validate_identifier(session_id, "session_id")
+        path = self.base_dir / "handoffs" / f"{safe_id}.handoff.json"
         payload = json.loads(path.read_text(encoding="utf-8"))
         return HandoffArtifact(
             session_id=str(payload["session_id"]),
@@ -229,12 +250,14 @@ class SessionStore:
         )
 
     def load_compact_context(self, session_id: str) -> CompactContextArtifact:
-        path = self.base_dir / "compactions" / f"{session_id}.compact.json"
+        safe_id = self._validate_identifier(session_id, "session_id")
+        path = self.base_dir / "compactions" / f"{safe_id}.compact.json"
         payload = json.loads(path.read_text(encoding="utf-8"))
         return self._compact_context_from_payload(payload)
 
     def maybe_load_compact_context(self, session_id: str) -> CompactContextArtifact | None:
-        path = self.base_dir / "compactions" / f"{session_id}.compact.json"
+        safe_id = self._validate_identifier(session_id, "session_id")
+        path = self.base_dir / "compactions" / f"{safe_id}.compact.json"
         if not path.exists():
             return None
         return self._compact_context_from_payload(json.loads(path.read_text(encoding="utf-8")))
@@ -266,6 +289,8 @@ class SessionStore:
         keep_newest: int = 20,
         include_size_triggered: bool = False,
     ) -> CompactContextPruneSummary:
+        if keep_newest < 0:
+            raise ValueError("keep_newest must be >= 0")
         entries = self.list_compact_context_index()
         newest_paths = {entry.artifact_path for entry in entries[:keep_newest]}
         prune_entries: list[CompactContextPruneEntry] = []
@@ -368,11 +393,11 @@ class SessionStore:
             source_context_chars=source_context_chars,
             affected_behavior_ids=affected_behavior_ids,
             implementation_surfaces=implementation_surfaces,
-            belief=list(record.working_memory.belief[:6]),
-            progress=list(record.working_memory.progress[:6]),
-            experience=list(record.working_memory.experience[:6]),
-            inspected_files=list(record.inspected_files[:8]),
-            changed_files=list(record.changed_files[:8]),
+            belief=list(record.working_memory.belief[-6:]),
+            progress=list(record.working_memory.progress[-6:]),
+            experience=list(record.working_memory.experience[-6:]),
+            inspected_files=list(record.inspected_files[-8:]),
+            changed_files=list(record.changed_files[-8:]),
             validation_summary=record.validation_summary,
             blocker=blocker,
             next_step=record.working_memory.next_step,
@@ -501,11 +526,19 @@ class SessionStore:
             parts.append(f"reason: {audit.reason}")
         return "\n".join(parts)
 
-    def append_event(self, record: SessionRecord, kind: str, message: str) -> None:
-        record.events.append(SessionEvent(kind=kind, message=message))
+    def append_event(
+        self,
+        record: SessionRecord,
+        kind: str,
+        message: str,
+        *,
+        ok: bool | None = None,
+    ) -> None:
+        record.events.append(SessionEvent(kind=kind, message=message, ok=ok))
 
     def load(self, session_id: str) -> SessionRecord:
-        path = self.base_dir / f"{session_id}.json"
+        safe_id = self._validate_identifier(session_id, "session_id")
+        path = self.base_dir / f"{safe_id}.json"
         payload = json.loads(path.read_text(encoding="utf-8"))
         return self._record_from_payload(payload)
 
@@ -552,6 +585,7 @@ class SessionStore:
                 kind=event["kind"],
                 message=event["message"],
                 created_at=datetime.fromisoformat(event["created_at"]),
+                ok=event.get("ok") if isinstance(event.get("ok"), bool) else None,
             )
             for event in payload.get("events", [])
         ]

@@ -101,3 +101,31 @@ def test_shared_evidence_costs_more_tokens_than_single(bench):
     )
     single = run_scenario(bench, scenario, HarnessConfig("v", verifier_enabled=True))
     assert shared.prompt_tokens_final >= single.prompt_tokens_final
+
+
+def test_verifier_threshold_is_honored():
+    attempt = _grounded(False)
+    strict = verify(attempt, threshold=0.5)
+    assert strict.accepted is False
+    permissive = verify(attempt, threshold=0.2)
+    assert permissive.accepted is True
+
+
+def test_openai_provider_input_does_not_leak_gold_files():
+    from llm_dev_2026.provider import EvidenceSnippet, ProviderRequest, _default_input
+
+    req = ProviderRequest(
+        task_id="t1",
+        repo_root="/tmp/repo",
+        prompt="Find the bug.",
+        expected_artifact_type="memo",
+        allowed_tools=["read"],
+        instruction_mode="minimal",
+        instruction_tokens=50,
+        context_snippets=[EvidenceSnippet(path="src/app.py", start_line=1, end_line=3, text="x = 1")],
+        gold_files=["secret/gold_answer.py"],
+    )
+    rendered = _default_input(req)
+    assert "secret/gold_answer.py" not in rendered
+    assert "Relevant files:" not in rendered
+    assert "src/app.py" in rendered

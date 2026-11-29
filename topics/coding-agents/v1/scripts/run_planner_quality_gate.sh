@@ -13,7 +13,7 @@ if [[ -z "${CODING_AGENT_V1_MODEL_PLANNER_COMMAND:-}" ]]; then
   exit 2
 fi
 
-PACK_PATH="../../evals/coding-agent-v1/scenarios/planner-quality-v1.json"
+PACK_PATH="../evals/scenarios/planner-quality-v1.json"
 RUN_ID="$(date +%Y%m%d-%H%M%S)"
 SESSION_DIR="${1:-.coding-agent-v1/planner-quality-gate-${RUN_ID}}"
 ARTIFACT_DIR="${SESSION_DIR}/eval-artifacts"

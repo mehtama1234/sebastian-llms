@@ -8,7 +8,7 @@ individual wins actually give you one good system?
 
 | Axis | Winner | Why |
 | --- | --- | --- |
-| Retrieval | Lexical (with vector in reserve) | Cheapest, ties hybrid on honest success |
+| Retrieval | Lexical default (hybrid for max-recall stack) | Lexical is cheapest and ties hybrid on honest success; hybrid keeps vector in reserve when maximizing recall |
 | Context | Inline full | Only policy that keeps honest success high here |
 | Instructions | Hierarchical | Unlocks guidance-gated tasks, cost buys quality |
 | Verifier | On | Kills bluffing, makes the system honest |
@@ -16,10 +16,11 @@ individual wins actually give you one good system?
 
 ## The stacked candidate
 
-The `production_candidate` config turns them all on at once: hybrid search, full
-inlining, hierarchical instructions, the verifier, three coordinated attempts
-with shared evidence, and a couple of retries. Here is how it compares to the
-plain baseline we started with:
+The `production_candidate` config represents the high-stakes, maximum-recall
+stack — turning on hybrid search (bringing the reserve vector path in alongside
+lexical), full inlining, hierarchical instructions, the verifier, three
+coordinated attempts with shared evidence, and a couple of retries. Here is how
+it compares to the plain baseline we started with:
 
 | | Baseline | Production candidate |
 | --- | --- | --- |
@@ -55,7 +56,7 @@ Everything above comes out of the lab automatically:
   per axis and the reasoning behind each one.
 
 The committed memo lives at
-`projects/llm-developments-2026/experiment-findings.md`, and it regenerates from
+`topics/llm-developments-2026/projects/experiment-findings.md`, and it regenerates from
 the code, so it never drifts from what the experiments actually show.
 
 ## What this proves, and what is next
@@ -74,7 +75,7 @@ What is next, and honestly not done yet:
   API and see which of these directions hold. The rest of the lab is built to not
   care where the answers come from.
 - **Adopting the winners.** The last mile is feeding these defaults into the real
-  coding agent in `projects/coding-agent-v1/`, so the measured wins become the
+  coding agent in `topics/coding-agents/projects/coding-agent-v1/`, so the measured wins become the
   shipped behavior.
 
 That is the whole arc: read the papers, build the smallest honest thing that can

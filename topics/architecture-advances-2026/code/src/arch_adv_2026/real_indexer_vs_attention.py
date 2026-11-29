@@ -59,15 +59,6 @@ def _support_paths(task: Any) -> list[str]:
     return sorted(set(task.gold_files))
 
 
-def _task_area_prefixes(task: Any) -> list[str]:
-    prefixes: set[str] = set()
-    for path in [*task.gold_files, *[span.path for span in task.gold_evidence_spans]]:
-        parts = Path(path).parts
-        if parts:
-            prefixes.add(parts[0])
-    return sorted(prefixes)
-
-
 def _is_noise_path(path: str) -> bool:
     normalized = f"/{path.lower()}"
     return any(
@@ -86,7 +77,7 @@ def _filename_tokens(path: str) -> list[str]:
     return _tokenize(Path(path).name)
 
 
-def _real_lexical_score(prompt: str, snippet: EvidenceSnippet, *, area_prefixes: list[str]) -> float:
+def _real_lexical_score(prompt: str, snippet: EvidenceSnippet) -> float:
     prompt_terms = set(_tokenize(prompt))
     path_terms = set(_tokenize(snippet.path.replace("/", " ")))
     file_terms = set(_filename_tokens(snippet.path))
@@ -97,7 +88,6 @@ def _real_lexical_score(prompt: str, snippet: EvidenceSnippet, *, area_prefixes:
     unique_text_overlap = len(set(text_terms) & prompt_terms)
     code_bonus = 1.2 if "/code/src/" in f"/{snippet.path}" else 0.0
     docs_bonus = 0.4 if "/docs/" in f"/{snippet.path}" else 0.0
-    area_bonus = 2.4 if any(snippet.path.startswith(prefix + "/") for prefix in area_prefixes) else 0.0
     artifact_penalty = 4.0 if _is_noise_path(snippet.path) else 0.0
     return (
         2.4 * path_overlap
@@ -106,7 +96,6 @@ def _real_lexical_score(prompt: str, snippet: EvidenceSnippet, *, area_prefixes:
         + 1.0 * unique_text_overlap
         + code_bonus
         + docs_bonus
-        + area_bonus
         - artifact_penalty
     )
 
@@ -114,8 +103,6 @@ def _real_lexical_score(prompt: str, snippet: EvidenceSnippet, *, area_prefixes:
 def _real_structured_breakdown(
     prompt: str,
     snippet: EvidenceSnippet,
-    *,
-    area_prefixes: list[str],
 ) -> dict[str, float]:
     raw_prompt_terms = set(_tokenize(prompt))
     raw_text_terms = set(_tokenize(snippet.text))
@@ -134,7 +121,6 @@ def _real_structured_breakdown(
     filename_overlap = len(set(_filename_tokens(snippet.path)) & raw_prompt_terms)
     code_bonus = 1.4 if "/code/src/" in f"/{snippet.path}" else 0.0
     readme_penalty = -0.6 if Path(snippet.path).name.lower() == "readme.md" and raw_path_overlap == 0 else 0.0
-    area_bonus = 2.8 if any(snippet.path.startswith(prefix + "/") for prefix in area_prefixes) else 0.0
     artifact_penalty = -5.0 if _is_noise_path(snippet.path) else 0.0
 
     return {
@@ -146,13 +132,12 @@ def _real_structured_breakdown(
         "rare_term_coverage": 2.8 * rare_ratio,
         "code_bonus": code_bonus,
         "readme_penalty": readme_penalty,
-        "area_bonus": area_bonus,
         "artifact_penalty": artifact_penalty,
     }
 
 
-def _real_structured_score(prompt: str, snippet: EvidenceSnippet, *, area_prefixes: list[str]) -> float:
-    return sum(_real_structured_breakdown(prompt, snippet, area_prefixes=area_prefixes).values())
+def _real_structured_score(prompt: str, snippet: EvidenceSnippet) -> float:
+    return sum(_real_structured_breakdown(prompt, snippet).values())
 
 
 def _anchor_score(snippet: EvidenceSnippet) -> tuple[float, str]:
@@ -194,130 +179,29 @@ def _task_family_slots(task_class: str) -> list[str]:
     return ["code", "docs", "projects", "tests", "readme", "other"]
 
 
-def _task_specific_path_bonus(task_class: str, prompt: str, snippet: EvidenceSnippet) -> float:
-    path = snippet.path.lower()
-    filename_tokens = set(_filename_tokens(path))
-    prompt_terms = set(_tokenize(prompt))
-    bonus = 0.0
-
-    if task_class == "inspect":
-        if "/code/src/" in f"/{path}" and (
-            "assessment" in filename_tokens
-            or "eval" in filename_tokens
-            or "evaluation" in filename_tokens
-        ):
-            bonus += 4.0
-        if path.endswith("long_context_eval.py"):
-            bonus += 5.0
-        if "tradeoffs" in prompt_terms or "tradeoff" in prompt_terms:
-            if path.endswith("long_context_eval.py"):
-                bonus += 2.0
-            if "assessment" in filename_tokens:
-                bonus += 1.5
-        if any(token in filename_tokens for token in {"memo", "remediation", "plan"}):
-            bonus -= 3.0
-
-    if task_class == "diagnose":
-        if path.endswith("meta_verifier.py"):
-            bonus += 4.0
-        if path.endswith("verifier.py") or path.endswith("harness.py"):
-            bonus += 2.5
-        if path.endswith("test_real_retrieval.py"):
-            bonus -= 2.0
-
+def _task_specific_path_bonus(task_class: str, snippet: EvidenceSnippet) -> float:
+    family = _source_family(snippet.path)
+    if task_class in {"inspect", "diagnose"}:
+        return 0.6 if family == "code" else 0.0
     if task_class == "bug_fix":
-        if path.endswith("benchmark_loader.py"):
-            bonus += 4.0
-        if path.endswith("test_benchmark_schema.py"):
-            bonus += 3.5
-        if path.endswith("test_real_retrieval.py"):
-            bonus -= 2.5
-
+        return 0.6 if family in {"code", "tests"} else 0.0
     if task_class == "research":
-        if "/projects/" in f"/{path}":
-            bonus += 2.0
-        if path.endswith("checklist.md"):
-            bonus += 2.5
-
-    return bonus
-
-
-def _iter_entrypoint_candidates(repo_root: Path, area_prefixes: list[str], task_class: str) -> list[EvidenceSnippet]:
-    candidates: list[EvidenceSnippet] = []
-    for prefix in area_prefixes:
-        root = repo_root / prefix
-        if not root.exists():
-            continue
-        for path in root.rglob("*.py"):
-            rel_path = str(path.relative_to(repo_root))
-            normalized = rel_path.lower()
-            if task_class == "inspect":
-                keep = normalized.endswith("eval.py") or normalized.endswith("assessment.py")
-            elif task_class == "diagnose":
-                keep = normalized.endswith("meta_verifier.py") or normalized.endswith("verifier.py") or normalized.endswith("harness.py")
-            elif task_class == "bug_fix":
-                keep = normalized.endswith("benchmark_loader.py") or normalized.endswith("benchmark_schema.py")
-            elif task_class == "research":
-                keep = normalized.endswith("retrieval.py") or normalized.endswith("experiment.py")
-            else:
-                keep = False
-            if not keep:
-                continue
-            try:
-                lines = path.read_text(encoding="utf-8").splitlines()
-            except (UnicodeDecodeError, OSError):
-                continue
-            if not lines:
-                continue
-            end_line = min(len(lines), 40)
-            candidates.append(
-                EvidenceSnippet(
-                    path=rel_path,
-                    start_line=1,
-                    end_line=end_line,
-                    text="\n".join(lines[:end_line]),
-                )
-            )
-    return candidates
-
-
-def _augment_union_pool(
-    *,
-    repo_root: Path,
-    prompt: str,
-    task_class: str,
-    area_prefixes: list[str],
-    union_pool: list[EvidenceSnippet],
-) -> list[EvidenceSnippet]:
-    entrypoints = _iter_entrypoint_candidates(repo_root, area_prefixes, task_class)
-    if not entrypoints:
-        return union_pool
-    ranked = sorted(
-        entrypoints,
-        key=lambda snippet: (
-            _real_structured_score(prompt, snippet, area_prefixes=area_prefixes)
-            + _task_specific_path_bonus(task_class, prompt, snippet),
-            snippet.path,
-            -snippet.start_line,
-        ),
-        reverse=True,
-    )
-    return _dedupe_snippets([*union_pool, *ranked[:4]])
+        return 0.6 if family in {"docs", "projects"} else 0.0
+    return 0.0
 
 
 def _balanced_structured_selection(
     *,
     prompt: str,
     task_class: str,
-    area_prefixes: list[str],
     union_pool: list[EvidenceSnippet],
     budget_k: int,
 ) -> list[EvidenceSnippet]:
     ranked = sorted(
         union_pool,
         key=lambda snippet: (
-            _real_structured_score(prompt, snippet, area_prefixes=area_prefixes)
-            + _task_specific_path_bonus(task_class, prompt, snippet),
+            _real_structured_score(prompt, snippet)
+            + _task_specific_path_bonus(task_class, snippet),
             snippet.path,
             -snippet.start_line,
         ),
@@ -355,7 +239,6 @@ def _select_variant(
     *,
     prompt: str,
     task_class: str,
-    area_prefixes: list[str],
     lexical_pool: list[EvidenceSnippet],
     sparse_pool: list[EvidenceSnippet],
     union_pool: list[EvidenceSnippet],
@@ -373,7 +256,7 @@ def _select_variant(
         ranked = sorted(
             union_pool,
             key=lambda snippet: (
-                _real_lexical_score(prompt, snippet, area_prefixes=area_prefixes),
+                _real_lexical_score(prompt, snippet),
                 snippet.path,
                 -snippet.start_line,
             ),
@@ -384,7 +267,7 @@ def _select_variant(
         ranked = sorted(
             union_pool,
             key=lambda snippet: (
-                _real_structured_score(prompt, snippet, area_prefixes=area_prefixes),
+                _real_structured_score(prompt, snippet),
                 snippet.path,
                 -snippet.start_line,
             ),
@@ -395,7 +278,6 @@ def _select_variant(
         return _balanced_structured_selection(
             prompt=prompt,
             task_class=task_class,
-            area_prefixes=area_prefixes,
             union_pool=union_pool,
             budget_k=budget_k,
         )
@@ -411,15 +293,14 @@ def _variant_diagnostics(
     snippets: list[EvidenceSnippet],
     *,
     variant: str,
-    area_prefixes: list[str],
 ) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     for snippet in snippets:
         if variant == "union_structured_rerank":
-            breakdown = _real_structured_breakdown(prompt, snippet, area_prefixes=area_prefixes)
+            breakdown = _real_structured_breakdown(prompt, snippet)
             score = sum(breakdown.values())
         elif variant == "union_lexical_rerank":
-            score = _real_lexical_score(prompt, snippet, area_prefixes=area_prefixes)
+            score = _real_lexical_score(prompt, snippet)
             breakdown = {"score": score}
         else:
             score = 0.0
@@ -467,14 +348,6 @@ def build_real_indexer_vs_attention_report(
         sparse_pool = [snippet for snippet in sparse_pool if not _is_noise_path(snippet.path)]
         union_pool = _dedupe_snippets([*lexical_pool, *sparse_pool])
         support_paths = _support_paths(task)
-        area_prefixes = _task_area_prefixes(task)
-        union_pool = _augment_union_pool(
-            repo_root=repo_root,
-            prompt=task.prompt,
-            task_class=task.task_class,
-            area_prefixes=area_prefixes,
-            union_pool=union_pool,
-        )
 
         diagnostics.append(
             {
@@ -484,13 +357,11 @@ def build_real_indexer_vs_attention_report(
                     task.prompt,
                     union_pool,
                     variant="union_structured_rerank",
-                    area_prefixes=area_prefixes,
                 )[:5],
                 "union_lexical_rerank": _variant_diagnostics(
                     task.prompt,
                     union_pool,
                     variant="union_lexical_rerank",
-                    area_prefixes=area_prefixes,
                 )[:5],
             }
         )
@@ -500,7 +371,6 @@ def build_real_indexer_vs_attention_report(
                 selected = _select_variant(
                     prompt=task.prompt,
                     task_class=task.task_class,
-                    area_prefixes=area_prefixes,
                     lexical_pool=lexical_pool,
                     sparse_pool=sparse_pool,
                     union_pool=union_pool,

@@ -1,0 +1,18 @@
+{
+  "vocab_size": 256,
+  "max_seq_len": 64,
+  "d_model": 64,
+  "n_layers": 4,
+  "n_query_heads": 4,
+  "n_kv_heads": 2,
+  "head_dim": 16,
+  "ffn_mult": 3.0,
+  "attention_pattern": "full",
+  "window_size": null,
+  "name": "micro-compressed-attention-d12",
+  "variant": {
+    "kind": "compressed_attention",
+    "compressed_head_dim": 12,
+    "min_compression_seq_len": 16
+  }
+}

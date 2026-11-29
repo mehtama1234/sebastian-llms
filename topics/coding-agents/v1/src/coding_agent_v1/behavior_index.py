@@ -241,8 +241,11 @@ def _source_contains_symbol(path: Path, symbol: str) -> bool:
 def _behavior_source_prefix(workspace_root: Path) -> Path | None:
     if (workspace_root / "src" / "coding_agent_v1").is_dir():
         return Path(".")
-    nested = workspace_root / "projects" / "coding-agent-v1"
-    if (nested / "src" / "coding_agent_v1").is_dir():
+    topic_nested = workspace_root / "topics" / "coding-agents" / "v1"
+    if (topic_nested / "src" / "coding_agent_v1").is_dir():
+        return Path("topics") / "coding-agents" / "v1"
+    legacy_nested = workspace_root / "projects" / "coding-agent-v1"
+    if (legacy_nested / "src" / "coding_agent_v1").is_dir():
         return Path("projects") / "coding-agent-v1"
     return None
 

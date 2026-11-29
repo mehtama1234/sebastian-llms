@@ -127,3 +127,49 @@ def test_run_model_planner_adapter_rejects_invalid_model_json(tmp_path: Path) ->
             _planner_payload(),
             f"{sys.executable} {model_script}",
         )
+
+
+def test_normalize_model_decision_rejects_invalid_feature_strategy_and_arguments() -> None:
+    with pytest.raises(ModelPlannerAdapterError, match="feature_strategy"):
+        normalize_model_decision(
+            {
+                "task_flow": "feature",
+                "reasons": ["bad strategy"],
+                "feature_strategy": "shell_exec",
+            }
+        )
+
+    with pytest.raises(ModelPlannerAdapterError, match="flag_name"):
+        normalize_model_decision(
+            {
+                "task_flow": "feature",
+                "reasons": ["injected flag"],
+                "feature_strategy": "cli_flag",
+                "feature_arguments": {"flag_name": '--verbose"); import os; ("'},
+            }
+        )
+
+    with pytest.raises(ModelPlannerAdapterError, match="value_literal"):
+        normalize_model_decision(
+            {
+                "task_flow": "feature",
+                "reasons": ["injected literal"],
+                "feature_strategy": "config_option",
+                "feature_arguments": {
+                    "option_name": "timeout",
+                    "value_literal": '"x" + __import__("os").system("id") + "y"',
+                },
+            }
+        )
+
+
+def test_run_model_planner_adapter_rejects_invalid_timeout_and_unclosed_quote(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with pytest.raises(ModelPlannerAdapterError, match="invalid model command"):
+        run_model_planner_adapter(_planner_payload(), 'python3 -c "unterminated')
+
+    monkeypatch.setenv("CODING_AGENT_V1_MODEL_TIMEOUT_SECONDS", "not-a-float")
+    with pytest.raises(ModelPlannerAdapterError, match="invalid model command or timeout"):
+        run_model_planner_adapter(_planner_payload(), "python3 -c 'pass'")
+

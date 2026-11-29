@@ -51,6 +51,7 @@ from .planner import (
     looks_like_fix_request,
     looks_like_inspect_request,
     looks_like_test_failure_context,
+    normalize_config_value_literal,
     rename_reason,
     DEFAULT_PLANNER_STRATEGY,
     MODEL_GUIDED_PLANNER_STRATEGY,
@@ -368,12 +369,17 @@ def _build_model_guided_task_plan(
     model_decision = _run_model_planner_command(command, payload)
     task_flow = _parse_model_task_flow(model_decision)
     reasons = _parse_model_reasons(model_decision)
-    feature_strategy = str(model_decision.get("feature_strategy", ""))
+    feature_strategy = _parse_model_feature_strategy(model_decision)
     feature_arguments = _parse_model_feature_arguments(model_decision)
     if task_flow is TaskFlow.FEATURE and not feature_strategy:
         feature_strategy = baseline_plan.feature_strategy
         feature_arguments = dict(baseline_plan.feature_arguments)
         reasons.append("model planner omitted feature strategy; deterministic feature strategy was reused")
+    if task_flow is TaskFlow.FEATURE and feature_strategy:
+        feature_arguments = _validate_model_feature_arguments(feature_strategy, feature_arguments)
+    elif task_flow is not TaskFlow.FEATURE:
+        feature_strategy = ""
+        feature_arguments = {}
     validation_command = _choose_validation_command(
         request,
         workspace_root,
@@ -433,11 +439,26 @@ def _build_model_guided_task_plan(
     )
 
 
+_ALLOWED_MODEL_FEATURE_STRATEGIES = frozenset({"cli_flag", "config_option", "env_var"})
+_MODEL_FLAG_NAME_RE = re.compile(r"^--[A-Za-z][A-Za-z0-9_-]*$")
+_MODEL_IDENTIFIER_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+
+
 def _run_model_planner_command(command: str, payload: dict[str, object]) -> dict[str, object]:
     try:
         timeout_seconds = float(os.environ.get("CODING_AGENT_V1_MODEL_PLANNER_TIMEOUT_SECONDS", "20"))
+        argv = shlex.split(command)
+    except ValueError as exc:
+        raise PlannerConfigurationError(
+            f"model planner command or timeout configuration is invalid: {exc}; no tool action was taken"
+        ) from exc
+    if not argv or timeout_seconds <= 0:
+        raise PlannerConfigurationError(
+            "model planner command or timeout configuration is invalid; no tool action was taken"
+        )
+    try:
         completed = subprocess.run(
-            shlex.split(command),
+            argv,
             input=json.dumps(payload),
             text=True,
             capture_output=True,
@@ -498,6 +519,24 @@ def _parse_model_reasons(model_decision: dict[str, object]) -> list[str]:
     return reasons
 
 
+def _parse_model_feature_strategy(model_decision: dict[str, object]) -> str:
+    raw_strategy = model_decision.get("feature_strategy", "")
+    if raw_strategy is None:
+        return ""
+    if not isinstance(raw_strategy, str):
+        raise PlannerConfigurationError(
+            "model planner output `feature_strategy` must be a string; no tool action was taken"
+        )
+    strategy = raw_strategy.strip()
+    if strategy and strategy not in _ALLOWED_MODEL_FEATURE_STRATEGIES:
+        allowed = ", ".join(sorted(_ALLOWED_MODEL_FEATURE_STRATEGIES))
+        raise PlannerConfigurationError(
+            f"model planner output has unsupported feature_strategy `{strategy}`; expected one of: {allowed}; "
+            "no tool action was taken"
+        )
+    return strategy
+
+
 def _parse_model_feature_arguments(model_decision: dict[str, object]) -> dict[str, str]:
     raw_arguments = model_decision.get("feature_arguments", {})
     if raw_arguments is None:
@@ -507,6 +546,58 @@ def _parse_model_feature_arguments(model_decision: dict[str, object]) -> dict[st
             "model planner output `feature_arguments` must be a JSON object; no tool action was taken"
         )
     return {str(key): str(value) for key, value in raw_arguments.items()}
+
+
+def _validate_model_feature_arguments(
+    feature_strategy: str,
+    feature_arguments: dict[str, str],
+) -> dict[str, str]:
+    validated = dict(feature_arguments)
+    if feature_strategy == "cli_flag":
+        flag_name = validated.get("flag_name", "").strip()
+        if not flag_name or not _MODEL_FLAG_NAME_RE.fullmatch(flag_name):
+            raise PlannerConfigurationError(
+                f"model planner output has invalid `flag_name` `{flag_name}` for cli_flag; no tool action was taken"
+            )
+        validated["flag_name"] = flag_name
+        return validated
+    if feature_strategy == "config_option":
+        option_name = validated.get("option_name", "").strip()
+        if not option_name or not _MODEL_IDENTIFIER_RE.fullmatch(option_name):
+            raise PlannerConfigurationError(
+                f"model planner output has invalid `option_name` `{option_name}` for config_option; no tool action was taken"
+            )
+        raw_literal = validated.get("value_literal", "")
+        normalized_literal = normalize_config_value_literal(raw_literal)
+        if normalized_literal is None:
+            raise PlannerConfigurationError(
+                f"model planner output has invalid `value_literal` `{raw_literal}` for config_option; no tool action was taken"
+            )
+        validated["option_name"] = option_name
+        validated["value_literal"] = normalized_literal
+        return validated
+    if feature_strategy == "env_var":
+        env_name = validated.get("env_name", "").strip()
+        option_name = validated.get("option_name", "").strip()
+        if not env_name or not _MODEL_IDENTIFIER_RE.fullmatch(env_name):
+            raise PlannerConfigurationError(
+                f"model planner output has invalid `env_name` `{env_name}` for env_var; no tool action was taken"
+            )
+        if not option_name or not _MODEL_IDENTIFIER_RE.fullmatch(option_name):
+            raise PlannerConfigurationError(
+                f"model planner output has invalid `option_name` `{option_name}` for env_var; no tool action was taken"
+            )
+        raw_literal = validated.get("value_literal", "")
+        normalized_literal = normalize_config_value_literal(raw_literal)
+        if normalized_literal is None:
+            raise PlannerConfigurationError(
+                f"model planner output has invalid `value_literal` `{raw_literal}` for env_var; no tool action was taken"
+            )
+        validated["env_name"] = env_name
+        validated["option_name"] = option_name
+        validated["value_literal"] = normalized_literal
+        return validated
+    return validated
 
 
 def _task_plan_to_model_payload(plan: TaskPlan) -> dict[str, object]:
@@ -766,25 +857,28 @@ def build_initial_actions(
 
     if task_flow is TaskFlow.FEATURE:
         if feature_strategy == "env_var":
-            env_name = feature_arguments["env_name"]
-            actions.append(
-                ToolRequest(
-                    name="search_code",
-                    kind=ToolKind.READ_ONLY,
-                    target=str(workspace_root),
-                    args={"pattern": env_name, "max_hits": "20"},
+            env_name = feature_arguments.get("env_name", "")
+            if env_name:
+                actions.append(
+                    ToolRequest(
+                        name="search_code",
+                        kind=ToolKind.READ_ONLY,
+                        target=str(workspace_root),
+                        args={"pattern": env_name, "max_hits": "20"},
+                    )
                 )
-            )
             return actions
         if feature_strategy == "config_option":
-            actions.append(
-                ToolRequest(
-                    name="search_code",
-                    kind=ToolKind.READ_ONLY,
-                    target=str(workspace_root),
-                    args={"pattern": feature_arguments["option_name"], "max_hits": "20"},
+            option_name = feature_arguments.get("option_name", "")
+            if option_name:
+                actions.append(
+                    ToolRequest(
+                        name="search_code",
+                        kind=ToolKind.READ_ONLY,
+                        target=str(workspace_root),
+                        args={"pattern": option_name, "max_hits": "20"},
+                    )
                 )
-            )
             return actions
         if feature_strategy == "cli_flag":
             actions.append(
@@ -825,7 +919,10 @@ def build_initial_actions(
 
 
 def _extract_pattern(request: str) -> str:
-    quoted = shlex.split(request)
+    try:
+        quoted = shlex.split(request)
+    except ValueError:
+        quoted = request.split()
     if len(quoted) > 1:
         return quoted[-1]
     return request.strip()
@@ -1492,7 +1589,12 @@ def _run_action(
         )
 
     tool_result = execute_tool(action, workspace_root)
-    store.append_event(record, "tool_result", f"{action.name}: {tool_result.output}")
+    store.append_event(
+        record,
+        "tool_result",
+        f"{action.name}: {tool_result.output}",
+        ok=tool_result.ok,
+    )
     _record_action_evidence(record, workspace_root, action, tool_result)
     return True, tool_result
 
@@ -1519,6 +1621,8 @@ def _record_action_evidence(
             if rel and not is_ignored_path(rel_path, workspace_root) and rel not in record.inspected_files:
                 record.inspected_files.append(rel)
     elif action.name == "edit_file":
+        if not tool_result.ok:
+            return
         target_path = Path(action.target).resolve()
         if is_ignored_path(target_path, workspace_root):
             return
@@ -1526,6 +1630,8 @@ def _record_action_evidence(
         if rel not in record.changed_files:
             record.changed_files.append(rel)
     elif action.name == "rename_symbol_in_file":
+        if not tool_result.ok:
+            return
         target_path = Path(action.target).resolve()
         if is_ignored_path(target_path, workspace_root):
             return
@@ -1669,6 +1775,8 @@ def _build_experience_memory(
             if "module-aware" in reason or "fallback" in reason:
                 experience.append(reason)
                 break
+    if not experience:
+        experience.append(f"flow_outcome={record.task_flow.value}:{record.status.value}")
     return experience[:6]
 
 
@@ -1905,6 +2013,7 @@ def run_session(
         f"Classified the request as the `{task_flow.value}` flow and planned validation with `{task_plan.validation_command or 'none'}`.",
     )
     validation_result: ToolResult | None = None
+    edit_failed = False
     rename_request = _extract_rename_request(request)
 
     for action in actions:
@@ -1920,6 +2029,8 @@ def run_session(
         if not ok:
             return record
         assert tool_result is not None
+        if action.kind is ToolKind.FILE_EDIT and not tool_result.ok:
+            edit_failed = True
         if action.name == "run_command":
             validation_result = tool_result
             follow_up_actions = _build_follow_up_actions(validation_result, workspace.root)
@@ -1998,6 +2109,8 @@ def run_session(
                 if not ok:
                     return record
                 assert repair_result is not None
+                if repair_action.kind is ToolKind.FILE_EDIT and not repair_result.ok:
+                    edit_failed = True
                 if repair_action.name == "run_command":
                     validation_result = repair_result
 
@@ -2034,6 +2147,8 @@ def run_session(
                 if not ok:
                     return record
                 assert rename_result is not None
+                if rename_action.kind is ToolKind.FILE_EDIT and not rename_result.ok:
+                    edit_failed = True
                 if rename_action.name == "run_command":
                     validation_result = rename_result
         else:
@@ -2043,8 +2158,10 @@ def run_session(
             )
 
     if task_flow is TaskFlow.FEATURE and task_plan.feature_strategy == "cli_flag":
-        cli_flag_request = task_plan.feature_arguments["flag_name"]
-        feature_candidates = _collect_cli_flag_proposals(workspace.root, cli_flag_request)
+        cli_flag_request = task_plan.feature_arguments.get("flag_name", "")
+        feature_candidates = (
+            _collect_cli_flag_proposals(workspace.root, cli_flag_request) if cli_flag_request else []
+        )
         if feature_candidates:
             record.candidate_proposals = feature_candidates
             record.proposed_changes = list(feature_candidates)
@@ -2075,6 +2192,8 @@ def run_session(
                 if not ok:
                     return record
                 assert feature_result is not None
+                if feature_action.kind is ToolKind.FILE_EDIT and not feature_result.ok:
+                    edit_failed = True
                 if feature_action.name == "run_command":
                     validation_result = feature_result
         else:
@@ -2084,9 +2203,13 @@ def run_session(
             )
 
     if task_flow is TaskFlow.FEATURE and task_plan.feature_strategy == "config_option":
-        option_name = task_plan.feature_arguments["option_name"]
-        value_literal = task_plan.feature_arguments["value_literal"]
-        feature_candidates = _collect_config_option_proposals(workspace.root, option_name, value_literal)
+        option_name = task_plan.feature_arguments.get("option_name", "")
+        value_literal = task_plan.feature_arguments.get("value_literal", "")
+        feature_candidates = (
+            _collect_config_option_proposals(workspace.root, option_name, value_literal)
+            if option_name and value_literal
+            else []
+        )
         if feature_candidates:
             record.candidate_proposals = feature_candidates
             record.proposed_changes = list(feature_candidates)
@@ -2117,6 +2240,8 @@ def run_session(
                 if not ok:
                     return record
                 assert feature_result is not None
+                if feature_action.kind is ToolKind.FILE_EDIT and not feature_result.ok:
+                    edit_failed = True
                 if feature_action.name == "run_command":
                     validation_result = feature_result
         else:
@@ -2126,14 +2251,18 @@ def run_session(
             )
 
     if task_flow is TaskFlow.FEATURE and task_plan.feature_strategy == "env_var":
-        env_name = task_plan.feature_arguments["env_name"]
-        option_name = task_plan.feature_arguments["option_name"]
-        value_literal = task_plan.feature_arguments["value_literal"]
-        feature_candidates = _collect_env_var_config_proposals(
-            workspace.root,
-            env_name,
-            option_name,
-            value_literal,
+        env_name = task_plan.feature_arguments.get("env_name", "")
+        option_name = task_plan.feature_arguments.get("option_name", "")
+        value_literal = task_plan.feature_arguments.get("value_literal", "")
+        feature_candidates = (
+            _collect_env_var_config_proposals(
+                workspace.root,
+                env_name,
+                option_name,
+                value_literal,
+            )
+            if env_name and option_name and value_literal
+            else []
         )
         if feature_candidates:
             record.candidate_proposals = feature_candidates
@@ -2165,6 +2294,8 @@ def run_session(
                 if not ok:
                     return record
                 assert feature_result is not None
+                if feature_action.kind is ToolKind.FILE_EDIT and not feature_result.ok:
+                    edit_failed = True
                 if feature_action.name == "run_command":
                     validation_result = feature_result
         else:
@@ -2190,7 +2321,7 @@ def run_session(
         hints = _extract_failure_hints(validation_result.output)
         if hints:
             record.final_report += f" Failure hints: {', '.join(hints)}."
-    if validation_result is not None and not validation_result.ok:
+    if edit_failed or (validation_result is not None and not validation_result.ok):
         record.status = SessionStatus.FAILED
     else:
         record.status = SessionStatus.COMPLETED

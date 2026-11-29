@@ -7,7 +7,12 @@ from .benchmark_schema import BenchmarkManifest, manifest_from_dict
 
 
 def load_benchmark_manifest(path: str | Path) -> BenchmarkManifest:
-    raw = json.loads(Path(path).read_text())
+    manifest_path = Path(path).resolve()
+    raw = json.loads(manifest_path.read_text())
+    for repo in raw.get("repos", []):
+        root = repo.get("root")
+        if isinstance(root, str) and root and not Path(root).expanduser().is_absolute():
+            repo["root"] = str((manifest_path.parent / root).resolve())
     return manifest_from_dict(raw)
 
 

@@ -3,20 +3,47 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
 from typing import Any
 
 from .models import TaskFlow
+from .planner import normalize_config_value_literal
 
 
 MODEL_COMMAND_ENV = "CODING_AGENT_V1_MODEL_COMMAND"
 MODEL_TIMEOUT_ENV = "CODING_AGENT_V1_MODEL_TIMEOUT_SECONDS"
+ALLOWED_FEATURE_STRATEGIES = frozenset({"cli_flag", "config_option", "env_var"})
+_FLAG_NAME_RE = re.compile(r"^--[A-Za-z][A-Za-z0-9_-]*$")
+_IDENTIFIER_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
 
 class ModelPlannerAdapterError(ValueError):
     """Raised when the external model command cannot produce a valid planner decision."""
+
+
+def _validate_feature_arguments_values(feature_arguments: dict[str, str]) -> None:
+    if "flag_name" in feature_arguments:
+        flag_name = feature_arguments["flag_name"]
+        if not _FLAG_NAME_RE.fullmatch(flag_name):
+            raise ModelPlannerAdapterError(f"invalid feature_arguments.flag_name: `{flag_name}`")
+    if "option_name" in feature_arguments:
+        option_name = feature_arguments["option_name"]
+        if not _IDENTIFIER_RE.fullmatch(option_name):
+            raise ModelPlannerAdapterError(f"invalid feature_arguments.option_name: `{option_name}`")
+    if "env_name" in feature_arguments:
+        env_name = feature_arguments["env_name"]
+        if not _IDENTIFIER_RE.fullmatch(env_name):
+            raise ModelPlannerAdapterError(f"invalid feature_arguments.env_name: `{env_name}`")
+    if "value_literal" in feature_arguments:
+        normalized = normalize_config_value_literal(feature_arguments["value_literal"])
+        if normalized is None:
+            raise ModelPlannerAdapterError(
+                f"invalid feature_arguments.value_literal: `{feature_arguments['value_literal']}`"
+            )
+        feature_arguments["value_literal"] = normalized
 
 
 def build_model_planner_prompt(payload: dict[str, Any]) -> str:
@@ -109,14 +136,20 @@ def normalize_model_decision(decision: dict[str, Any]) -> dict[str, Any]:
     }
     feature_strategy = decision.get("feature_strategy")
     if feature_strategy is not None:
-        normalized["feature_strategy"] = str(feature_strategy)
+        strategy_str = str(feature_strategy).strip()
+        if strategy_str and strategy_str not in ALLOWED_FEATURE_STRATEGIES:
+            allowed_strats = ", ".join(sorted(ALLOWED_FEATURE_STRATEGIES))
+            raise ModelPlannerAdapterError(
+                f"model decision feature_strategy `{strategy_str}` is unsupported; expected one of: {allowed_strats}"
+            )
+        normalized["feature_strategy"] = strategy_str
     feature_arguments = decision.get("feature_arguments")
     if feature_arguments is not None:
         if not isinstance(feature_arguments, dict):
             raise ModelPlannerAdapterError("model decision `feature_arguments` must be an object")
-        normalized["feature_arguments"] = {
-            str(key): str(value) for key, value in feature_arguments.items()
-        }
+        stringified = {str(key): str(value) for key, value in feature_arguments.items()}
+        _validate_feature_arguments_values(stringified)
+        normalized["feature_arguments"] = stringified
     return normalized
 
 
@@ -125,12 +158,19 @@ def run_model_planner_adapter(payload: dict[str, Any], model_command: str) -> di
         raise ModelPlannerAdapterError(f"{MODEL_COMMAND_ENV} is required")
     prompt = build_model_planner_prompt(payload)
     try:
+        argv = shlex.split(model_command)
+        timeout_seconds = float(os.environ.get(MODEL_TIMEOUT_ENV, "60"))
+    except ValueError as exc:
+        raise ModelPlannerAdapterError(f"invalid model command or timeout configuration: {exc}") from exc
+    if not argv or timeout_seconds <= 0:
+        raise ModelPlannerAdapterError("invalid model command or non-positive timeout configuration")
+    try:
         completed = subprocess.run(
-            shlex.split(model_command),
+            argv,
             input=prompt,
             text=True,
             capture_output=True,
-            timeout=float(os.environ.get(MODEL_TIMEOUT_ENV, "60")),
+            timeout=timeout_seconds,
             check=False,
         )
     except (OSError, subprocess.TimeoutExpired) as exc:

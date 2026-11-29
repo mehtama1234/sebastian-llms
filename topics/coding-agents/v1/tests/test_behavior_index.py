@@ -174,3 +174,21 @@ def test_infer_behavior_lookup_is_empty_outside_harness_workspace(tmp_path: Path
 
     assert lookup.behavior_ids == []
     assert lookup.source_files == []
+
+
+def test_infer_behavior_lookup_maps_topic_first_layout(tmp_path: Path) -> None:
+    project_root = tmp_path / "topics" / "coding-agents" / "v1"
+    _write_minimal_harness_workspace(project_root)
+
+    lookup = infer_behavior_lookup(
+        "improve validation selection for rename tasks",
+        tmp_path,
+        TaskFlow.RENAME,
+        validation_command="pytest -q tests/test_agent_loop.py",
+    )
+
+    assert lookup.behavior_ids == ["task_planning", "validation_selection"]
+    assert "topics/coding-agents/v1/src/coding_agent_v1/agent_loop.py" in lookup.source_files
+    assert "topics/coding-agents/v1/src/coding_agent_v1/planner.py" in lookup.source_files
+    assert lookup.stale_behavior_ids == []
+

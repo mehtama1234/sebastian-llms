@@ -1,7 +1,5 @@
-# Local extraction artifacts
-*.txt
-*.json
-*.jsonl
+# Local coding-agent session/eval artifacts
+.coding-agent-v1/
 
 # Large local model/parity artifacts
 topics/qwen3-from-scratch/code/artifacts/parity/

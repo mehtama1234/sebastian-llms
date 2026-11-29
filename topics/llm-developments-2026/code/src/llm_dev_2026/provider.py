@@ -129,8 +129,6 @@ def _default_instructions(request: ProviderRequest) -> str:
 
 def _default_input(request: ProviderRequest) -> str:
     parts = [f"Task: {request.prompt}"]
-    if request.gold_files:
-        parts.append("Relevant files:\n- " + "\n- ".join(request.gold_files))
     if request.context_snippets:
         formatted = []
         for snippet in request.context_snippets:

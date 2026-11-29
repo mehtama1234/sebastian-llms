@@ -2,6 +2,8 @@ from pathlib import Path
 import json
 import sys
 
+import pytest
+
 from coding_agent_v1.agent_loop import build_task_plan, classify_task_flow, run_session
 from coding_agent_v1.models import TaskFlow
 from coding_agent_v1.session_store import SessionStore
@@ -2607,3 +2609,84 @@ def test_run_session_diagnose_flow_reports_multiple_referenced_tests(
     )
     assert record.changed_files == []
     assert all("edit_file:" not in event.message for event in record.events if event.kind == "tool_result")
+
+
+def test_extract_pattern_handles_unmatched_apostrophe() -> None:
+    from coding_agent_v1.agent_loop import _extract_pattern
+
+    assert _extract_pattern("search for don't fail") == "fail"
+
+
+def test_extract_existing_test_file_references_blocks_workspace_traversal(tmp_path: Path) -> None:
+    from coding_agent_v1.planner import extract_existing_test_file_references
+
+    workspace = tmp_path / "repo"
+    workspace.mkdir()
+    outside_test = tmp_path / "test_outside.py"
+    outside_test.write_text("def test_x():\n    assert True\n", encoding="utf-8")
+
+    matches = extract_existing_test_file_references("fix ../test_outside.py", workspace)
+
+    assert matches == []
+
+
+def test_model_guided_planner_rejects_injected_feature_arguments(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import json as _json
+    import sys as _sys
+    from coding_agent_v1.planner import PlannerConfigurationError
+
+    planner_script = tmp_path / "bad_planner.py"
+    planner_script.write_text(
+        "import json, sys\n"
+        "sys.stdin.read()\n"
+        "print(json.dumps({\n"
+        "  'task_flow': 'feature',\n"
+        "  'reasons': ['injected'],\n"
+        "  'feature_strategy': 'config_option',\n"
+        "  'feature_arguments': {'option_name': 'timeout', 'value_literal': '\"x\" + __import__(\"os\").system(\"id\") + \"y\"'}\n"
+        "}))\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("CODING_AGENT_V1_MODEL_PLANNER_COMMAND", f"{_sys.executable} {planner_script}")
+    store = SessionStore(tmp_path / "sessions")
+
+    with pytest.raises(PlannerConfigurationError, match="invalid `value_literal`"):
+        run_session(
+            "add timeout config",
+            tmp_path,
+            store,
+            planner_strategy="model_guided",
+        )
+
+
+def test_failed_edit_action_is_not_recorded_in_changed_files_and_marks_session_failed(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from coding_agent_v1 import agent_loop
+    from coding_agent_v1.models import SessionStatus, ToolResult
+
+    (tmp_path / "cli.py").write_text(
+        "import argparse\n\ndef build_parser():\n    parser = argparse.ArgumentParser()\n    return parser\n",
+        encoding="utf-8",
+    )
+    original_execute_tool = agent_loop.execute_tool
+
+    def fail_edit_tool(request, workspace_root):
+        if request.name == "edit_file":
+            return ToolResult(name="edit_file", ok=False, output="Target text not found.")
+        return original_execute_tool(request, workspace_root)
+
+    monkeypatch.setattr(agent_loop, "execute_tool", fail_edit_tool)
+    store = SessionStore(tmp_path / "sessions")
+
+    record = run_session("add a --verbose flag", tmp_path, store, auto_approve_commands=True)
+
+    assert record.changed_files == []
+    assert record.status is SessionStatus.FAILED
+    edit_events = [e for e in record.events if e.kind == "tool_result" and e.message.startswith("edit_file:")]
+    assert edit_events and edit_events[0].ok is False
+

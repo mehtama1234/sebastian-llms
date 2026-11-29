@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import ast
 from dataclasses import dataclass
 import os
 from pathlib import Path
@@ -227,14 +228,21 @@ def _normalize_test_reference_candidate(raw: str) -> str:
 
 
 def extract_existing_test_file_references(request: str, workspace_root: Path) -> list[Path]:
+    resolved_root = workspace_root.resolve()
     matches: list[Path] = []
     seen: set[Path] = set()
 
     def add_match(raw: str) -> None:
-        candidate = workspace_root / _normalize_test_reference_candidate(raw)
-        if candidate.exists() and candidate not in seen:
-            seen.add(candidate)
-            matches.append(candidate)
+        normalized = _normalize_test_reference_candidate(raw)
+        candidate = (resolved_root / normalized).resolve()
+        try:
+            rel = candidate.relative_to(resolved_root)
+        except ValueError:
+            return
+        workspace_candidate = workspace_root / rel
+        if workspace_candidate.exists() and workspace_candidate not in seen:
+            seen.add(workspace_candidate)
+            matches.append(workspace_candidate)
 
     combined_pattern = re.compile(
         r"\[[^\]]+\]\((?P<markdown>(?:<[^>]*test[^>]*\.py(?:#L\d+(?:-L\d+)?)?(?::\d+(?::\d+)?)?>)|(?:[^)]*test[^)]*\.py(?:#L\d+(?:-L\d+)?)?(?::\d+(?::\d+)?)?))\)"
@@ -611,7 +619,13 @@ def normalize_config_value_literal(raw: str) -> str | None:
     if value in {"True", "False", "None"}:
         return value
     if (value.startswith('"') and value.endswith('"')) or (value.startswith("'") and value.endswith("'")):
-        return value
+        try:
+            parsed = ast.literal_eval(value)
+        except (SyntaxError, ValueError):
+            return None
+        if isinstance(parsed, str):
+            return value
+        return None
     if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_-]*", value):
         return f'"{value}"'
     return None

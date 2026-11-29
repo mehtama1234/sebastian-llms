@@ -82,3 +82,24 @@ def test_render_indexer_vs_attention_markdown_has_tables() -> None:
     assert "Mean Support Recall" in markdown
     assert "sparse_indexer_mixed" in markdown
     assert "Structured Indexer Diagnostics" in markdown
+
+
+def test_selection_variants_do_not_leak_ground_truth_roles() -> None:
+    from copy import deepcopy
+
+    case = build_indexer_vs_attention_cases()[1]
+    flipped = deepcopy(case)
+    for chunk in flipped.chunks:
+        chunk.role = "distractor" if chunk.role != "distractor" else "support"
+
+    for variant in [
+        "fuller_context_baseline",
+        "window_plus_anchor",
+        "sparse_indexer_lexical",
+        "sparse_indexer_mixed",
+        "sparse_indexer_structured",
+        "compressed_attention_reference",
+    ]:
+        orig_ids = [c.chunk_id for c in select_chunks(case, variant=variant, budget_k=2)]
+        flipped_ids = [c.chunk_id for c in select_chunks(flipped, variant=variant, budget_k=2)]
+        assert orig_ids == flipped_ids, f"Variant {variant} leaked ground-truth chunk.role"

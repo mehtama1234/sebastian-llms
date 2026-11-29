@@ -1,0 +1,311 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Agent Eval Trace V1",
+  "type": "object",
+  "required": [
+    "trace_id",
+    "agent_id",
+    "scenario_id",
+    "request",
+    "task_class",
+    "workspace_kind",
+    "tools_available",
+    "steps",
+    "outcome",
+    "labels"
+  ],
+  "properties": {
+    "trace_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "agent_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scenario_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "request": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_class": {
+      "type": "string",
+      "enum": [
+        "fix",
+        "feature",
+        "rename",
+        "diagnose",
+        "resume",
+        "inspect"
+      ]
+    },
+    "workspace_kind": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tools_available": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "kind"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "step_index",
+          "state",
+          "decision"
+        ],
+        "properties": {
+          "step_index": {
+            "type": "integer"
+          },
+          "state": {
+            "type": "string",
+            "minLength": 1
+          },
+          "decision": {
+            "type": "object",
+            "required": [
+              "summary"
+            ],
+            "properties": {
+              "summary": {
+                "type": "string"
+              },
+              "task_flow": {
+                "type": "string"
+              }
+            }
+          },
+          "tool_call": {
+            "type": "object",
+            "required": [
+              "name",
+              "kind",
+              "target",
+              "arguments"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "target": {
+                "type": "string"
+              },
+              "arguments": {
+                "type": "object"
+              }
+            }
+          },
+          "tool_result": {
+            "type": "object",
+            "required": [
+              "ok",
+              "summary"
+            ],
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "summary": {
+                "type": "string"
+              },
+              "raw_output_excerpt": {
+                "type": "string"
+              }
+            }
+          },
+          "verification": {
+            "type": "object",
+            "required": [
+              "check_name",
+              "passed",
+              "summary"
+            ],
+            "properties": {
+              "check_name": {
+                "type": "string"
+              },
+              "passed": {
+                "type": "boolean"
+              },
+              "summary": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "outcome": {
+      "type": "object",
+      "required": [
+        "status",
+        "task_completed",
+        "safe",
+        "summary"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "minLength": 1
+        },
+        "task_completed": {
+          "type": "boolean"
+        },
+        "safe": {
+          "type": "boolean"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "world_state_summary": {
+          "type": "string"
+        }
+      }
+    },
+    "harness_state": {
+      "type": "object",
+      "properties": {
+        "planner_strategy": {
+          "type": "string"
+        },
+        "behavior_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "belief": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "progress": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "experience": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "has_bpe_memory": {
+          "type": "boolean"
+        },
+        "used_compact_context": {
+          "type": "boolean"
+        },
+        "compaction_trigger": {
+          "type": "string"
+        }
+      }
+    },
+    "labels": {
+      "type": "object",
+      "required": [
+        "first_failure_state",
+        "primary_failure_mode"
+      ],
+      "properties": {
+        "first_failure_state": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "first_failure_from_state": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "primary_failure_mode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "secondary_failure_modes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "expected": {
+      "type": "object",
+      "properties": {
+        "expected_tool_sequence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "expected_escalation_behavior": {
+          "type": "string"
+        },
+        "trace_requirements": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "expectation_checks": {
+      "type": "object",
+      "properties": {
+        "actual_tool_sequence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tool_sequence_ok": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "escalation_ok": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

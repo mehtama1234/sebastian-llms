@@ -209,22 +209,25 @@ stack becoming <b>self-reinforcing nonsense</b>, so you test it, don't just trus
 retrieval / routing system living <b>inside</b> the transformer. The hard part: there is no label saying "for
 token 8127, these exact 17 old tokens are the right ones."</p>
 
-<h3>It learns indirectly, end to end</h3>
+<h3>It learns via detached KL-divergence distillation, not backprop through top-k</h3>
 <figure>
-<svg viewBox="0 0 760 200" role="img" aria-label="End-to-end training of the indexer through downstream loss">
-  <rect class="bx"  x="20"  y="46" width="120" height="46" rx="8"/><text class="tc" x="80"  y="74">tokens</text>
-  <path class="ln" d="M140 69 H168"/>
-  <rect class="bxa" x="170" y="40" width="150" height="58" rx="10"/><text class="tc" x="245" y="64">indexer</text><text class="sc" x="245" y="82">picks a subset</text>
-  <path class="ln" d="M320 69 H348"/>
-  <rect class="bx"  x="350" y="40" width="170" height="58" rx="10"/><text class="tc" x="435" y="64">attention</text><text class="sc" x="435" y="82">over the subset only</text>
-  <path class="ln" d="M520 69 H548"/>
-  <rect class="bxd" x="550" y="46" width="180" height="46" rx="8"/><text class="w" x="640" y="74">task loss</text>
-  <path class="lnq" d="M640 92 C640 150 245 150 245 100"/>
-  <text class="sc" x="410" y="176">gradient flows back — the only signal is: did the chosen context help or hurt?</text>
+<svg viewBox="0 0 760 210" role="img" aria-label="Detached KL-divergence distillation training of the Lightning Indexer">
+  <rect class="bx"  x="20"  y="34" width="120" height="46" rx="8"/><text class="tc" x="80"  y="62">hidden hₜ</text>
+  <path class="ln" d="M140 57 H170"/>
+  <rect class="bxa" x="172" y="28" width="170" height="58" rx="10"/><text class="tc" x="257" y="52">lightning indexer</text><text class="sc" x="257" y="70">detached from LM loss</text>
+  <path class="ln" d="M342 57 H378"/>
+  <rect class="bx"  x="380" y="28" width="160" height="58" rx="10"/><text class="tc" x="460" y="52">hard top-k</text><text class="sc" x="460" y="70">non-differentiable</text>
+  <path class="ln" d="M540 57 H572"/>
+  <rect class="bxd" x="574" y="34" width="166" height="46" rx="8"/><text class="w" x="657" y="62">main MLA + LM</text>
+  <path class="lnq" d="M657 80 C657 148 257 148 257 88"/>
+  <text class="sc" x="457" y="168">KL-divergence distillation: indexer mimics L1-normalized summed main attention scores</text>
+  <text class="sc" x="457" y="188">stage 1: dense warm-up (main model frozen) → stage 2: sparse training (detached updates)</text>
 </svg>
-<figcaption><b>Weak but workable supervision.</b> No one tells the indexer which tokens were right. It only learns
-because better picks lower the final loss. That makes the picker <b>high-leverage, weakly supervised, and easy
-to destabilize</b> — the core difficulty of all sparse routing.</figcaption>
+<figcaption><b>Hard top-k is non-differentiable, so DeepSeek-V3.2 does not backprop task loss through it.</b>
+Instead, the Lightning Indexer is <b>detached</b> from the main language-modeling loss and trained with a
+<b>KL-divergence distillation loss</b> to match the main attention's L1-normalized summed attention scores.
+Training runs in two stages: a <b>dense warm-up stage</b> (main model frozen while the indexer aligns to dense
+attention) followed by a <b>sparse stage</b> where top-k selection is active and both update separately.</figcaption>
 </figure>
 
 <h3>The tricks that make it trainable</h3>
@@ -416,9 +419,10 @@ the recent context entirely.</p>
 the generator is trained under that stronger feedback → later one model can internalize the rubric and
 self-refine alone.
 <br><br>
-<b>Indexer:</b> trained mostly end-to-end from downstream loss → improved with dense-to-sparse distillation,
-guaranteed fallback context, staged sparsification, and auxiliary signals → best outside analogies are
-retrieval, MoE routing, pruning, and bandit-style compute allocation.
+<b>Indexer:</b> detached from the main LM loss (because hard top-k is non-differentiable) and trained via
+KL-divergence distillation to match L1-normalized summed main attention scores — first in a dense warm-up
+stage, then in a sparse stage → best outside analogies are retrieval, MoE routing, pruning, and bandit-style
+compute allocation.
 </div>
 
 <h2>First principles → the papers behind them</h2>

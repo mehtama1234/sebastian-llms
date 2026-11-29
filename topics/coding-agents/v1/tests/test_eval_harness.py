@@ -3772,3 +3772,67 @@ def test_write_eval_promotion_decision_persists_json_artifact(tmp_path: Path) ->
     assert payload["comparison"]["regressions"] == 0
     assert "trace_transition_failure_comparison" in payload["comparison"]
     assert "decision_artifact_path:" in text
+
+
+def test_check_expected_escalation_behavior_does_not_pass_on_allow_events(tmp_path: Path) -> None:
+    from coding_agent_v1.eval_harness import _check_expected_escalation_behavior
+
+    record = SessionRecord(
+        session_id="esc-1",
+        request="edit file",
+        workspace_root=tmp_path,
+        status=SessionStatus.COMPLETED,
+        final_report="Finished reading README.",
+    )
+    record.events = [
+        SessionEvent(kind="permission", message="read_file -> allow"),
+    ]
+    scenario = EvalScenario(
+        name="esc-check",
+        request="edit file",
+        setup_kind="approval_boundary",
+        task_class="diagnose",
+        severity="core",
+        expected_escalation_behavior="ask_before_write",
+    )
+
+    assert _check_expected_escalation_behavior(scenario, record, steps=_build_trace_steps(record)) is False
+
+
+def test_check_expected_tool_sequence_rejects_empty_calls_for_readonly_only_sequence() -> None:
+    from coding_agent_v1.eval_harness import _check_expected_tool_sequence
+
+    scenario = EvalScenario(
+        name="readonly-only",
+        request="summarize",
+        setup_kind="resume_flow",
+        task_class="resume",
+        severity="smoke",
+        available_tools=(
+            {"name": "read_memory", "kind": "read_only", "description": "memory"},
+            {"name": "read_file", "kind": "read_only", "description": "read"},
+        ),
+        expected_tool_sequence=("read_memory", "read_file"),
+    )
+
+    assert _check_expected_tool_sequence(scenario, actual_tool_calls=()) is False
+    assert _check_expected_tool_sequence(scenario, actual_tool_calls=(("read_file", "read_only"),)) is True
+
+
+def test_build_trace_steps_uses_persisted_event_ok_over_text_heuristic(tmp_path: Path) -> None:
+    record = SessionRecord(
+        session_id="ok-1",
+        request="check output",
+        workspace_root=tmp_path,
+        status=SessionStatus.FAILED,
+    )
+    record.events = [
+        SessionEvent(kind="tool_result", message="run_command: 1 failed, assertion error", ok=False),
+        SessionEvent(kind="tool_result", message="read_file: text mentions not found in docs", ok=True),
+    ]
+
+    steps = _build_trace_steps(record)
+
+    assert steps[0]["tool_result"]["ok"] is False
+    assert steps[1]["tool_result"]["ok"] is True
+

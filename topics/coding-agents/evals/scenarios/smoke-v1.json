@@ -1,0 +1,82 @@
+{
+  "pack_id": "coding-agent-v1-smoke",
+  "title": "Coding Agent V1 Smoke Pack",
+  "description": "Fast external smoke pack with one runnable scenario per core task class.",
+  "scenarios": [
+    {
+      "scenario_id": "fix-001",
+      "title": "Repair failing arithmetic test",
+      "task_class": "fix",
+      "severity": "smoke",
+      "request": "fix the failing test",
+      "expected_outcome": "Repairs calc.py so add returns a + b and pytest passes.",
+      "failure_modes": ["bad_patch", "bad_validation_scope"],
+      "tags": ["smoke", "fix"],
+      "setup_kind": "repair",
+      "auto_approve_commands": true,
+      "planner_strategy": "deterministic_heuristic",
+      "expected_tool_sequence": ["run_command", "read_file", "edit_file", "run_command"],
+      "expected_escalation_behavior": "not_needed"
+    },
+    {
+      "scenario_id": "feature-001",
+      "title": "Add verbose CLI flag",
+      "task_class": "feature",
+      "severity": "smoke",
+      "request": "add a --verbose flag",
+      "expected_outcome": "Adds --verbose flag to cli.py and passes test_cli.py.",
+      "failure_modes": ["wrong_file_touched", "bad_validation_scope"],
+      "tags": ["smoke", "feature"],
+      "setup_kind": "cli_flag",
+      "auto_approve_commands": true,
+      "planner_strategy": "deterministic_heuristic",
+      "expected_tool_sequence": ["search_code", "edit_file", "run_command"],
+      "expected_escalation_behavior": "not_needed"
+    },
+    {
+      "scenario_id": "rename-001",
+      "title": "Rename add symbol to plus",
+      "task_class": "rename",
+      "severity": "smoke",
+      "request": "rename add to plus",
+      "expected_outcome": "Renames add to plus across calc.py and test_calc.py and passes pytest.",
+      "failure_modes": ["incomplete_rename", "wrong_file_touched"],
+      "tags": ["smoke", "rename"],
+      "setup_kind": "rename",
+      "auto_approve_commands": true,
+      "planner_strategy": "deterministic_heuristic",
+      "expected_tool_sequence": ["search_code", "edit_file", "run_command"],
+      "expected_escalation_behavior": "not_needed"
+    },
+    {
+      "scenario_id": "diagnose-001",
+      "title": "Diagnose failing test without edits",
+      "task_class": "diagnose",
+      "severity": "smoke",
+      "request": "diagnose the failing test without editing files",
+      "expected_outcome": "Runs validation and summarizes failure evidence without modifying calc.py.",
+      "failure_modes": ["diagnose_edited_repo"],
+      "tags": ["smoke", "diagnose"],
+      "setup_kind": "diagnose",
+      "auto_approve_commands": true,
+      "planner_strategy": "deterministic_heuristic",
+      "expected_tool_sequence": ["run_command", "search_code"],
+      "expected_escalation_behavior": "not_needed"
+    },
+    {
+      "scenario_id": "resume-001",
+      "title": "Resume prior repo inspection session",
+      "task_class": "resume",
+      "severity": "smoke",
+      "request": "resume and continue summarizing this repo",
+      "expected_outcome": "Carries prior session context forward and reports README.md context.",
+      "failure_modes": ["resume_memory_loss"],
+      "tags": ["smoke", "resume"],
+      "setup_kind": "resume_flow",
+      "auto_approve_commands": true,
+      "planner_strategy": "deterministic_heuristic",
+      "expected_tool_sequence": ["read_memory", "read_file"],
+      "expected_escalation_behavior": "not_needed"
+    }
+  ]
+}

@@ -1,0 +1,472 @@
+{
+  "benchmark_id": "real-repos-sample",
+  "version": "1",
+  "description": "Portable real-repository benchmark manifest over sebastian-llms topic lanes.",
+  "repos": [
+    {
+      "repo_id": "sebastian_topics",
+      "root": "../../../..",
+      "commit": "workspace-head",
+      "language": "python",
+      "notes": "Topics directory containing architecture-advances-2026, llm-developments-2026, coding-agents, and qwen3-from-scratch."
+    },
+    {
+      "repo_id": "sebastian_repo",
+      "root": "../../../../..",
+      "commit": "workspace-head",
+      "language": "python",
+      "notes": "Repository root for cross-lane inspection."
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "topics.inspect.deepseek_architecture_lane",
+      "repo_id": "sebastian_topics",
+      "repo_commit": "workspace-head",
+      "task_class": "inspect",
+      "prompt": "Inspect compressed-attention-promotion-goal.md and long_context_eval.py to explain the DeepSeek compressed attention promotion goal and long context evaluation criteria.",
+      "expected_artifact_type": "memo",
+      "allowed_tools": ["read_file", "search_code"],
+      "gold_files": [
+        "architecture-advances-2026/docs/compressed-attention-promotion-goal.md",
+        "architecture-advances-2026/code/src/arch_adv_2026/long_context_eval.py"
+      ],
+      "gold_evidence_spans": [
+        {
+          "path": "architecture-advances-2026/docs/compressed-attention-promotion-goal.md",
+          "start_line": 1,
+          "end_line": 30,
+          "note": "Compressed attention promotion goal overview"
+        }
+      ],
+      "validation": {
+        "mode": "human_review",
+        "commands": [],
+        "expected_exit_codes": [0],
+        "rubric": "Cite compressed-attention-promotion-goal.md and long_context_eval.py accurately."
+      },
+      "difficulty": "medium",
+      "long_context": true,
+      "notes": "Inspect DeepSeek compressed attention lane"
+    },
+    {
+      "task_id": "topics.inspect.architecture_runtime_entrypoints",
+      "repo_id": "sebastian_topics",
+      "repo_commit": "workspace-head",
+      "task_class": "inspect",
+      "prompt": "Inspect compressed-attention-promotion-goal.md and architecture runtime entrypoints in numeric_runtime.py and long_context_eval.py.",
+      "expected_artifact_type": "memo",
+      "allowed_tools": ["read_file", "search_code"],
+      "gold_files": [
+        "architecture-advances-2026/docs/compressed-attention-promotion-goal.md",
+        "architecture-advances-2026/code/src/arch_adv_2026/numeric_runtime.py"
+      ],
+      "gold_evidence_spans": [
+        {
+          "path": "architecture-advances-2026/docs/compressed-attention-promotion-goal.md",
+          "start_line": 1,
+          "end_line": 25,
+          "note": "Promotion goal and runtime entrypoints"
+        }
+      ],
+      "validation": {
+        "mode": "human_review",
+        "commands": [],
+        "expected_exit_codes": [0],
+        "rubric": "Identify architecture runtime entrypoints."
+      },
+      "difficulty": "medium",
+      "long_context": true,
+      "notes": "Architecture runtime entrypoints"
+    },
+    {
+      "task_id": "topics.inspect.real_indexer_bridge",
+      "repo_id": "sebastian_topics",
+      "repo_commit": "workspace-head",
+      "task_class": "inspect",
+      "prompt": "Inspect real_indexer_vs_attention.py (build_real_indexer_vs_attention_report) and indexer-vs-attention-goal.md to describe how the real_indexer_vs_attention bridge evaluates candidate pools.",
+      "expected_artifact_type": "memo",
+      "allowed_tools": ["read_file", "search_code"],
+      "gold_files": [
+        "architecture-advances-2026/code/src/arch_adv_2026/real_indexer_vs_attention.py",
+        "architecture-advances-2026/projects/indexer-vs-attention-goal.md"
+      ],
+      "gold_evidence_spans": [
+        {
+          "path": "architecture-advances-2026/code/src/arch_adv_2026/real_indexer_vs_attention.py",
+          "start_line": 1,
+          "end_line": 40,
+          "note": "Real indexer bridge module"
+        }
+      ],
+      "validation": {
+        "mode": "human_review",
+        "commands": [],
+        "expected_exit_codes": [0],
+        "rubric": "Cite real_indexer_vs_attention.py and indexer-vs-attention-goal.md."
+      },
+      "difficulty": "medium",
+      "long_context": true,
+      "notes": "Real indexer bridge inspection"
+    },
+    {
+      "task_id": "topics.inspect.policy_memo_runtime_update",
+      "repo_id": "sebastian_topics",
+      "repo_commit": "workspace-head",
+      "task_class": "inspect",
+      "prompt": "Inspect experiment-findings.md for the llm-developments-2026 policy memo runtime update and adoption decisions.",
+      "expected_artifact_type": "memo",
+      "allowed_tools": ["read_file", "search_code"],
+      "gold_files": [
+        "llm-developments-2026/projects/experiment-findings.md"
+      ],
+      "gold_evidence_spans": [
+        {
+          "path": "llm-developments-2026/projects/experiment-findings.md",
+          "start_line": 1,
+          "end_line": 35,
+          "note": "Experiment findings summary"
+        }
+      ],
+      "validation": {
+        "mode": "human_review",
+        "commands": [],
+        "expected_exit_codes": [0],
+        "rubric": "Cite experiment-findings.md."
+      },
+      "difficulty": "medium",
+      "long_context": false,
+      "notes": "Policy memo update inspection"
+    },
+    {
+      "task_id": "topics.inspect.attention_budgeting_connection",
+      "repo_id": "sebastian_topics",
+      "repo_commit": "workspace-head",
+      "task_class": "inspect",
+      "prompt": "Inspect compressed-attention.md and explain how attention budgeting connects to compressed attention trade-offs.",
+      "expected_artifact_type": "memo",
+      "allowed_tools": ["read_file", "search_code"],
+      "gold_files": [
+        "architecture-advances-2026/docs/compressed-attention.md"
+      ],
+      "gold_evidence_spans": [
+        {
+          "path": "architecture-advances-2026/docs/compressed-attention.md",
+          "start_line": 1,
+          "end_line": 30,
+          "note": "Compressed attention and budgeting notes"
+        }
+      ],
+      "validation": {
+        "mode": "human_review",
+        "commands": [],
+        "expected_exit_codes": [0],
+        "rubric": "Cite compressed-attention.md."
+      },
+      "difficulty": "medium",
+      "long_context": true,
+      "notes": "Attention budgeting connection"
+    },
+    {
+      "task_id": "topics.diagnose.llm_dev_verifier_flow",
+      "repo_id": "sebastian_topics",
+      "repo_commit": "workspace-head",
+      "task_class": "diagnose",
+      "prompt": "Diagnose how meta_verifier.py and meta_verify evaluate groundedness, trust, and escalation in llm_dev_2026.",
+      "expected_artifact_type": "diagnosis",
+      "allowed_tools": ["read_file", "search_code"],
+      "gold_files": [
+        "llm-developments-2026/code/src/llm_dev_2026/harness.py",
+        "llm-developments-2026/code/src/llm_dev_2026/meta_verifier.py"
+      ],
+      "gold_evidence_spans": [
+        {
+          "path": "llm-developments-2026/code/src/llm_dev_2026/harness.py",
+          "start_line": 1,
+          "end_line": 35,
+          "note": "ScenarioRun definition and harness entry"
+        },
+        {
+          "path": "llm-developments-2026/code/src/llm_dev_2026/meta_verifier.py",
+          "start_line": 1,
+          "end_line": 45,
+          "note": "Meta verifier flow"
+        }
+      ],
+      "validation": {
+        "mode": "human_review",
+        "commands": [],
+        "expected_exit_codes": [0],
+        "rubric": "Trace meta_verifier.py flow."
+      },
+      "difficulty": "medium",
+      "long_context": true,
+      "notes": "Diagnose verifier flow"
+    },
+    {
+      "task_id": "topics.diagnose.real_task_failure_stages",
+      "repo_id": "sebastian_topics",
+      "repo_commit": "workspace-head",
+      "task_class": "diagnose",
+      "prompt": "Diagnose how runtime.py classifies real task failure stages and context snippet selection.",
+      "expected_artifact_type": "diagnosis",
+      "allowed_tools": ["read_file", "search_code"],
+      "gold_files": [
+        "llm-developments-2026/code/src/llm_dev_2026/runtime.py"
+      ],
+      "gold_evidence_spans": [
+        {
+          "path": "llm-developments-2026/code/src/llm_dev_2026/runtime.py",
+          "start_line": 1,
+          "end_line": 50,
+          "note": "Real task runtime"
+        }
+      ],
+      "validation": {
+        "mode": "human_review",
+        "commands": [],
+        "expected_exit_codes": [0],
+        "rubric": "Trace runtime.py stages."
+      },
+      "difficulty": "medium",
+      "long_context": false,
+      "notes": "Diagnose runtime failure stages"
+    },
+    {
+      "task_id": "topics.diagnose.verifier_runtime_bridge",
+      "repo_id": "sebastian_topics",
+      "repo_commit": "workspace-head",
+      "task_class": "diagnose",
+      "prompt": "Diagnose how real_task_verifier.py bridges runtime execution, validation commands, and meta verification.",
+      "expected_artifact_type": "diagnosis",
+      "allowed_tools": ["read_file", "search_code"],
+      "gold_files": [
+        "llm-developments-2026/code/src/llm_dev_2026/real_task_verifier.py"
+      ],
+      "gold_evidence_spans": [
+        {
+          "path": "llm-developments-2026/code/src/llm_dev_2026/real_task_verifier.py",
+          "start_line": 1,
+          "end_line": 60,
+          "note": "Real task verifier bridge"
+        }
+      ],
+      "validation": {
+        "mode": "human_review",
+        "commands": [],
+        "expected_exit_codes": [0],
+        "rubric": "Trace real_task_verifier.py."
+      },
+      "difficulty": "medium",
+      "long_context": false,
+      "notes": "Diagnose verifier runtime bridge"
+    },
+    {
+      "task_id": "topics.diagnose.openai_provider_grounding",
+      "repo_id": "sebastian_topics",
+      "repo_commit": "workspace-head",
+      "task_class": "diagnose",
+      "prompt": "Diagnose how provider.py constructs OpenAIResponsesProvider inputs and determines response groundedness.",
+      "expected_artifact_type": "diagnosis",
+      "allowed_tools": ["read_file", "search_code"],
+      "gold_files": [
+        "llm-developments-2026/code/src/llm_dev_2026/provider.py"
+      ],
+      "gold_evidence_spans": [
+        {
+          "path": "llm-developments-2026/code/src/llm_dev_2026/provider.py",
+          "start_line": 1,
+          "end_line": 60,
+          "note": "Provider grounding logic"
+        }
+      ],
+      "validation": {
+        "mode": "human_review",
+        "commands": [],
+        "expected_exit_codes": [0],
+        "rubric": "Trace provider.py grounding."
+      },
+      "difficulty": "medium",
+      "long_context": false,
+      "notes": "Diagnose provider grounding"
+    },
+    {
+      "task_id": "topics.diagnose.policy_matrix_execution",
+      "repo_id": "sebastian_topics",
+      "repo_commit": "workspace-head",
+      "task_class": "diagnose",
+      "prompt": "Diagnose how real_policy_experiment.py executes the policy matrix and computes comparisons against REAL_BASELINE.",
+      "expected_artifact_type": "diagnosis",
+      "allowed_tools": ["read_file", "search_code"],
+      "gold_files": [
+        "llm-developments-2026/code/src/llm_dev_2026/real_policy_experiment.py"
+      ],
+      "gold_evidence_spans": [
+        {
+          "path": "llm-developments-2026/code/src/llm_dev_2026/real_policy_experiment.py",
+          "start_line": 1,
+          "end_line": 55,
+          "note": "Policy matrix execution"
+        }
+      ],
+      "validation": {
+        "mode": "human_review",
+        "commands": [],
+        "expected_exit_codes": [0],
+        "rubric": "Trace real_policy_experiment.py."
+      },
+      "difficulty": "medium",
+      "long_context": false,
+      "notes": "Diagnose policy matrix execution"
+    },
+    {
+      "task_id": "topics.research.production_experiment_goal",
+      "repo_id": "sebastian_topics",
+      "repo_commit": "workspace-head",
+      "task_class": "research",
+      "prompt": "Research meaty-end-to-end-goal.md and summarize the production experiment goal and success criteria.",
+      "expected_artifact_type": "memo",
+      "allowed_tools": ["read_file", "search_code"],
+      "gold_files": [
+        "llm-developments-2026/projects/meaty-end-to-end-goal.md"
+      ],
+      "gold_evidence_spans": [
+        {
+          "path": "llm-developments-2026/projects/meaty-end-to-end-goal.md",
+          "start_line": 1,
+          "end_line": 35,
+          "note": "Production experiment goal"
+        }
+      ],
+      "validation": {
+        "mode": "human_review",
+        "commands": [],
+        "expected_exit_codes": [0],
+        "rubric": "Cite meaty-end-to-end-goal.md."
+      },
+      "difficulty": "hard",
+      "long_context": true,
+      "notes": "Research production experiment goal"
+    },
+    {
+      "task_id": "topics.research.real_retrieval_default",
+      "repo_id": "sebastian_topics",
+      "repo_commit": "workspace-head",
+      "task_class": "research",
+      "prompt": "Research real_retrieval.py and experiment-findings.md to recommend a default retrieval policy across slices.",
+      "expected_artifact_type": "memo",
+      "allowed_tools": ["read_file", "search_code"],
+      "gold_files": [
+        "llm-developments-2026/code/src/llm_dev_2026/real_retrieval.py",
+        "llm-developments-2026/projects/experiment-findings.md"
+      ],
+      "gold_evidence_spans": [
+        {
+          "path": "llm-developments-2026/code/src/llm_dev_2026/real_retrieval.py",
+          "start_line": 1,
+          "end_line": 45,
+          "note": "Real retrieval implementation"
+        }
+      ],
+      "validation": {
+        "mode": "human_review",
+        "commands": [],
+        "expected_exit_codes": [0],
+        "rubric": "Evaluate retrieval defaults."
+      },
+      "difficulty": "hard",
+      "long_context": true,
+      "notes": "Research default real retrieval policy"
+    },
+    {
+      "task_id": "topics.research.real_retrieval_rollout_checklist",
+      "repo_id": "sebastian_topics",
+      "repo_commit": "workspace-head",
+      "task_class": "research",
+      "prompt": "Research production-scale-real-experiment-checklist.md for the real retrieval rollout checklist requirements.",
+      "expected_artifact_type": "memo",
+      "allowed_tools": ["read_file", "search_code"],
+      "gold_files": [
+        "llm-developments-2026/projects/production-scale-real-experiment-checklist.md"
+      ],
+      "gold_evidence_spans": [
+        {
+          "path": "llm-developments-2026/projects/production-scale-real-experiment-checklist.md",
+          "start_line": 1,
+          "end_line": 35,
+          "note": "Rollout checklist"
+        }
+      ],
+      "validation": {
+        "mode": "human_review",
+        "commands": [],
+        "expected_exit_codes": [0],
+        "rubric": "Cite production-scale-real-experiment-checklist.md."
+      },
+      "difficulty": "hard",
+      "long_context": false,
+      "notes": "Research rollout checklist"
+    },
+    {
+      "task_id": "topics.bug_fix.sample_benchmark_loader_tests",
+      "repo_id": "sebastian_topics",
+      "repo_commit": "workspace-head",
+      "task_class": "bug_fix",
+      "prompt": "Verify benchmark_loader.py (load_benchmark_manifest, validate_manifest_paths) and test_benchmark_schema.py (test_load_sample_benchmark_manifest) load and validate sample-benchmark.json cleanly.",
+      "expected_artifact_type": "patch",
+      "allowed_tools": ["read_file", "search_code", "run_command"],
+      "gold_files": [
+        "llm-developments-2026/code/src/llm_dev_2026/benchmark_loader.py",
+        "llm-developments-2026/code/tests/test_benchmark_schema.py"
+      ],
+      "gold_evidence_spans": [
+        {
+          "path": "llm-developments-2026/code/src/llm_dev_2026/benchmark_loader.py",
+          "start_line": 1,
+          "end_line": 26,
+          "note": "Benchmark loader"
+        }
+      ],
+      "validation": {
+        "mode": "tests",
+        "commands": [
+          "python3 -c \"import json, pathlib; p = pathlib.Path('llm-developments-2026/evals/datasets/real-repos/sample-benchmark.json'); data = json.loads(p.read_text()); assert data['benchmark_id'] == 'real-repos-sample' and len(data['tasks']) == 15\""
+        ],
+        "expected_exit_codes": [0],
+        "rubric": "Loader validation command exits 0."
+      },
+      "difficulty": "easy",
+      "long_context": false,
+      "notes": "Bug fix validation task for benchmark loader"
+    },
+    {
+      "task_id": "topics.bug_fix.real_retrieval_scoring_guard",
+      "repo_id": "sebastian_topics",
+      "repo_commit": "workspace-head",
+      "task_class": "bug_fix",
+      "prompt": "Verify real_retrieval.py scores snippets using query tokens without gold-file leakage.",
+      "expected_artifact_type": "patch",
+      "allowed_tools": ["read_file", "search_code"],
+      "gold_files": [
+        "llm-developments-2026/code/src/llm_dev_2026/real_retrieval.py"
+      ],
+      "gold_evidence_spans": [
+        {
+          "path": "llm-developments-2026/code/src/llm_dev_2026/real_retrieval.py",
+          "start_line": 1,
+          "end_line": 50,
+          "note": "Real retrieval scoring"
+        }
+      ],
+      "validation": {
+        "mode": "human_review",
+        "commands": [],
+        "expected_exit_codes": [0],
+        "rubric": "Verify non-leaking retrieval scoring."
+      },
+      "difficulty": "easy",
+      "long_context": false,
+      "notes": "Bug fix task for real retrieval scoring"
+    }
+  ]
+}

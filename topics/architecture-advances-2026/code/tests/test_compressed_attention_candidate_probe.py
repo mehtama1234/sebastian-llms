@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from arch_adv_2026.compressed_attention_candidate_probe import (
     build_compressed_attention_candidate_probe,
     materialize_candidate_config,
@@ -9,6 +11,7 @@ from arch_adv_2026.compressed_attention_candidate_probe import (
     render_compressed_attention_candidate_probe_markdown,
 )
 from arch_adv_2026.config import load_config
+from arch_adv_2026.torch_model import check_torch
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,6 +33,7 @@ def test_materialize_candidate_config_applies_overrides() -> None:
     assert candidate.variant.min_compression_seq_len == 24
 
 
+@pytest.mark.skipif(not check_torch().available, reason="torch not installed")
 def test_build_candidate_probe_smoke() -> None:
     baseline = load_config(ROOT / "configs" / "micro-baseline.json")
     base = load_config(ROOT / "configs" / "micro-compressed-attention.json")

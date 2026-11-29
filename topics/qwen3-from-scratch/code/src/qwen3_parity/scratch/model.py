@@ -7,8 +7,13 @@ from qwen3_parity.scratch.config import QWEN3_0_6B_CONFIG, Qwen3DenseConfig
 from qwen3_parity.scratch.layers import Qwen3DecoderLayer, RMSNorm, RopeCache, build_rope_cache
 
 
-def build_causal_mask(seq_len: int, *, device: torch.device | None = None) -> Tensor:
-    mask = torch.full((seq_len, seq_len), float("-inf"), device=device)
+def build_causal_mask(
+    seq_len: int,
+    *,
+    device: torch.device | None = None,
+    dtype: torch.dtype | None = None,
+) -> Tensor:
+    mask = torch.full((seq_len, seq_len), float("-inf"), device=device, dtype=dtype)
     mask = torch.triu(mask, diagonal=1)
     return mask.unsqueeze(0).unsqueeze(0)
 
@@ -43,7 +48,7 @@ class Qwen3ScratchModel(nn.Module):
     def forward(self, input_ids: Tensor) -> Tensor:
         x = self.embed_tokens(input_ids)
         rope_cache = self._get_rope_cache(x.device)
-        attention_mask = build_causal_mask(input_ids.shape[1], device=x.device)
+        attention_mask = build_causal_mask(input_ids.shape[1], device=x.device, dtype=x.dtype)
 
         for layer in self.layers:
             x = layer(x, rope_cache=rope_cache, attention_mask=attention_mask)

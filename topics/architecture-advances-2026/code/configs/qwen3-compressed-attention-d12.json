@@ -1,0 +1,18 @@
+{
+  "vocab_size": 151936,
+  "max_seq_len": 40960,
+  "d_model": 1024,
+  "n_layers": 28,
+  "n_query_heads": 16,
+  "n_kv_heads": 8,
+  "head_dim": 128,
+  "ffn_mult": 3.0,
+  "attention_pattern": "full",
+  "window_size": null,
+  "name": "qwen3-compressed-attention-d12",
+  "variant": {
+    "kind": "compressed_attention",
+    "compressed_head_dim": 96,
+    "min_compression_seq_len": 1024
+  }
+}

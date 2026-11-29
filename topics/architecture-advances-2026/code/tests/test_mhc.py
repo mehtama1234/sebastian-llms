@@ -51,3 +51,15 @@ def test_mhc_increases_estimated_flops_vs_baseline() -> None:
         result["demo_context"]["variant"]["numeric_run"]["estimated_flops"]
         > result["demo_context"]["baseline"]["numeric_run"]["estimated_flops"]
     )
+
+
+def test_mhc_sinkhorn_knopp_is_doubly_stochastic() -> None:
+    import numpy as np
+    from arch_adv_2026.numeric_runtime import sinkhorn_knopp
+
+    rng = np.random.default_rng(123)
+    logits = rng.normal(0.0, 2.0, size=(2, 5, 4, 4)).astype(np.float64)
+    mat = sinkhorn_knopp(logits, num_iters=50)
+    assert np.all(mat >= 0.0)
+    assert np.allclose(mat.sum(axis=-1), 1.0, atol=1e-4)
+    assert np.allclose(mat.sum(axis=-2), 1.0, atol=1e-4)

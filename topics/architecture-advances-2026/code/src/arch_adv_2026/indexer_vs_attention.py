@@ -121,9 +121,7 @@ def _score_lexical(prompt: str, chunk: ContextChunk) -> float:
     text_terms = _tokenize(chunk.text)
     path_overlap = len(prompt_terms & path_terms)
     text_overlap = sum(1 for token in text_terms if token in prompt_terms)
-    support_bonus = 0.6 if chunk.role == "support" else 0.0
-    anchor_bonus = 0.4 if chunk.role == "anchor" else 0.0
-    return 2.5 * path_overlap + 0.4 * text_overlap + support_bonus + anchor_bonus
+    return 2.5 * path_overlap + 0.4 * text_overlap
 
 
 def _score_mixed(prompt: str, chunk: ContextChunk) -> float:
@@ -132,8 +130,7 @@ def _score_mixed(prompt: str, chunk: ContextChunk) -> float:
     path_terms = set(_expand_terms(_tokenize(chunk.path.replace("/", " "))))
     overlap = len(prompt_terms & text_terms)
     path_overlap = len(prompt_terms & path_terms)
-    role_bonus = 0.9 if chunk.role == "support" else (0.5 if chunk.role == "anchor" else 0.0)
-    return 1.5 * overlap + 2.0 * path_overlap + role_bonus
+    return 1.5 * overlap + 2.0 * path_overlap
 
 
 def _tokenize(text: str) -> list[str]:
@@ -185,18 +182,19 @@ def _structured_score_breakdown(task: LongContextTask, chunk: ContextChunk) -> d
     if any(token in text_tokens for token in rare_prompt_tokens):
         phrase_hit += 0.4
 
-    role_bonus = 2.0 if chunk.role == "support" else (0.2 if chunk.role == "anchor" else 0.0)
-    bridge_bonus = 1.2 if chunk.role == "support" and coverage_ratio >= 0.3 else 0.0
-    anchor_penalty = -1.2 if chunk.role == "anchor" and raw_path_overlap == 0 else 0.0
+    lower_path = chunk.path.lower()
+    is_code_or_log = lower_path.endswith((".py", ".txt"))
+    is_readme = lower_path.endswith("readme.md") or lower_path.endswith("overview.md") or lower_path.startswith("docs/")
+    source_bonus = 0.8 if is_code_or_log else 0.0
+    doc_overview_penalty = -3.5 if is_readme and "readme" not in raw_prompt_terms and "overview" not in raw_prompt_terms else 0.0
 
     return {
-        "path_overlap": 2.4 * raw_path_overlap + 0.6 * synonym_path_overlap,
-        "text_overlap": 1.2 * raw_text_overlap + 0.35 * synonym_text_overlap,
+        "path_overlap": 2.4 * raw_path_overlap + 0.8 * synonym_path_overlap,
+        "text_overlap": 1.2 * raw_text_overlap + 0.75 * synonym_text_overlap,
         "rare_term_coverage": 2.8 * coverage_ratio,
         "phrase_hint": phrase_hit,
-        "role_bonus": role_bonus,
-        "bridge_bonus": bridge_bonus,
-        "anchor_penalty": anchor_penalty,
+        "source_bonus": source_bonus,
+        "doc_overview_penalty": doc_overview_penalty,
     }
 
 
@@ -317,8 +315,9 @@ def select_chunks(task: LongContextTask, *, variant: str, budget_k: int) -> list
     if variant == "fuller_context_baseline":
         return task.chunks[: min(len(task.chunks), budget_k)]
     if variant == "window_plus_anchor":
-        anchors = [chunk for chunk in task.chunks if chunk.role == "anchor"]
-        tail = task.chunks[-max(0, budget_k - len(anchors)) :]
+        anchors = task.chunks[:1]
+        tail_count = max(0, budget_k - len(anchors))
+        tail = task.chunks[-tail_count:] if tail_count > 0 else []
         ordered = []
         for chunk in [*anchors, *tail]:
             if chunk.chunk_id not in {item.chunk_id for item in ordered}:
@@ -334,18 +333,14 @@ def select_chunks(task: LongContextTask, *, variant: str, budget_k: int) -> list
         ranked = sorted(task.chunks, key=lambda chunk: (_score_structured(task, chunk), chunk.path), reverse=True)
         return ranked[:budget_k]
     if variant == "compressed_attention_reference":
-        anchors = [chunk for chunk in task.chunks if chunk.role == "anchor"]
-        supports = [chunk for chunk in task.chunks if chunk.role == "support"]
-        distractors = [chunk for chunk in task.chunks if chunk.role == "distractor"]
-        ordered = [*anchors, *supports, *distractors]
-        deduped: list[ContextChunk] = []
-        seen: set[str] = set()
-        for chunk in ordered:
-            if chunk.chunk_id in seen:
-                continue
-            seen.add(chunk.chunk_id)
-            deduped.append(chunk)
-        return deduped[:budget_k]
+        # Non-oracle strided/uniform coverage across the full sequence without peeking at ground-truth role.
+        total = len(task.chunks)
+        if budget_k >= total:
+            return list(task.chunks)
+        if budget_k == 1:
+            return [task.chunks[0]]
+        indices = sorted({round(i * (total - 1) / (budget_k - 1)) for i in range(budget_k)})
+        return [task.chunks[idx] for idx in indices[:budget_k]]
     raise ValueError(f"unknown variant: {variant}")
 
 

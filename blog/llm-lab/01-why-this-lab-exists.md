@@ -18,7 +18,7 @@ liked it.
 
 ## What the lab is
 
-The lab lives in `code/llm-developments-2026/`. It does one thing: it takes a
+The lab lives in `topics/llm-developments-2026/code/`. It does one thing: it takes a
 fixed set of tasks over a small code repo, runs them under many different
 harness settings, and reports which settings won.
 
@@ -78,9 +78,9 @@ series.
 ## How to run it yourself
 
 ```bash
-cd code/llm-developments-2026
+cd topics/llm-developments-2026/code
 python -m venv .venv && .venv/bin/pip install numpy pytest
-.venv/bin/python -m pytest -q                   # 37 tests
+.venv/bin/python -m pytest -q
 .venv/bin/python -m llm_dev_2026.cli            # the full scorecard
 .venv/bin/python -m llm_dev_2026.memo_cli       # the plain-language memo
 ```

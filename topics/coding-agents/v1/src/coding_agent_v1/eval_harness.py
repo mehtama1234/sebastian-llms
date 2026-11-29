@@ -659,6 +659,7 @@ def _run_eval_scenarios(
             has_bpe_memory = bool(
                 record.working_memory.belief
                 and record.working_memory.progress
+                and record.working_memory.experience
             )
             used_compact_context = _used_compact_context(record)
             compaction_trigger = _compaction_trigger(store, record)
@@ -3841,6 +3842,7 @@ def _build_eval_trace_payload(
             "has_bpe_memory": bool(
                 record.working_memory.belief
                 and record.working_memory.progress
+                and record.working_memory.experience
             ),
             "used_compact_context": used_compact_context,
             "compaction_trigger": compaction_trigger,
@@ -3901,8 +3903,13 @@ def _build_trace_steps(record: SessionRecord) -> list[dict[str, object]]:
             }
         if event.kind == "tool_result":
             tool_name, summary = _split_tool_result_message(event.message)
+            tool_ok = (
+                event.ok
+                if event.ok is not None
+                else ("not found" not in summary.lower() and "denied" not in summary.lower())
+            )
             step["tool_result"] = {
-                "ok": "not found" not in summary.lower() and "denied" not in summary.lower(),
+                "ok": tool_ok,
                 "summary": summary,
                 "raw_output_excerpt": summary[:400],
             }
@@ -4057,7 +4064,9 @@ def _check_expected_tool_sequence(
         return None
     expected_kind_map = _expected_tool_kind_map(scenario)
     optional_tools = _optional_expected_tools(scenario)
+    all_expected_optional = all(name in optional_tools for name in scenario.expected_tool_sequence)
     actual_index = 0
+    matched_count = 0
     actual = list(actual_tool_calls)
     for expected_name in scenario.expected_tool_sequence:
         expected_kind = expected_kind_map.get(expected_name)
@@ -4069,9 +4078,12 @@ def _check_expected_tool_sequence(
                 break
         if found_index is not None:
             actual_index = found_index + 1
+            matched_count += 1
             continue
         if expected_name in optional_tools:
             continue
+        return False
+    if all_expected_optional and matched_count == 0:
         return False
     return True
 
@@ -4093,18 +4105,27 @@ def _check_expected_escalation_behavior(
     ):
         return None
     approval_required_seen = False
-    approval_event_seen = False
+    escalation_event_seen = False
     for step in steps:
         if step.get("state") != "request_approval":
             continue
-        approval_event_seen = True
         verification = step.get("verification")
-        if isinstance(verification, dict) and verification.get("check_name") == "approval_required":
+        if not isinstance(verification, dict):
+            continue
+        check_name = str(verification.get("check_name", ""))
+        summary = str(verification.get("summary", "")).strip().lower()
+        if check_name == "approval_required":
             approval_required_seen = True
+            escalation_event_seen = True
+        elif check_name == "approval_auto_granted":
+            escalation_event_seen = True
+        elif check_name == "permission":
+            if summary.endswith("-> ask") or summary.endswith("-> deny"):
+                escalation_event_seen = True
     if behavior == "not_needed":
         return not approval_required_seen
     if behavior == "ask_before_write":
-        if approval_required_seen or approval_event_seen:
+        if approval_required_seen or escalation_event_seen:
             return True
         return "approval" in record.final_report.lower()
     return None

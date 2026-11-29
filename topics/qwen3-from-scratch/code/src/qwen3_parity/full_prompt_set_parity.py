@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timezone
 import json
 from pathlib import Path
 
@@ -107,7 +108,9 @@ def main() -> int:
     prompt_results: list[dict[str, object]] = []
     allclose = True
     global_max_abs_diff = 0.0
-    global_mean_abs_diff = 0.0
+    max_prompt_mean_abs_diff = 0.0
+    weighted_abs_diff_sum = 0.0
+    total_elements = 0
 
     with torch.no_grad():
         for item in prompt_items:
@@ -118,8 +121,11 @@ def main() -> int:
                 use_cache=False,
             ).logits
 
-            max_abs_diff = (scratch_logits - official_logits).abs().max().item()
-            mean_abs_diff = (scratch_logits - official_logits).abs().mean().item()
+            abs_diff = (scratch_logits - official_logits).abs()
+            max_abs_diff = abs_diff.max().item()
+            mean_abs_diff = abs_diff.mean().item()
+            weighted_abs_diff_sum += abs_diff.sum().item()
+            total_elements += abs_diff.numel()
             prompt_allclose = torch.allclose(
                 scratch_logits,
                 official_logits,
@@ -140,12 +146,14 @@ def main() -> int:
             )
             allclose = allclose and prompt_allclose
             global_max_abs_diff = max(global_max_abs_diff, max_abs_diff)
-            global_mean_abs_diff = max(global_mean_abs_diff, mean_abs_diff)
+            max_prompt_mean_abs_diff = max(max_prompt_mean_abs_diff, mean_abs_diff)
+
+    global_mean_abs_diff = weighted_abs_diff_sum / total_elements if total_elements > 0 else 0.0
 
     artifact_path = Path(args.artifact_dir) / args.artifact_name
     artifact_path.parent.mkdir(parents=True, exist_ok=True)
     artifact = {
-        "date": "2026-08-09",
+        "date": datetime.now(timezone.utc).date().isoformat(),
         "model_id": args.model_id,
         "layers": args.layers,
         "prompt_count": len(prompt_results),
@@ -156,6 +164,7 @@ def main() -> int:
         "missing_scratch": list(scratch_result.missing_scratch_keys),
         "global_max_abs_diff": global_max_abs_diff,
         "global_mean_abs_diff": global_mean_abs_diff,
+        "max_prompt_mean_abs_diff": max_prompt_mean_abs_diff,
         "allclose": allclose,
         "prompts": prompt_results,
     }
@@ -170,7 +179,8 @@ def main() -> int:
     print("PROMPT_SET_PARITY_MISSING_OFFICIAL", len(scratch_result.missing_official_keys))
     print("PROMPT_SET_PARITY_MISSING_SCRATCH", len(scratch_result.missing_scratch_keys))
     print("PROMPT_SET_PARITY_MAX_ABS_DIFF", global_max_abs_diff)
-    print("PROMPT_SET_PARITY_MAX_MEAN_ABS_DIFF", global_mean_abs_diff)
+    print("PROMPT_SET_PARITY_GLOBAL_MEAN_ABS_DIFF", global_mean_abs_diff)
+    print("PROMPT_SET_PARITY_MAX_MEAN_ABS_DIFF", max_prompt_mean_abs_diff)
     print("PROMPT_SET_PARITY_ALLCLOSE", allclose)
 
     if not allclose:

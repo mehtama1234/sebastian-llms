@@ -55,3 +55,23 @@ def test_history_compression_reduces_estimated_flops_vs_baseline() -> None:
         result["demo_context"]["variant"]["numeric_run"]["estimated_kv_cache_bytes"]
         < result["demo_context"]["baseline"]["numeric_run"]["estimated_kv_cache_bytes"]
     )
+
+
+def test_history_compression_is_strictly_causal() -> None:
+    import numpy as np
+    from arch_adv_2026.numeric_runtime import _forward_prepared_numeric_demo, prepare_numeric_demo
+
+    config = load_config(ROOT / "configs" / "micro-history-compression.json")
+    seq_len = 16
+    prepared_a = prepare_numeric_demo(config, batch_size=1, seq_len=seq_len, seed=73)
+    out_a, _ = _forward_prepared_numeric_demo(prepared_a)
+    assert np.isfinite(out_a).all()
+
+    for t in (0, 3, 7, 11, 13):
+        prepared_b = prepare_numeric_demo(config, batch_size=1, seq_len=seq_len, seed=73)
+        prepared_b.x[:, t + 1 :, :] = prepared_b.x[:, t + 1 :, :] * -5.0 + 3.0
+        out_b, _ = _forward_prepared_numeric_demo(prepared_b)
+        assert np.isfinite(out_b).all()
+        assert np.allclose(out_a[:, : t + 1, :], out_b[:, : t + 1, :], atol=1e-6), (
+            f"Future-token leakage detected at position t={t}"
+        )
