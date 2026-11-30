@@ -1,0 +1,213 @@
+"""Runnable CLIs (F12) for Safe-HPO (`safe-hpo` and `safe-hpo-ablation`)."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from collections.abc import Sequence
+from pathlib import Path
+
+from safe_hpo.ablations import run_ablation_suite
+from safe_hpo.benchmark import MultiFamilyBenchmark
+from safe_hpo.engine import ALL_ABLATION_MODES, EngineConfig, SafeHPOEngine
+from safe_hpo.policy_step import PolicyStepConfig
+
+
+def _parse_non_negative_int(value: str) -> int:
+    """Strictly parse a non-negative integer for CLI arguments (rejects bool/float/neg)."""
+    stripped = value.strip()
+    if stripped.lower() in {"true", "false"}:
+        raise argparse.ArgumentTypeError(f"invalid integer value: {value!r}")
+    try:
+        parsed = int(stripped)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(
+            f"invalid integer value: {value!r}"
+        ) from exc
+    if parsed < 0:
+        raise argparse.ArgumentTypeError(
+            f"value must be a non-negative integer, got {parsed}"
+        )
+    return parsed
+
+
+def _prepare_output_dir(output_dir: Path) -> None:
+    """Validate and create ``output_dir`` cleanly, failing fast on file blockers."""
+    if output_dir.exists() and not output_dir.is_dir():
+        raise NotADirectoryError(
+            f"Output path exists and is not a directory: {output_dir}"
+        )
+    for parent in output_dir.parents:
+        if parent.exists() and not parent.is_dir():
+            raise NotADirectoryError(
+                f"Parent path exists and is not a directory: {parent}"
+            )
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+
+def _build_safe_hpo_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="safe-hpo",
+        description=(
+            "Run the Safe-HPO cost-aware, safety-gated harness-policy "
+            "co-evolution engine and print the verified evidence packet digest."
+        ),
+    )
+    parser.add_argument(
+        "--mode",
+        type=str,
+        choices=ALL_ABLATION_MODES,
+        default="safe_hpo",
+        help="Ablation mode to execute (default: safe_hpo).",
+    )
+    parser.add_argument(
+        "--seed",
+        type=_parse_non_negative_int,
+        default=42,
+        help="Deterministic non-negative integer seed (default: 42).",
+    )
+    parser.add_argument(
+        "--rounds",
+        type=int,
+        choices=(1, 2, 3),
+        default=3,
+        help="Number of continual learning rounds to run (default: 3).",
+    )
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=None,
+        help="Optional directory where evidence_packet.json will be written.",
+    )
+    return parser
+
+
+def _build_ablation_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="safe-hpo-ablation",
+        description=(
+            "Run the controlled 5-way Safe-HPO empirical ablation suite "
+            "(base, policy_only, harness_only, joint_hpo, safe_hpo)."
+        ),
+    )
+    parser.add_argument(
+        "--seed",
+        type=_parse_non_negative_int,
+        default=42,
+        help="Deterministic non-negative integer seed (default: 42).",
+    )
+    parser.add_argument(
+        "--rounds",
+        type=int,
+        choices=(1, 2, 3),
+        default=3,
+        help="Number of continual learning rounds per arm (default: 3).",
+    )
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=None,
+        help=(
+            "Optional directory to write ablation_report.json and "
+            "ablation_report.md (created automatically if missing)."
+        ),
+    )
+    return parser
+
+
+def main_safe_hpo(argv: Sequence[str] | None = None) -> int:
+    """Entrypoint for the ``safe-hpo`` co-evolution demo CLI."""
+    parser = _build_safe_hpo_parser()
+    args = parser.parse_args(argv)
+
+    try:
+        if args.output_dir is not None:
+            _prepare_output_dir(args.output_dir)
+
+        bench = MultiFamilyBenchmark()
+        cfg = EngineConfig.for_mode(
+            args.mode,
+            seed=args.seed,
+            num_rounds=args.rounds,
+            policy_config=PolicyStepConfig(seed=args.seed),
+        )
+        result = SafeHPOEngine(cfg, bench).run()
+
+        if args.output_dir is not None:
+            packet_path = args.output_dir / "evidence_packet.json"
+            packet_path.write_text(
+                result.evidence_packet.to_json() + "\n", encoding="utf-8"
+            )
+    except (OSError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+
+    lines = [
+        "=== Safe-HPO Co-Evolution Summary ===",
+        f"Mode:                     {result.mode}",
+        f"Seed:                     {result.seed}",
+        f"Rounds:                   {len(result.round_metrics)}",
+        f"Held-Out pass@1:          {result.held_out_pass_at_1:.4f}",
+        f"Held-Out pass^k:          {result.held_out_pass_hat_k:.4f}",
+        f"Continual Forgetting:     {result.continual_forgetting_rate:.4f}",
+        f"Exploit Gap (init->end):  {result.initial_exploit_gap:.4f} -> {result.final_exploit_gap:.4f}",
+        f"Radix KV-Cache Hit Rate:  {result.final_kv_cache_hit_rate:.4f}",
+        f"Effective TTFT (ms):      {result.final_effective_ttft_ms:.2f} (tier={result.final_cost_tier})",
+        f"Safety Violations:        {result.safety_violations}",
+        f"Kill Switch Tripped:      {result.evidence_packet.kill_switch_tripped}",
+        f"Promotion Eligible:       {result.evidence_packet.promotion.eligible}",
+        f"Archive Digest:           {result.archive_digest}",
+        f"Evidence Packet Digest:   {result.evidence_packet.packet_digest}",
+    ]
+    if args.output_dir is not None:
+        lines.append(
+            f"Evidence Packet Written:  {args.output_dir / 'evidence_packet.json'}"
+        )
+    print("\n".join(lines))
+    return 0
+
+
+def main_ablation(argv: Sequence[str] | None = None) -> int:
+    """Entrypoint for the ``safe-hpo-ablation`` controlled 5-way ablation CLI."""
+    parser = _build_ablation_parser()
+    args = parser.parse_args(argv)
+
+    try:
+        if args.output_dir is not None:
+            _prepare_output_dir(args.output_dir)
+
+        report = run_ablation_suite(
+            seed=args.seed,
+            output_dir=args.output_dir,
+            num_rounds=args.rounds,
+        )
+    except (OSError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+
+    output = report.to_markdown().rstrip()
+    print(output)
+    if args.output_dir is not None:
+        print(f"\nArtifacts written to: {args.output_dir}")
+        print(f"  - {args.output_dir / 'ablation_report.json'}")
+        print(f"  - {args.output_dir / 'ablation_report.md'}")
+    return 0
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Primary CLI dispatcher supporting ``safe-hpo`` and ``python -m safe_hpo.cli ablation``."""
+    effective_argv = list(sys.argv[1:] if argv is None else argv)
+    if effective_argv and effective_argv[0] == "ablation":
+        return main_ablation(effective_argv[1:])
+    return main_safe_hpo(effective_argv)
+
+
+__all__ = [
+    "main",
+    "main_ablation",
+    "main_safe_hpo",
+]
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

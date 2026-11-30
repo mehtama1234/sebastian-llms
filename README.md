@@ -73,8 +73,30 @@ sebastian-llms/
   harness that turns 2026 paper trends into measured policy decisions (retrieval,
   context assembly, repo instructions, verifier loops, test-time scaling), with a
   scorecard + adoption memo. Also drives the blog lab series.
+- **`topics/safe-hpo/`** — **Safe-HPO** (Cost-Aware, Safety-Gated
+  Harness–Policy Co-Evolution & Continual Archive Engine, package `safe_hpo`):
+  an end-to-end 3-step continual co-evolution engine integrating `rlvr_grpo_lab`,
+  `coding_agent_v2`, `agent_evals`, and `inference_systems_lab` across an
+  **H-Step** (`(task_family, cost_tier)` Gated Quality-Diversity archive + real
+  Radix KV-cache & roofline TTFT cost evaluation), an **E-Step** (HASE
+  divergence-driven local verifier repair anchored to an immutable external
+  oracle), and a **P-Step** (continual GRPO / Dr. GRPO / DAPO policy
+  optimization with Schulman $k_3$ KL penalty, hard-task curriculum mining, and
+  replay anchors). Includes 3 verifiable task families (`arithmetic_countdown`,
+  `python_synth`, `multifile_bugfix`; 54 tasks partitioned into disjoint
+  `train`/`validation`/single-use sealed `held_out` splits), cryptographic
+  governance (non-compensatory safety hard gates, irreversible kill switch,
+  canonical SHA-256 lineage & self-sealing evidence packets mirroring
+  [`harnessresearchsurvey`](../harnessresearchsurvey/README.md)), a controlled
+  5-way empirical ablation suite (`base`, `policy_only`, `harness_only`,
+  `joint_hpo`, `safe_hpo`), a principal-level Architecture Review & ADR
+  (`docs/architecture-review.md`), and a 5-tier E2E & adversarial test suite
+  (`code/tests/e2e/`).
 - **`topics/harness-design/`** — papers and design notes on self-evolving
-  coding-agent harnesses.
+  coding-agent harnesses, including `frontier-2026-hpo-hase-qd-review.md` (a
+  late-2026 frontier research review synthesizing Self-HPO, HASE, Continual
+  Evolution without Forgetting, HarnessBank/QD, and inference cost-curve
+  economics with a formal Invariant & Threat Model Matrix).
 
 ## The blog
 
@@ -100,6 +122,7 @@ cd topics/rlvr-grpo-lab/code && pytest -q
 cd topics/coding-agents/v2 && pytest -q
 cd topics/agent-evals/code && pytest -q
 cd topics/inference-systems-lab/code && pytest -q
+cd topics/safe-hpo/code && pytest -q    # unit + Tiers 1–5 E2E (topics/safe-hpo/code/tests/e2e)
 
 # Project 1 lanes
 PYTHONPATH=topics/architecture-advances-2026/code/src pytest -q topics/architecture-advances-2026/code/tests
@@ -111,6 +134,8 @@ PYTHONPATH=topics/rlvr-grpo-lab/code/src python -m rlvr_grpo_lab.cli demo
 PYTHONPATH=topics/coding-agents/v2/src python -m coding_agent_v2.cli --demo
 PYTHONPATH=topics/agent-evals/code/src python -m agent_evals.cli --demo
 PYTHONPATH=topics/inference-systems-lab/code/src python -m inference_systems_lab.cli demo
+PYTHONPATH=topics/safe-hpo/code/src python -m safe_hpo.cli --seed 42
+PYTHONPATH=topics/safe-hpo/code/src python -m safe_hpo.cli ablation --seed 42
 
 # Full 5-tier E2E suite (58 tests across Projects 1–4, contracts, & adversarial hardening)
 pytest tests/e2e -v
