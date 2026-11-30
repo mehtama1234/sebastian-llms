@@ -1,0 +1,126 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "blog_synthesis:visual-guide-to-agent-harnesses",
+  "kind": "domain_synthesis",
+  "domain_id": "agent-harness-design",
+  "title": "Why does the same language model act completely differently inside different agent harnesses?",
+  "question_and_purpose": "If five coding and assistant tools all run the same language model inside the same repeat-and-check loop, why do they behave so differently in real work?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "desk",
+    "notes",
+    "doors",
+    "helper",
+    "rules"
+  ],
+  "layer_1_plain_answer": "The model itself does not change, so every difference comes from the desk, notes, doors, helpers, and rules around it. A harness decides what fills the desk before you type, which doors stay locked, when old notes get trimmed, and when a side helper handles messy search. When the work outgrows one short chat, those choices—not the model alone—decide whether the worker stays focused or drowns in clutter.",
+  "why_ladder": {
+    "what_changed": "Production harnesses (Pi, OpenCode, Hermes, OpenClaw) keep the same core reason-act-observe loop as TinyAgent, but add distinct surrounding controls: compaction with recent-turn preservation, mid-run user steering, database-backed client-server state, permission-locked Plan Mode, Code Mode script chaining, disposable search subagents, trace-to-skill compression, and private-vs-group session isolation with nightly memory consolidation.",
+    "why_it_helps": "Each control directly governs what tokens enter the finite working window and which side effects are physically allowed: subagents discard noisy exploration traces before returning a short summary, Code Mode collapses many sequential tool round-trips into one script execution, Plan Mode blocks edits outside plan.md without adding planner code, and session separation stops private notes from entering group chats.",
+    "why_that_matters": "A language model's context window is a hard finite information channel and every round-trip adds waiting time and token cost; without active filtering, trimming, isolation, and permission locks, long multi-step or multi-day sessions fill the desk with stale search output, leak private state across rooms, or trigger unwanted file edits.",
+    "fundamental_limit": "information",
+    "simple_picture": "Imagine two cooks with identical skill working from the same recipe book. One works on a tiny counter piled with dirty bowls and open drawers; the other uses a prep helper to wash and chop off-site, locks the stove during menu planning, keeps a clean daily notebook, and writes down short house recipes whenever a dish takes more than ten steps.",
+    "disproof_test": "Run the exact same base model on identical multi-file coding and multi-day assistant tasks under TinyAgent versus Pi/OpenCode/Hermes/OpenClaw; if task completion, token count, and privacy leakage stay identical regardless of compaction, subagent isolation, Code Mode, and permission locks, then surrounding harness controls are not the causal driver."
+  },
+  "familiar_situation": {
+    "example": "A shared workshop where the same carpenter works differently depending on bench space, locked tool cabinets during blueprint review, an apprentice who fetches parts and returns only the needed bolt, and a binder of short checklists written after long jobs.",
+    "what_analogy_does_not_preserve": "Unlike a human carpenter who retains long-term episodic memory inside their head across days, a language model has zero persistent memory outside the prompt tokens assembled by the harness at each turn—and every token re-injected into the prompt also changes KV-cache prefix reuse and latency."
+  },
+  "concepts": [
+    {
+      "word": "desk",
+      "meaning": "The finite working window holding system rules, tool descriptions, workspace files, and recent turns."
+    },
+    {
+      "word": "notes",
+      "meaning": "Saved summaries, daily logs, databases, or reusable checklists that survive after old turns are trimmed."
+    },
+    {
+      "word": "doors",
+      "meaning": "Hard permission locks and session boundaries that block edits or keep private chats separate from group chats."
+    },
+    {
+      "word": "helper",
+      "meaning": "A short-lived side worker that does messy file search in its own separate space and returns only a short summary."
+    },
+    {
+      "word": "rules",
+      "meaning": "The loop controls that decide when to trim old turns, when to accept mid-run steering, and when to bundle actions into one script."
+    }
+  ],
+  "relationships": [
+    "Pre-turn prompt allocation trades tool-schema tokens against workspace-file tokens inside the same fixed desk budget (Hermes spends tokens on 21 default tool schemas; OpenClaw spends a similar budget on 7 tools plus SOUL.md and MEMORY.md).",
+    "Subagent isolation reduces main-context noise before compaction is even needed by discarding intermediate search traces.",
+    "Hard tool-permission gating creates distinct behavioral modes (Plan Mode vs. Build Mode) without changing the underlying ReAct loop.",
+    "Nightly log scoring, decay, and deduplication convert raw daily traces into compact long-term notes so multi-week sessions do not lose key facts to compaction."
+  ],
+  "mechanism": [
+    "Step 1 — Assemble the initial desk: load system instructions, workspace files, and tool schemas before the user types.",
+    "Step 2 — Run the core ReAct loop: reason, invoke one tool or a Code Mode script (or spin up a disposable subagent), and observe the result.",
+    "Step 3 — Steer and guard in-flight: inject mid-run steering messages before tool outputs return, and enforce edit/channel permission boundaries.",
+    "Step 4 — Manage long horizons: compact older turns while preserving recent turns verbatim, persist sessions to SQLite or daily logs, compress >10-tool traces into reusable skills, and consolidate long-term memory during nightly sleep stages."
+  ],
+  "boundary": "Harness controls cannot invent reasoning capability absent from the base model, and overly aggressive compaction, premature skill extraction, or prefix-breaking dynamic prompt edits can degrade accuracy or destroy KV-cache prefix reuse.",
+  "precise_terms": [
+    {
+      "term": "ReAct Loop",
+      "plain_anchor": "the repeat-and-check cycle of reasoning, calling a tool, and observing the output used across TinyAgent, Pi, OpenCode, Hermes, and OpenClaw"
+    },
+    {
+      "term": "Compaction",
+      "plain_anchor": "summarizing older conversation turns to free desk space while keeping the most recent turns verbatim (e.g., Pi compacting at 184k tokens while keeping the latest 20k)"
+    },
+    {
+      "term": "Mid-Run Steering (getSteeringMessages vs. getFollowUpMessages)",
+      "plain_anchor": "injecting a user redirect inside the active tool loop before results return to the model, versus queuing a follow-up after the run stops"
+    },
+    {
+      "term": "Permission-Gated Plan Mode",
+      "plain_anchor": "keeping the exact same loop while locking the edit tool to plan.md only so the model cannot touch code until Build Mode"
+    },
+    {
+      "term": "Code Mode (CodeAct)",
+      "plain_anchor": "letting the model write one short executable script to chain multiple tool calls in a single turn instead of waiting one tool per turn"
+    },
+    {
+      "term": "Subagent Context Compression",
+      "plain_anchor": "spinning up a focused side helper whose noisy search trace is thrown away after it returns a short summary to the main agent"
+    },
+    {
+      "term": "Trace-to-Skill Compression",
+      "plain_anchor": "Hermes triggering a review agent after sessions with >10 tool calls to distill repeated multi-step flows into reusable skills"
+    },
+    {
+      "term": "Multi-Channel Privacy Gateway & Sleep Memory Consolidation (MMR + 30-day decay)",
+      "plain_anchor": "OpenClaw separating Main personal sessions from Group sessions and running nightly light/deep/REM passes over daily logs into MEMORY.md"
+    }
+  ],
+  "evidence": {
+    "source": "https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-agent-harnesses",
+    "published_date": "2026-11-30",
+    "pinned_snapshots_cited_in_source": [
+      "TinyAgent v0.1.1",
+      "Pi v1.2.0",
+      "OpenCode v2.0.29",
+      "Hermes 0e427d7",
+      "OpenClaw v2026.10.3"
+    ],
+    "inspection_scope": "selected_sections_read",
+    "what_proof_does_not_establish": "Direct full-page HTML fetch was blocked by Substack, so synthesis is grounded strictly in indexed verbatim excerpts from the Nov 30, 2026 post; the guide is a qualitative source-code architecture comparison of 5 snapshots and does not report controlled benchmark pass@1, KV-cache hit-rate, or continual-forgetting numbers."
+  },
+  "challenge": "A skeptical engineer might argue that as models get smarter and context windows reach millions of tokens, harnesses will shrink back to TinyAgent. The check that resolves this is measuring long-horizon task success, TTFT/KV-cache cost, and privacy/edit safety with and without subagent isolation, permission locks, and compaction on identical models—showing that finite attention noise, latency, and hard security boundaries persist even with large context windows.",
+  "transfer": {
+    "scenario": "A team builds a customer-support agent that handles both private billing tickets and public community-forum replies in one shared session, lets the agent call 40 tools one-by-one during multi-step refunds, and appends every raw log search directly into the main conversation.",
+    "question": "Predict two concrete failure modes this harness will hit and name which harness controls from the guide prevent them."
+  },
+  "rubric": {
+    "strong": "Predicts (1) private billing data leaking into public forum replies due to missing Main-vs-Group session isolation, and (2) context bloat + high round-trip latency from raw search logs and sequential tool calls; recommends a multi-channel privacy gateway, disposable search subagents, and Code Mode script chaining.",
+    "partial": "Notices that the prompt will get too long or unsafe, but recommends only buying a larger-context model instead of isolating sessions, discarding noisy search traces, and gating tools.",
+    "misconception": "Assumes upgrading the base LLM alone will stop cross-channel leakage and eliminate context clutter without changing the surrounding harness."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}
