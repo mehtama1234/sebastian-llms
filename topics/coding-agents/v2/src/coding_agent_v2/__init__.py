@@ -2,15 +2,17 @@
 
 from __future__ import annotations
 
-from .loop import CodingAgentV2
+from .loop import CodingAgentV2, FollowUpHook, SteeringHook
 from .models import (
     AgentConfig,
+    AgentMode,
     CompactionCheckpoint,
     LLMResponse,
     Message,
     PromptSegment,
     PromptTurnRecord,
     RunResult,
+    SessionScope,
     StepRecord,
     TokenUsage,
     ToolCall,
@@ -27,6 +29,12 @@ from .patching import (
     atomic_write_text,
     patch_python_symbol,
     resolve_workspace_path,
+)
+from .privacy import (
+    REDACTED_MARKER,
+    MemoryNote,
+    PrivacyViolationError,
+    SessionPrivacyGateway,
 )
 from .prompting import (
     PromptBuilder,
@@ -65,20 +73,25 @@ from .trace_export import (
 
 __all__ = [
     "AgentConfig",
+    "AgentMode",
     "AnthropicCompatibleProvider",
     "CodingAgentV2",
     "CompactionCheckpoint",
     "DockerSandbox",
+    "FollowUpHook",
     "LLMProvider",
     "LLMResponse",
     "LocalRuleGuidedProvider",
+    "MemoryNote",
     "Message",
     "OpenAICompatibleProvider",
     "PatchError",
     "PatchResult",
+    "PrivacyViolationError",
     "PromptBuilder",
     "PromptSegment",
     "PromptTurnRecord",
+    "REDACTED_MARKER",
     "RecordingProvider",
     "ReplayProvider",
     "RunResult",
@@ -86,6 +99,9 @@ __all__ = [
     "SandboxResult",
     "SandboxUnavailableError",
     "ScriptedProvider",
+    "SessionPrivacyGateway",
+    "SessionScope",
+    "SteeringHook",
     "StepRecord",
     "SubprocessSandbox",
     "TokenBudgetTracker",

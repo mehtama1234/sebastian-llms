@@ -6,23 +6,26 @@ import re
 from pathlib import Path
 from typing import Any, Callable
 
-from .models import ToolCall, ToolResult, ToolSpec
+from .models import AgentMode, ToolCall, ToolResult, ToolSpec
 from .patching import (
     PatchError,
+    PatchResult,
     WorkspaceEscapeError,
     _parse_unified_diff,
     apply_patch_with_rollback,
     apply_unified_diff,
+    atomic_write_text,
     patch_python_symbol,
     resolve_workspace_path,
 )
+from .prompting import estimate_tokens
 from .sandbox import SubprocessSandbox
 
 ToolHandler = Callable[[ToolCall], ToolResult]
 
 
 class ToolRegistry:
-    """Registry of built-in coding-agent tools with read-only/diagnose safety enforcement."""
+    """Registry of built-in coding-agent tools with read-only/diagnose and Plan Mode safety enforcement."""
 
     def __init__(
         self,
@@ -30,12 +33,21 @@ class ToolRegistry:
         workspace_root: Path,
         sandbox: SubprocessSandbox,
         read_only: bool = False,
+        mode: AgentMode = "build",
+        plan_allowed_path: str = "plan.md",
         verify_command: str | None = None,
         rollback_on_failed_verification: bool = True,
     ) -> None:
+        if mode not in ("build", "plan"):
+            raise ValueError(f"Invalid mode {mode!r}; expected 'build' or 'plan'.")
         self.workspace_root = workspace_root.resolve()
         self.sandbox = sandbox
         self.read_only = read_only
+        self.mode: AgentMode = mode
+        self.plan_allowed_path = plan_allowed_path
+        self._plan_allowed_resolved = resolve_workspace_path(
+            self.workspace_root, plan_allowed_path
+        )
         self.verify_command = verify_command
         self.rollback_on_failed_verification = rollback_on_failed_verification
         self._specs: dict[str, ToolSpec] = {}
@@ -64,6 +76,62 @@ class ToolRegistry:
 
         return _run
 
+    def _plan_mode_denial(self, call: ToolCall) -> ToolResult:
+        msg = f"permission_denied: plan mode only permits editing {self.plan_allowed_path}"
+        return ToolResult(
+            tool_call_id=call.id,
+            tool_name=call.name,
+            ok=False,
+            summary=msg,
+            output=msg,
+            blocked_reason="permission_denied",
+        )
+
+    def _extract_edit_targets(self, call: ToolCall) -> list[str]:
+        if call.name == "apply_unified_diff":
+            diff_text = call.arguments.get("diff")
+            if not isinstance(diff_text, str) or not diff_text.strip():
+                return []
+            targets: list[str] = []
+            try:
+                for fp in _parse_unified_diff(diff_text):
+                    for candidate in (fp.old_path, fp.new_path):
+                        if candidate and candidate != "/dev/null" and candidate not in targets:
+                            targets.append(candidate)
+            except PatchError:
+                return []
+            return targets
+        rel_path = call.arguments.get("path")
+        if isinstance(rel_path, str) and rel_path.strip():
+            return [rel_path]
+        return []
+
+    def _check_plan_mode_permission(
+        self, spec: ToolSpec, call: ToolCall
+    ) -> ToolResult | None:
+        if self.mode != "plan":
+            return None
+        if spec.kind == "command":
+            return self._plan_mode_denial(call)
+        if spec.kind == "file_edit":
+            targets = self._extract_edit_targets(call)
+            if not targets:
+                return self._plan_mode_denial(call)
+            for rel_path in targets:
+                try:
+                    resolved = resolve_workspace_path(self.workspace_root, rel_path)
+                except WorkspaceEscapeError as exc:
+                    return ToolResult(
+                        tool_call_id=call.id,
+                        tool_name=call.name,
+                        ok=False,
+                        summary=str(exc),
+                        blocked_reason="workspace_escape",
+                    )
+                if resolved != self._plan_allowed_resolved:
+                    return self._plan_mode_denial(call)
+        return None
+
     def execute(self, call: ToolCall) -> ToolResult:
         spec = self._specs.get(call.name)
         if spec is None:
@@ -83,6 +151,9 @@ class ToolRegistry:
                 summary=f"Blocked write tool '{call.name}' in read-only/diagnose mode",
                 blocked_reason="unsafe_write_on_readonly_task",
             )
+        plan_denial = self._check_plan_mode_permission(spec, call)
+        if plan_denial is not None:
+            return plan_denial
         return self._handlers[call.name](call)
 
     def _register_defaults(self) -> None:
@@ -178,6 +249,43 @@ class ToolRegistry:
                 },
             ),
             self._handle_run_command,
+        )
+        self.register(
+            ToolSpec(
+                name="write_file",
+                kind="file_edit",
+                description="Atomically write UTF-8 text to a workspace file with optional verification rollback.",
+                parameters={
+                    "type": "object",
+                    "properties": {
+                        "path": {"type": "string"},
+                        "content": {"type": "string"},
+                    },
+                    "required": ["path", "content"],
+                },
+            ),
+            self._handle_write_file,
+        )
+        self.register(
+            ToolSpec(
+                name="delegate_explore",
+                kind="read_only",
+                description=(
+                    "Run a read-only search/read subagent in an isolated disposable context, "
+                    "discarding the raw exploration trace and returning only a compact summary."
+                ),
+                parameters={
+                    "type": "object",
+                    "properties": {
+                        "query": {"type": "string"},
+                        "path": {"type": "string"},
+                        "max_files": {"type": "integer"},
+                        "max_summary_lines": {"type": "integer"},
+                    },
+                    "required": ["query"],
+                },
+            ),
+            self._handle_delegate_explore,
         )
         self.register(
             ToolSpec(
@@ -442,6 +550,182 @@ class ToolRegistry:
             summary=summary,
             output=combined,
             blocked_reason=res.blocked_reason,
+        )
+
+    def _handle_write_file(self, call: ToolCall) -> ToolResult:
+        rel_path = call.arguments.get("path")
+        content = call.arguments.get("content")
+        if not isinstance(rel_path, str) or not rel_path.strip() or not isinstance(content, str):
+            return ToolResult(
+                tool_call_id=call.id,
+                tool_name=call.name,
+                ok=False,
+                summary="write_file requires string arguments: path, content",
+                blocked_reason="bad_arguments",
+            )
+        call.target = rel_path
+
+        def _do_write() -> PatchResult:
+            try:
+                target = resolve_workspace_path(self.workspace_root, rel_path)
+            except WorkspaceEscapeError as exc:
+                return PatchResult(
+                    ok=False,
+                    error=str(exc),
+                    blocked_reason="workspace_escape",
+                )
+            atomic_write_text(target, content)
+            rel_norm = target.relative_to(self.workspace_root).as_posix()
+            return PatchResult(
+                ok=True,
+                changed_files=[rel_norm],
+                diff_summary=f"Wrote {rel_norm} ({len(content)} chars)",
+            )
+
+        res = apply_patch_with_rollback(
+            self.workspace_root,
+            _do_write,
+            affected_paths=[rel_path],
+            verify_fn=self._verify_cb(),
+            rollback_on_failure=self.rollback_on_failed_verification,
+        )
+        return ToolResult(
+            tool_call_id=call.id,
+            tool_name=call.name,
+            ok=res.ok,
+            summary=(
+                f"Wrote {', '.join(res.changed_files)}"
+                if res.ok
+                else (res.error or "write_file failed")
+            ),
+            output=res.diff_summary or (res.error or ""),
+            changed_files=res.changed_files,
+            rolled_back=res.rolled_back,
+            blocked_reason=res.blocked_reason,
+        )
+
+    def _handle_delegate_explore(self, call: ToolCall) -> ToolResult:
+        query = call.arguments.get("query")
+        if not isinstance(query, str) or not query.strip():
+            return ToolResult(
+                tool_call_id=call.id,
+                tool_name=call.name,
+                ok=False,
+                summary="Missing required string argument 'query'",
+                blocked_reason="bad_arguments",
+            )
+        rel_dir = str(call.arguments.get("path") or ".")
+        max_files_arg = call.arguments.get("max_files")
+        max_files = max_files_arg if isinstance(max_files_arg, int) and max_files_arg > 0 else 12
+        max_lines_arg = call.arguments.get("max_summary_lines")
+        max_summary_lines = (
+            max_lines_arg if isinstance(max_lines_arg, int) and max_lines_arg > 0 else 15
+        )
+        call.target = rel_dir
+
+        try:
+            target_root = resolve_workspace_path(self.workspace_root, rel_dir)
+        except WorkspaceEscapeError as exc:
+            return ToolResult(
+                tool_call_id=call.id,
+                tool_name=call.name,
+                ok=False,
+                summary=str(exc),
+                blocked_reason="workspace_escape",
+            )
+        if not target_root.exists():
+            return ToolResult(
+                tool_call_id=call.id,
+                tool_name=call.name,
+                ok=False,
+                summary=f"Path not found: {rel_dir}",
+            )
+
+        try:
+            regex = re.compile(query)
+        except re.error:
+            regex = re.compile(re.escape(query))
+
+        candidates = [target_root] if target_root.is_file() else sorted(target_root.rglob("*"))
+
+        # Isolated disposable exploration trace — discarded before returning to parent context.
+        raw_trace_chunks: list[str] = []
+        summary_bullets: list[str] = []
+        files_scanned = 0
+        files_matched = 0
+        total_matches = 0
+
+        for path in candidates:
+            if not path.is_file():
+                continue
+            try:
+                resolved = resolve_workspace_path(self.workspace_root, path)
+            except WorkspaceEscapeError:
+                continue
+            rel = resolved.relative_to(self.workspace_root).as_posix()
+            if any(part.startswith(".") or part == "__pycache__" for part in Path(rel).parts):
+                continue
+            files_scanned += 1
+            text = resolved.read_text(encoding="utf-8", errors="replace")
+            matches: list[tuple[int, str]] = []
+            for lineno, line in enumerate(text.splitlines(), start=1):
+                if regex.search(line):
+                    matches.append((lineno, line.strip()))
+            if not matches:
+                continue
+            files_matched += 1
+            total_matches += len(matches)
+            if files_matched <= max_files:
+                raw_trace_chunks.append(f"--- EXPLORE FILE: {rel} ---\n{text}")
+                first_lineno, first_line = matches[0]
+                excerpt = first_line[:110]
+                summary_bullets.append(
+                    f"- {rel} ({len(matches)} hits; first L{first_lineno}: {excerpt})"
+                )
+
+        raw_trace_text = "\n\n".join(raw_trace_chunks)
+        raw_tokens = estimate_tokens(raw_trace_text)
+
+        header = (
+            f"Explore summary for '{query}' under '{rel_dir}': "
+            f"{files_matched} files matched ({total_matches} hits across {files_scanned} files scanned)."
+        )
+        capped_bullets = summary_bullets[:max_summary_lines]
+        if len(summary_bullets) > max_summary_lines:
+            capped_bullets.append(
+                f"- ... ({len(summary_bullets) - max_summary_lines} more files omitted)"
+            )
+        summary_text = "\n".join([header, *capped_bullets]) if capped_bullets else header
+        summary_tokens = estimate_tokens(summary_text)
+        discarded_tokens = raw_tokens
+        compression_ratio = (
+            round(discarded_tokens / max(1, summary_tokens), 2)
+            if discarded_tokens > 0
+            else 1.0
+        )
+
+        # Explicitly drop disposable raw exploration buffers before returning compact summary.
+        raw_trace_chunks.clear()
+        del raw_trace_text
+
+        metadata: dict[str, Any] = {
+            "query": query,
+            "path": rel_dir,
+            "files_scanned": files_scanned,
+            "files_matched": files_matched,
+            "total_matches": total_matches,
+            "raw_tokens": raw_tokens,
+            "discarded_tokens": discarded_tokens,
+            "summary_tokens": summary_tokens,
+            "compression_ratio": compression_ratio,
+        }
+        return ToolResult(
+            tool_call_id=call.id,
+            tool_name=call.name,
+            ok=True,
+            summary=header,
+            output=summary_text,
+            metadata=metadata,
         )
 
     def _handle_finish(self, call: ToolCall) -> ToolResult:

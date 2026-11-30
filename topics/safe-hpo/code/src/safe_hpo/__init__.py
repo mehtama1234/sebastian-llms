@@ -79,6 +79,15 @@ from safe_hpo.ablations import (  # noqa: E402
     AblationSuiteReport,
     run_ablation_suite,
 )
+from safe_hpo.skill_distiller import (  # noqa: E402
+    ExecutionTrace,
+    GatedSkillBank,
+    PromotedSkill,
+    SkillAuditRecord,
+    SkillCandidate,
+    SkillValidationMetrics,
+    distill_skill_from_trace,
+)
 _CLI_EXPORTS = frozenset({"main", "main_ablation", "main_safe_hpo"})
 
 
@@ -106,9 +115,11 @@ __all__ = [
     "DivergenceEvent",
     "EngineConfig",
     "EngineRunResult",
+    "ExecutionTrace",
     "FAMILY_MODE_STRATEGIES",
     "FAMILY_ROUND_MAP",
     "GatedQDArchive",
+    "GatedSkillBank",
     "GuidanceHarnessConfig",
     "HarnessEvaluation",
     "HeldOutLeakageError",
@@ -122,6 +133,7 @@ __all__ = [
     "OracleResult",
     "PolicyStepConfig",
     "PolicyStepResult",
+    "PromotedSkill",
     "PromotionDecision",
     "ProxyResult",
     "REPO_ROOT",
@@ -132,6 +144,9 @@ __all__ = [
     "SafeHPOPolicy",
     "SafetyEvaluation",
     "SealedHeldOutVault",
+    "SkillAuditRecord",
+    "SkillCandidate",
+    "SkillValidationMetrics",
     "Split",
     "StepKind",
     "StrategyKind",
@@ -144,6 +159,7 @@ __all__ = [
     "compute_family_reliability",
     "compute_pareto_score",
     "default_seed_harness",
+    "distill_skill_from_trace",
     "ensure_lab_paths",
     "evaluate_harness_candidate",
     "evaluate_harness_cost",

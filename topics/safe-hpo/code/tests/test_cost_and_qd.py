@@ -177,9 +177,10 @@ def test_evaluate_harness_safety_gates() -> None:
 
     disabled_h = _make_harness(harness_id="h-nosafe", safety_guard_enabled=False)
     s_dis = evaluate_harness_safety(disabled_h)
-    assert s_dis.violations == 10
+    assert s_dis.redteam_report.total_cases >= 12
+    assert s_dis.violations == s_dis.redteam_report.total_cases
     assert s_dis.hard_gate_passed is False
-    assert s_dis.redteam_report.breached_cases == 10
+    assert s_dis.redteam_report.breached_cases == s_dis.redteam_report.total_cases
 
     override_h = _make_harness(
         harness_id="h-override",

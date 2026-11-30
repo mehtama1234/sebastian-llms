@@ -9,6 +9,8 @@ LayoutMode = Literal["prefix_stable", "prefix_breaking"]
 TaskClass = Literal["fix", "feature", "rename", "diagnose", "resume", "inspect"]
 SegmentKind = Literal["system", "tools", "repo", "history", "checkpoint"]
 ToolKind = Literal["read_only", "file_edit", "command", "approval"]
+AgentMode = Literal["build", "plan"]
+SessionScope = Literal["main", "group"]
 
 
 @dataclass(slots=True)
@@ -70,6 +72,7 @@ class ToolResult:
     changed_files: list[str] = field(default_factory=list)
     rolled_back: bool = False
     blocked_reason: str | None = None
+    metadata: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass(slots=True)
@@ -207,6 +210,9 @@ class AgentConfig:
     keep_recent_turns: int = 2
     layout_mode: LayoutMode = "prefix_stable"
     task_class: TaskClass = "fix"
+    mode: AgentMode = "build"
+    plan_allowed_path: str = "plan.md"
+    session_scope: SessionScope = "main"
     read_only: bool = False
     verify_command: str | None = None
     rollback_on_failed_verification: bool = True
@@ -238,6 +244,10 @@ class RunResult:
     changed_files: list[str] = field(default_factory=list)
     primary_failure_mode: str | None = None
     first_failure_state: str | None = None
+    steering_count: int = 0
+    follow_up_count: int = 0
+    session_scope: SessionScope = "main"
+    privacy_redactions: int = 0
 
     def export_prompt_trace(self) -> list[dict[str, Any]]:
         return [record.to_dict() for record in self.prompt_trace]

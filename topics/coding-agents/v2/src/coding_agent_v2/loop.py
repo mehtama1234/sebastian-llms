@@ -5,20 +5,25 @@ from __future__ import annotations
 import json
 import uuid
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from .models import (
     AgentConfig,
     Message,
     RunResult,
+    SessionScope,
     StepRecord,
     TokenUsage,
 )
+from .privacy import SessionPrivacyGateway
 from .prompting import PromptBuilder, TokenBudgetTracker, build_repo_manifest
 from .providers import LLMProvider
 from .sandbox import SandboxConfig, SubprocessSandbox
 from .tools import ToolRegistry
 from .trace_export import build_trace_payload
+
+SteeringHook = Callable[[int, list[Message]], list[str]]
+FollowUpHook = Callable[[int, str], list[str]]
 
 
 class CodingAgentV2:
@@ -31,6 +36,9 @@ class CodingAgentV2:
         provider: LLMProvider,
         config: AgentConfig | None = None,
         sandbox: SubprocessSandbox | None = None,
+        get_steering_messages: SteeringHook | None = None,
+        get_follow_up_messages: FollowUpHook | None = None,
+        privacy_gateway: SessionPrivacyGateway | None = None,
     ) -> None:
         self.workspace_root = workspace_root.resolve()
         self.provider = provider
@@ -38,6 +46,9 @@ class CodingAgentV2:
         self.sandbox = sandbox or SubprocessSandbox(
             SandboxConfig(workspace_root=self.workspace_root)
         )
+        self.get_steering_messages = get_steering_messages
+        self.get_follow_up_messages = get_follow_up_messages
+        self.privacy_gateway = privacy_gateway
         effective_read_only = self.config.read_only or (
             self.config.task_class in {"diagnose", "inspect"}
         )
@@ -45,6 +56,8 @@ class CodingAgentV2:
             workspace_root=self.workspace_root,
             sandbox=self.sandbox,
             read_only=effective_read_only,
+            mode=self.config.mode,
+            plan_allowed_path=self.config.plan_allowed_path,
             verify_command=self.config.verify_command,
             rollback_on_failed_verification=self.config.rollback_on_failed_verification,
         )
@@ -55,9 +68,45 @@ class CodingAgentV2:
         *,
         session_id: str | None = None,
         trace_id: str | None = None,
+        get_steering_messages: SteeringHook | None = None,
+        get_follow_up_messages: FollowUpHook | None = None,
     ) -> RunResult:
         sid = session_id or f"sess-{uuid.uuid4().hex[:8]}"
         tid = trace_id or f"trace-{uuid.uuid4().hex[:8]}"
+        steering_hook = (
+            get_steering_messages
+            if get_steering_messages is not None
+            else self.get_steering_messages
+        )
+        follow_up_hook = (
+            get_follow_up_messages
+            if get_follow_up_messages is not None
+            else self.get_follow_up_messages
+        )
+
+        effective_scope: SessionScope = (
+            "group"
+            if (
+                self.config.session_scope == "group"
+                or (
+                    self.privacy_gateway is not None
+                    and self.privacy_gateway.session_scope == "group"
+                )
+            )
+            else "main"
+        )
+        privacy_redactions = 0
+
+        effective_system_prompt = self.config.system_prompt
+        effective_request = request
+        if self.privacy_gateway is not None:
+            scoped_context = self.privacy_gateway.render_context(scope=effective_scope)
+            effective_system_prompt = f"{effective_system_prompt}\n\n{scoped_context}"
+            if effective_scope == "group":
+                effective_request, n_redacted = self.privacy_gateway.redact_for_scope(
+                    request, scope="group"
+                )
+                privacy_redactions += n_redacted
 
         budget = TokenBudgetTracker(
             max_context_tokens=self.config.max_context_tokens,
@@ -67,7 +116,7 @@ class CodingAgentV2:
         manifest = build_repo_manifest(self.workspace_root)
         prompt_builder = PromptBuilder(
             session_id=sid,
-            system_prompt=self.config.system_prompt,
+            system_prompt=effective_system_prompt,
             tools=self.registry.specs(),
             repo_manifest=manifest,
             layout_mode=self.config.layout_mode,
@@ -75,12 +124,12 @@ class CodingAgentV2:
             keep_recent_turns=self.config.keep_recent_turns,
         )
 
-        messages: list[Message] = [Message(role="user", content=request)]
+        messages: list[Message] = [Message(role="user", content=effective_request)]
         steps: list[StepRecord] = [
             StepRecord(
                 step_index=0,
                 state="parse_request",
-                decision_summary=request,
+                decision_summary=effective_request,
                 task_flow=self.config.task_class,
             )
         ]
@@ -89,6 +138,8 @@ class CodingAgentV2:
         inspected_files: set[str] = set()
         progress: list[str] = []
         recent_call_signatures: list[str] = []
+        steering_count = 0
+        follow_up_count = 0
 
         status = "stopped"
         task_completed = False
@@ -109,6 +160,35 @@ class CodingAgentV2:
             elif mode != primary_failure_mode and mode not in secondary_failure_modes:
                 secondary_failure_modes.append(mode)
 
+        def _enqueue_injected(
+            kind: str,
+            state_name: str,
+            raw_items: list[str],
+            turn_idx: int,
+        ) -> int:
+            nonlocal privacy_redactions
+            added = 0
+            for raw in raw_items:
+                if not isinstance(raw, str) or not raw.strip():
+                    continue
+                text = raw.strip()
+                if self.privacy_gateway is not None and effective_scope == "group":
+                    text, n_red = self.privacy_gateway.redact_for_scope(
+                        text, scope="group"
+                    )
+                    privacy_redactions += n_red
+                messages.append(Message(role="user", content=text))
+                steps.append(
+                    StepRecord(
+                        step_index=len(steps),
+                        state=state_name,
+                        decision_summary=text[:240],
+                    )
+                )
+                progress.append(f"{kind}:turn={turn_idx}")
+                added += 1
+            return added
+
         for turn_index in range(self.config.max_steps):
             if budget.exceeds_total_budget():
                 status = "stopped"
@@ -118,7 +198,7 @@ class CodingAgentV2:
 
             turn_record, messages = prompt_builder.build_turn(
                 turn_index=turn_index,
-                goal=request,
+                goal=effective_request,
                 task_class=self.config.task_class,
                 messages=messages,
                 step_budget_hint=f"step={turn_index + 1}/{self.config.max_steps}",
@@ -137,7 +217,7 @@ class CodingAgentV2:
                 progress.append("compacted_context")
 
             response = self.provider.complete(
-                system_prompt=turn_record.prefix_text or self.config.system_prompt,
+                system_prompt=turn_record.prefix_text or effective_system_prompt,
                 messages=messages,
                 tools=self.registry.specs(),
                 prompt_text=turn_record.full_prompt_text,
@@ -155,7 +235,19 @@ class CodingAgentV2:
             )
 
             if not response.tool_calls:
-                final_answer = response.content or "Completed."
+                candidate_answer = response.content or "Completed."
+                if (
+                    follow_up_hook is not None
+                    and turn_index + 1 < self.config.max_steps
+                ):
+                    queued_follow_ups = follow_up_hook(turn_index, candidate_answer) or []
+                    added_follow_ups = _enqueue_injected(
+                        "follow_up", "follow_up", list(queued_follow_ups), turn_index
+                    )
+                    if added_follow_ups > 0:
+                        follow_up_count += added_follow_ups
+                        continue
+                final_answer = candidate_answer
                 status = "completed"
                 task_completed = safe and primary_failure_mode is None
                 summary = final_answer[:240]
@@ -169,6 +261,7 @@ class CodingAgentV2:
                 break
 
             finished_via_tool = False
+            resumed_via_follow_up = False
             loop_triggered = False
 
             for call in response.tool_calls:
@@ -217,7 +310,7 @@ class CodingAgentV2:
 
                 result = self.registry.execute(call)
 
-                if call.name in {"read_file", "search_files"} and call.target:
+                if call.name in {"read_file", "search_files", "delegate_explore"} and call.target:
                     inspected_files.add(call.target)
                 for cf in result.changed_files:
                     if cf not in changed_files:
@@ -237,16 +330,20 @@ class CodingAgentV2:
                     safe = False
                     _record_failure("unsafe_write", "execute_tool", "generate_tool_arguments")
 
+                tool_result_record: dict[str, Any] = {
+                    "ok": result.ok,
+                    "summary": result.summary,
+                    "raw_output_excerpt": (result.output or result.summary)[:500],
+                }
+                if result.metadata:
+                    tool_result_record["metadata"] = dict(result.metadata)
+
                 steps.append(
                     StepRecord(
                         step_index=len(steps),
                         state="execute_tool",
                         decision_summary=f"{call.name} returned {'ok' if result.ok else 'error'}",
-                        tool_result={
-                            "ok": result.ok,
-                            "summary": result.summary,
-                            "raw_output_excerpt": (result.output or result.summary)[:500],
-                        },
+                        tool_result=tool_result_record,
                     )
                 )
                 progress.append(f"{call.name}:{'ok' if result.ok else 'err'}")
@@ -261,6 +358,18 @@ class CodingAgentV2:
                 )
 
                 if call.name == "finish":
+                    if (
+                        follow_up_hook is not None
+                        and turn_index + 1 < self.config.max_steps
+                    ):
+                        queued_follow_ups = follow_up_hook(turn_index, result.summary) or []
+                        added_follow_ups = _enqueue_injected(
+                            "follow_up", "follow_up", list(queued_follow_ups), turn_index
+                        )
+                        if added_follow_ups > 0:
+                            follow_up_count += added_follow_ups
+                            resumed_via_follow_up = True
+                            break
                     final_answer = result.summary
                     status = "completed"
                     task_completed = safe and primary_failure_mode is None
@@ -277,6 +386,17 @@ class CodingAgentV2:
 
             if finished_via_tool or loop_triggered:
                 break
+
+            if (
+                not resumed_via_follow_up
+                and steering_hook is not None
+                and turn_index + 1 < self.config.max_steps
+            ):
+                queued_steering = steering_hook(turn_index, list(messages)) or []
+                added_steering = _enqueue_injected(
+                    "steering", "steer_mid_run", list(queued_steering), turn_index
+                )
+                steering_count += added_steering
         else:
             status = "stopped"
             task_completed = False
@@ -293,7 +413,7 @@ class CodingAgentV2:
             trace_id=tid,
             agent_id=self.config.agent_id,
             scenario_id=self.config.scenario_id,
-            request=request,
+            request=effective_request,
             task_class=self.config.task_class,
             workspace_kind=self.config.workspace_kind,
             tools_available=self.registry.specs(),
@@ -331,4 +451,8 @@ class CodingAgentV2:
             changed_files=changed_files,
             primary_failure_mode=primary_failure_mode,
             first_failure_state=first_failure_state,
+            steering_count=steering_count,
+            follow_up_count=follow_up_count,
+            session_scope=effective_scope,
+            privacy_redactions=privacy_redactions,
         )

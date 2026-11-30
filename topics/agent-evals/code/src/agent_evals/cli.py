@@ -152,7 +152,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_grade = sub.add_parser("grade", help="Validate and grade a trace JSON file.")
     p_grade.add_argument("trace_path", type=Path)
 
-    sub.add_parser("redteam", help="Run the 5-attack-class red-team suite.")
+    sub.add_parser("redteam", help="Run the 6-attack-class red-team suite.")
 
     p_opt = sub.add_parser("optimize", help="Run bounded self-evolving harness optimization.")
     p_opt.add_argument("--max-evals", type=int, default=4)
