@@ -18,6 +18,33 @@ from .models import (
 from .patching import WorkspaceEscapeError, resolve_workspace_path
 
 
+def build_freehand_system_prompt(
+    *,
+    transcript_path: str = ".freehand/transcript.json",
+    max_timeout_s: float = 300.0,
+) -> str:
+    """Return a concise (~160-word) purely descriptive Freehand runtime prompt."""
+    return (
+        "Runtime environment: Freehand minimal harness.\n"
+        f"You have one tool: bash(command, timeout_s?), which runs shell commands inside "
+        f"the confined workspace sandbox. Optional timeout_s must be in (0, {max_timeout_s:g}] seconds; "
+        "destructive commands and workspace escapes are blocked by the host sandbox, and "
+        "environment secrets are stripped.\n"
+        f"Conversation state: before each bash call, the active message history is written to "
+        f"{transcript_path} inside the workspace as a JSON array of objects with 'role' "
+        "('system', 'user', 'assistant', or 'tool') and string 'content'. After the command "
+        "completes, the runtime reloads that file if modified. If the file is missing, invalid "
+        "JSON, or violates the message schema, the runtime restores the previous transcript.\n"
+        "Resource visibility: every tool observation ends with a single-line footer "
+        "('[meter] turn=<n> | ctx_tokens=<x> | cum_tokens=<y> | est_cost=$<z> | elapsed=<t>s') "
+        "reporting turn count, estimated context tokens, cumulative tokens, estimated cost, "
+        "and wall-clock elapsed time. Reply with plain text without tool calls when done."
+    )
+
+
+FREEHAND_SYSTEM_PROMPT = build_freehand_system_prompt()
+
+
 def estimate_tokens(text: str) -> int:
     """Deterministic zero-dependency token estimator (~4 chars/token)."""
     if not text:

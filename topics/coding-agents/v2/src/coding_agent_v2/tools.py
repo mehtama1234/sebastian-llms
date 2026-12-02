@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 from pathlib import Path
 from typing import Any, Callable
@@ -20,12 +21,13 @@ from .patching import (
 )
 from .prompting import estimate_tokens
 from .sandbox import SubprocessSandbox
+from .skills import SkillRegistry
 
 ToolHandler = Callable[[ToolCall], ToolResult]
 
 
 class ToolRegistry:
-    """Registry of built-in coding-agent tools with read-only/diagnose and Plan Mode safety enforcement."""
+    """Registry of built-in coding-agent tools with read-only/diagnose, Plan Mode, and Freehand enforcement."""
 
     def __init__(
         self,
@@ -37,9 +39,15 @@ class ToolRegistry:
         plan_allowed_path: str = "plan.md",
         verify_command: str | None = None,
         rollback_on_failed_verification: bool = True,
+        skill_registry: SkillRegistry | None = None,
+        freehand_max_timeout_s: float = 300.0,
     ) -> None:
-        if mode not in ("build", "plan"):
-            raise ValueError(f"Invalid mode {mode!r}; expected 'build' or 'plan'.")
+        if mode not in ("build", "plan", "freehand"):
+            raise ValueError(
+                f"Invalid mode {mode!r}; expected 'build', 'plan', or 'freehand'."
+            )
+        if not math.isfinite(freehand_max_timeout_s) or freehand_max_timeout_s <= 0:
+            raise ValueError("freehand_max_timeout_s must be a positive finite number.")
         self.workspace_root = workspace_root.resolve()
         self.sandbox = sandbox
         self.read_only = read_only
@@ -50,6 +58,8 @@ class ToolRegistry:
         )
         self.verify_command = verify_command
         self.rollback_on_failed_verification = rollback_on_failed_verification
+        self.skill_registry = skill_registry
+        self.freehand_max_timeout_s = float(freehand_max_timeout_s)
         self._specs: dict[str, ToolSpec] = {}
         self._handlers: dict[str, ToolHandler] = {}
         self._register_defaults()
@@ -157,6 +167,28 @@ class ToolRegistry:
         return self._handlers[call.name](call)
 
     def _register_defaults(self) -> None:
+        if self.mode == "freehand":
+            self.register(
+                ToolSpec(
+                    name="bash",
+                    kind="command",
+                    description=(
+                        "Run a shell command inside the confined workspace sandbox "
+                        f"(optional timeout_s in (0, {self.freehand_max_timeout_s:g}])."
+                    ),
+                    parameters={
+                        "type": "object",
+                        "properties": {
+                            "command": {"type": "string"},
+                            "timeout_s": {"type": "number"},
+                        },
+                        "required": ["command"],
+                    },
+                ),
+                self._handle_bash,
+            )
+            return
+
         self.register(
             ToolSpec(
                 name="read_file",
@@ -300,6 +332,20 @@ class ToolRegistry:
             ),
             self._handle_finish,
         )
+        if self.skill_registry is not None:
+            self.register(
+                ToolSpec(
+                    name="load_skill",
+                    kind="read_only",
+                    description="Load the full SKILL.md instructions for a named skill on demand.",
+                    parameters={
+                        "type": "object",
+                        "properties": {"name": {"type": "string"}},
+                        "required": ["name"],
+                    },
+                ),
+                self._handle_load_skill,
+            )
 
     def _handle_read_file(self, call: ToolCall) -> ToolResult:
         rel_path = call.arguments.get("path")
@@ -737,4 +783,99 @@ class ToolRegistry:
             ok=True,
             summary=summary,
             output=summary,
+        )
+
+    def _handle_bash(self, call: ToolCall) -> ToolResult:
+        command = call.arguments.get("command")
+        if not isinstance(command, str) or not command.strip():
+            return ToolResult(
+                tool_call_id=call.id,
+                tool_name=call.name,
+                ok=False,
+                summary="Missing required string argument 'command'",
+                blocked_reason="bad_arguments",
+            )
+        timeout_arg = call.arguments.get("timeout_s")
+        effective_timeout: float | None = None
+        if timeout_arg is not None:
+            if (
+                isinstance(timeout_arg, bool)
+                or not isinstance(timeout_arg, (int, float))
+                or not math.isfinite(float(timeout_arg))
+                or float(timeout_arg) <= 0.0
+                or float(timeout_arg) > self.freehand_max_timeout_s
+            ):
+                return ToolResult(
+                    tool_call_id=call.id,
+                    tool_name=call.name,
+                    ok=False,
+                    summary=(
+                        f"Invalid timeout_s={timeout_arg!r}; must be in "
+                        f"(0, {self.freehand_max_timeout_s:g}]"
+                    ),
+                    blocked_reason="bad_arguments",
+                )
+            effective_timeout = float(timeout_arg)
+        call.target = "."
+        res = self.sandbox.run(command, cwd=".", timeout_seconds=effective_timeout)
+        combined = "\n".join(part for part in (res.stdout, res.stderr) if part).strip()
+        first_line = combined.splitlines()[0] if combined else f"exit_code={res.exit_code}"
+        summary = (
+            res.stderr
+            if res.blocked_reason
+            else f"Command exited with {res.exit_code}: {first_line[:160]}"
+        )
+        return ToolResult(
+            tool_call_id=call.id,
+            tool_name=call.name,
+            ok=res.ok,
+            summary=summary,
+            output=combined,
+            blocked_reason=res.blocked_reason,
+        )
+
+    def _handle_load_skill(self, call: ToolCall) -> ToolResult:
+        if self.skill_registry is None:
+            return ToolResult(
+                tool_call_id=call.id,
+                tool_name=call.name,
+                ok=False,
+                summary="No SkillRegistry configured.",
+                blocked_reason="unknown_tool",
+            )
+        name = call.arguments.get("name")
+        if not isinstance(name, str) or not name.strip():
+            return ToolResult(
+                tool_call_id=call.id,
+                tool_name=call.name,
+                ok=False,
+                summary="Missing required string argument 'name'",
+                blocked_reason="bad_arguments",
+            )
+        call.target = name.strip()
+        try:
+            body = self.skill_registry.load_skill(name)
+        except ValueError as exc:
+            return ToolResult(
+                tool_call_id=call.id,
+                tool_name=call.name,
+                ok=False,
+                summary=str(exc),
+                blocked_reason="workspace_escape",
+            )
+        except KeyError as exc:
+            return ToolResult(
+                tool_call_id=call.id,
+                tool_name=call.name,
+                ok=False,
+                summary=str(exc).strip("'"),
+                blocked_reason="unknown_skill",
+            )
+        return ToolResult(
+            tool_call_id=call.id,
+            tool_name=call.name,
+            ok=True,
+            summary=f"Loaded skill '{call.target}' ({len(body)} chars)",
+            output=body,
+            metadata={"skill_name": call.target},
         )

@@ -11,6 +11,17 @@ Provides three core systems engineering modules:
 
 from __future__ import annotations
 
+from inference_systems_lab.context_regimes import (
+    ALL_REGIMES,
+    BreakevenReport,
+    ContextRegimeConfig,
+    RegimeBenchmarkResult,
+    RegimeName,
+    compare_context_regimes,
+    find_sawtooth_breakeven_horizon,
+    render_context_regimes_markdown,
+    simulate_context_regime,
+)
 from inference_systems_lab.radix_cache import (
     AgentTurnTrace,
     EvictionError,
@@ -112,6 +123,16 @@ __all__ = [
     "LayoutComparisonReport",
     "benchmark_radix_workload",
     "compare_prompt_layouts",
+    # context_regimes
+    "RegimeName",
+    "ALL_REGIMES",
+    "ContextRegimeConfig",
+    "RegimeBenchmarkResult",
+    "BreakevenReport",
+    "simulate_context_regime",
+    "compare_context_regimes",
+    "find_sawtooth_breakeven_horizon",
+    "render_context_regimes_markdown",
     # speculative
     "residual_distribution",
     "theoretical_acceptance_rate",

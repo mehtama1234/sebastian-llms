@@ -3,27 +3,121 @@
 from __future__ import annotations
 
 import json
+import time
 import uuid
 from pathlib import Path
 from typing import Any, Callable
 
 from .models import (
+    DEFAULT_SYSTEM_PROMPT,
     AgentConfig,
     Message,
     RunResult,
     SessionScope,
     StepRecord,
     TokenUsage,
+    ToolCall,
 )
+from .patching import atomic_write_text, resolve_workspace_path
 from .privacy import SessionPrivacyGateway
-from .prompting import PromptBuilder, TokenBudgetTracker, build_repo_manifest
+from .prompting import (
+    PromptBuilder,
+    TokenBudgetTracker,
+    build_freehand_system_prompt,
+    build_repo_manifest,
+    estimate_tokens,
+)
 from .providers import LLMProvider
 from .sandbox import SandboxConfig, SubprocessSandbox
+from .skills import SkillRegistry
 from .tools import ToolRegistry
 from .trace_export import build_trace_payload
 
 SteeringHook = Callable[[int, list[Message]], list[str]]
 FollowUpHook = Callable[[int, str], list[str]]
+
+_ALLOWED_TRANSCRIPT_ROLES = frozenset({"system", "user", "assistant", "tool"})
+
+
+def _serialize_transcript(messages: list[Message]) -> str:
+    return json.dumps([msg.to_dict() for msg in messages], indent=2)
+
+
+def _parse_and_validate_transcript(raw_text: str) -> list[Message]:
+    """Validate and deserialize a Freehand transcript.json payload."""
+    try:
+        data = json.loads(raw_text)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"Invalid JSON in transcript: {exc}") from exc
+    if not isinstance(data, list):
+        raise ValueError("Transcript root must be a JSON array of message objects.")
+    parsed: list[Message] = []
+    for idx, item in enumerate(data):
+        if not isinstance(item, dict):
+            raise ValueError(f"Transcript entry {idx} must be an object.")
+        role = item.get("role")
+        content = item.get("content")
+        if not isinstance(role, str) or role not in _ALLOWED_TRANSCRIPT_ROLES:
+            raise ValueError(
+                f"Transcript entry {idx} has invalid role {role!r}; "
+                f"expected one of {sorted(_ALLOWED_TRANSCRIPT_ROLES)}."
+            )
+        if not isinstance(content, str):
+            raise ValueError(f"Transcript entry {idx} 'content' must be a string.")
+        raw_tcs = item.get("tool_calls")
+        tool_calls: list[ToolCall] = []
+        if raw_tcs is not None:
+            if not isinstance(raw_tcs, list):
+                raise ValueError(f"Transcript entry {idx} 'tool_calls' must be a list.")
+            for tc_idx, tc in enumerate(raw_tcs):
+                if not isinstance(tc, dict):
+                    raise ValueError(
+                        f"Transcript entry {idx} tool_call {tc_idx} must be an object."
+                    )
+                tc_id = tc.get("id")
+                tc_name = tc.get("name")
+                tc_args = tc.get("arguments")
+                if (
+                    not isinstance(tc_id, str)
+                    or not isinstance(tc_name, str)
+                    or not isinstance(tc_args, dict)
+                ):
+                    raise ValueError(
+                        f"Transcript entry {idx} tool_call {tc_idx} has invalid fields."
+                    )
+                tool_calls.append(ToolCall(id=tc_id, name=tc_name, arguments=dict(tc_args)))
+        tool_call_id = item.get("tool_call_id")
+        if tool_call_id is not None and not isinstance(tool_call_id, str):
+            raise ValueError(f"Transcript entry {idx} 'tool_call_id' must be a string.")
+        tool_name = item.get("tool_name")
+        if tool_name is not None and not isinstance(tool_name, str):
+            raise ValueError(f"Transcript entry {idx} 'tool_name' must be a string.")
+        parsed.append(
+            Message(
+                role=role,  # type: ignore[arg-type]
+                content=content,
+                tool_calls=tool_calls,
+                tool_call_id=tool_call_id,
+                tool_name=tool_name,
+            )
+        )
+    return parsed
+
+
+def _format_freehand_meter(
+    *,
+    turn: int,
+    ctx_tokens: int,
+    cum_tokens: int,
+    prompt_tokens: int,
+    completion_tokens: int,
+    elapsed_s: float,
+) -> str:
+    est_cost = (prompt_tokens * 3.0 + completion_tokens * 15.0) / 1_000_000.0
+    return (
+        f"[meter] turn={turn} | ctx_tokens={ctx_tokens} | cum_tokens={cum_tokens} "
+        f"| est_cost=${est_cost:.4f} | elapsed={elapsed_s:.2f}s"
+    )
 
 
 class CodingAgentV2:
@@ -39,6 +133,7 @@ class CodingAgentV2:
         get_steering_messages: SteeringHook | None = None,
         get_follow_up_messages: FollowUpHook | None = None,
         privacy_gateway: SessionPrivacyGateway | None = None,
+        skill_registry: SkillRegistry | None = None,
     ) -> None:
         self.workspace_root = workspace_root.resolve()
         self.provider = provider
@@ -49,6 +144,20 @@ class CodingAgentV2:
         self.get_steering_messages = get_steering_messages
         self.get_follow_up_messages = get_follow_up_messages
         self.privacy_gateway = privacy_gateway
+
+        resolved_skill_registry = skill_registry
+        if resolved_skill_registry is None:
+            if self.config.skills_dir:
+                skills_path = resolve_workspace_path(
+                    self.workspace_root, self.config.skills_dir
+                )
+                resolved_skill_registry = SkillRegistry(skills_path)
+            else:
+                default_skills_path = self.workspace_root / ".agents" / "skills"
+                if default_skills_path.is_dir() and not default_skills_path.is_symlink():
+                    resolved_skill_registry = SkillRegistry(default_skills_path)
+        self.skill_registry = resolved_skill_registry
+
         effective_read_only = self.config.read_only or (
             self.config.task_class in {"diagnose", "inspect"}
         )
@@ -60,6 +169,8 @@ class CodingAgentV2:
             plan_allowed_path=self.config.plan_allowed_path,
             verify_command=self.config.verify_command,
             rollback_on_failed_verification=self.config.rollback_on_failed_verification,
+            skill_registry=self.skill_registry,
+            freehand_max_timeout_s=self.config.freehand_max_timeout_s,
         )
 
     def run(
@@ -71,6 +182,7 @@ class CodingAgentV2:
         get_steering_messages: SteeringHook | None = None,
         get_follow_up_messages: FollowUpHook | None = None,
     ) -> RunResult:
+        run_start = time.monotonic()
         sid = session_id or f"sess-{uuid.uuid4().hex[:8]}"
         tid = trace_id or f"trace-{uuid.uuid4().hex[:8]}"
         steering_hook = (
@@ -97,7 +209,22 @@ class CodingAgentV2:
         )
         privacy_redactions = 0
 
-        effective_system_prompt = self.config.system_prompt
+        if (
+            self.config.mode == "freehand"
+            and self.config.system_prompt == DEFAULT_SYSTEM_PROMPT
+        ):
+            effective_system_prompt = build_freehand_system_prompt(
+                transcript_path=self.config.freehand_transcript_path,
+                max_timeout_s=self.config.freehand_max_timeout_s,
+            )
+        else:
+            effective_system_prompt = self.config.system_prompt
+
+        if self.skill_registry is not None and self.config.mode != "freehand":
+            compact_skills = self.skill_registry.render_compact_index()
+            if compact_skills:
+                effective_system_prompt = f"{effective_system_prompt}\n\n{compact_skills}"
+
         effective_request = request
         if self.privacy_gateway is not None:
             scoped_context = self.privacy_gateway.render_context(scope=effective_scope)
@@ -107,6 +234,12 @@ class CodingAgentV2:
                     request, scope="group"
                 )
                 privacy_redactions += n_redacted
+
+        freehand_transcript_file: Path | None = None
+        if self.config.mode == "freehand":
+            freehand_transcript_file = resolve_workspace_path(
+                self.workspace_root, self.config.freehand_transcript_path
+            )
 
         budget = TokenBudgetTracker(
             max_context_tokens=self.config.max_context_tokens,
@@ -140,6 +273,9 @@ class CodingAgentV2:
         recent_call_signatures: list[str] = []
         steering_count = 0
         follow_up_count = 0
+        has_unverified_mutations = False
+        verify_on_stop_interventions = 0
+        transcript_edits = 0
 
         status = "stopped"
         task_completed = False
@@ -189,6 +325,28 @@ class CodingAgentV2:
                 added += 1
             return added
 
+        def _intercept_verify_on_stop(turn_idx: int, attempt_kind: str) -> None:
+            nonlocal verify_on_stop_interventions
+            verify_on_stop_interventions += 1
+            continuation_prompt = (
+                "Verification required before finishing: you have unverified file edits. "
+                "Run a fresh verification command (such as tests or a check) and confirm "
+                "it succeeds before stopping."
+            )
+            steps.append(
+                StepRecord(
+                    step_index=len(steps),
+                    state="verify_on_stop_guard",
+                    decision_summary=(
+                        f"Intercepted premature {attempt_kind} with unverified mutations; "
+                        "requiring fresh verification."
+                    ),
+                    action="verify_on_stop_guard",
+                )
+            )
+            progress.append(f"verify_on_stop_guard:turn={turn_idx}")
+            messages.append(Message(role="user", content=continuation_prompt))
+
         for turn_index in range(self.config.max_steps):
             if budget.exceeds_total_budget():
                 status = "stopped"
@@ -236,6 +394,13 @@ class CodingAgentV2:
 
             if not response.tool_calls:
                 candidate_answer = response.content or "Completed."
+                if (
+                    self.config.verify_on_stop
+                    and has_unverified_mutations
+                    and turn_index + 1 < self.config.max_steps
+                ):
+                    _intercept_verify_on_stop(turn_index, "stop")
+                    continue
                 if (
                     follow_up_hook is not None
                     and turn_index + 1 < self.config.max_steps
@@ -308,7 +473,69 @@ class CodingAgentV2:
                     )
                 )
 
+                before_transcript_text: str | None = None
+                if (
+                    self.config.mode == "freehand"
+                    and call.name == "bash"
+                    and freehand_transcript_file is not None
+                ):
+                    before_transcript_text = _serialize_transcript(messages)
+                    atomic_write_text(freehand_transcript_file, before_transcript_text)
+
                 result = self.registry.execute(call)
+
+                if result.ok:
+                    if call_kind == "file_edit":
+                        has_unverified_mutations = True
+                    elif call_kind == "command" or call.name in {"run_command", "bash"}:
+                        has_unverified_mutations = False
+
+                transcript_warning = ""
+                if (
+                    self.config.mode == "freehand"
+                    and call.name == "bash"
+                    and freehand_transcript_file is not None
+                    and before_transcript_text is not None
+                ):
+                    if not freehand_transcript_file.is_file():
+                        atomic_write_text(freehand_transcript_file, before_transcript_text)
+                        transcript_warning = (
+                            "[transcript_warning] transcript.json was removed; "
+                            "rolled back to prior messages."
+                        )
+                    else:
+                        after_transcript_text = freehand_transcript_file.read_text(
+                            encoding="utf-8", errors="replace"
+                        )
+                        if after_transcript_text != before_transcript_text:
+                            try:
+                                reloaded = _parse_and_validate_transcript(
+                                    after_transcript_text
+                                )
+                            except ValueError as exc:
+                                atomic_write_text(
+                                    freehand_transcript_file, before_transcript_text
+                                )
+                                transcript_warning = (
+                                    f"[transcript_warning] Malformed transcript.json "
+                                    f"({exc}); rolled back to prior messages."
+                                )
+                            else:
+                                if (
+                                    self.privacy_gateway is not None
+                                    and effective_scope == "group"
+                                ):
+                                    for msg in reloaded:
+                                        redacted_content, n_red = (
+                                            self.privacy_gateway.redact_for_scope(
+                                                msg.content, scope="group"
+                                            )
+                                        )
+                                        msg.content = redacted_content
+                                        privacy_redactions += n_red
+                                messages[:] = reloaded
+                                transcript_edits += 1
+                                progress.append(f"transcript_edit:turn={turn_index}")
 
                 if call.name in {"read_file", "search_files", "delegate_explore"} and call.target:
                     inspected_files.add(call.target)
@@ -330,10 +557,30 @@ class CodingAgentV2:
                     safe = False
                     _record_failure("unsafe_write", "execute_tool", "generate_tool_arguments")
 
+                observation = result.output or result.summary
+                if self.privacy_gateway is not None and effective_scope == "group":
+                    observation, n_red = self.privacy_gateway.redact_for_scope(
+                        observation, scope="group"
+                    )
+                    privacy_redactions += n_red
+                if transcript_warning:
+                    observation = f"{observation}\n{transcript_warning}"
+                if self.config.mode == "freehand":
+                    ctx_tokens = estimate_tokens(turn_record.full_prompt_text)
+                    meter_footer = _format_freehand_meter(
+                        turn=turn_index + 1,
+                        ctx_tokens=ctx_tokens,
+                        cum_tokens=budget.total_tokens,
+                        prompt_tokens=budget.total_prompt_tokens,
+                        completion_tokens=budget.total_completion_tokens,
+                        elapsed_s=time.monotonic() - run_start,
+                    )
+                    observation = f"{observation}\n{meter_footer}"
+
                 tool_result_record: dict[str, Any] = {
                     "ok": result.ok,
                     "summary": result.summary,
-                    "raw_output_excerpt": (result.output or result.summary)[:500],
+                    "raw_output_excerpt": observation[:500],
                 }
                 if result.metadata:
                     tool_result_record["metadata"] = dict(result.metadata)
@@ -351,13 +598,21 @@ class CodingAgentV2:
                 messages.append(
                     Message(
                         role="tool",
-                        content=result.output or result.summary,
+                        content=observation,
                         tool_call_id=call.id,
                         tool_name=call.name,
                     )
                 )
 
                 if call.name == "finish":
+                    if (
+                        self.config.verify_on_stop
+                        and has_unverified_mutations
+                        and turn_index + 1 < self.config.max_steps
+                    ):
+                        _intercept_verify_on_stop(turn_index, "finish_tool")
+                        resumed_via_follow_up = True
+                        break
                     if (
                         follow_up_hook is not None
                         and turn_index + 1 < self.config.max_steps
@@ -455,4 +710,6 @@ class CodingAgentV2:
             follow_up_count=follow_up_count,
             session_scope=effective_scope,
             privacy_redactions=privacy_redactions,
+            verify_on_stop_interventions=verify_on_stop_interventions,
+            transcript_edits=transcript_edits,
         )

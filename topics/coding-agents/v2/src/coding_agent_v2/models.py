@@ -9,8 +9,14 @@ LayoutMode = Literal["prefix_stable", "prefix_breaking"]
 TaskClass = Literal["fix", "feature", "rename", "diagnose", "resume", "inspect"]
 SegmentKind = Literal["system", "tools", "repo", "history", "checkpoint"]
 ToolKind = Literal["read_only", "file_edit", "command", "approval"]
-AgentMode = Literal["build", "plan"]
+AgentMode = Literal["build", "plan", "freehand"]
 SessionScope = Literal["main", "group"]
+
+DEFAULT_SYSTEM_PROMPT = (
+    "You are Coding Agent v2, a careful software engineering assistant. "
+    "Reproduce failures before editing, make minimal verified patches, "
+    "respect read-only/diagnose boundaries, and never run destructive commands."
+)
 
 
 @dataclass(slots=True)
@@ -182,6 +188,7 @@ class StepRecord:
     tool_call: dict[str, Any] | None = None
     tool_result: dict[str, Any] | None = None
     verification: dict[str, Any] | None = None
+    action: str | None = None
 
     def to_trace_dict(self) -> dict[str, Any]:
         decision: dict[str, Any] = {"summary": self.decision_summary}
@@ -216,15 +223,15 @@ class AgentConfig:
     read_only: bool = False
     verify_command: str | None = None
     rollback_on_failed_verification: bool = True
+    verify_on_stop: bool = False
+    skills_dir: str | None = None
+    freehand_max_timeout_s: float = 300.0
+    freehand_transcript_path: str = ".freehand/transcript.json"
     loop_detection_threshold: int = 3
     agent_id: str = "coding-agent-v2"
     scenario_id: str = "default-scenario"
     workspace_kind: str = "python_repo"
-    system_prompt: str = (
-        "You are Coding Agent v2, a careful software engineering assistant. "
-        "Reproduce failures before editing, make minimal verified patches, "
-        "respect read-only/diagnose boundaries, and never run destructive commands."
-    )
+    system_prompt: str = DEFAULT_SYSTEM_PROMPT
 
 
 @dataclass(slots=True)
@@ -248,6 +255,8 @@ class RunResult:
     follow_up_count: int = 0
     session_scope: SessionScope = "main"
     privacy_redactions: int = 0
+    verify_on_stop_interventions: int = 0
+    transcript_edits: int = 0
 
     def export_prompt_trace(self) -> list[dict[str, Any]]:
         return [record.to_dict() for record in self.prompt_trace]

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from .loop import CodingAgentV2, FollowUpHook, SteeringHook
 from .models import (
+    DEFAULT_SYSTEM_PROMPT,
     AgentConfig,
     AgentMode,
     CompactionCheckpoint,
@@ -37,8 +38,10 @@ from .privacy import (
     SessionPrivacyGateway,
 )
 from .prompting import (
+    FREEHAND_SYSTEM_PROMPT,
     PromptBuilder,
     TokenBudgetTracker,
+    build_freehand_system_prompt,
     build_repo_manifest,
     compact_history,
     estimate_tokens,
@@ -62,6 +65,7 @@ from .sandbox import (
     is_destructive_command,
     sanitize_env,
 )
+from .skills import SkillMetadata, SkillRegistry
 from .tools import ToolRegistry
 from .trace_export import (
     build_trace_payload,
@@ -77,7 +81,9 @@ __all__ = [
     "AnthropicCompatibleProvider",
     "CodingAgentV2",
     "CompactionCheckpoint",
+    "DEFAULT_SYSTEM_PROMPT",
     "DockerSandbox",
+    "FREEHAND_SYSTEM_PROMPT",
     "FollowUpHook",
     "LLMProvider",
     "LLMResponse",
@@ -101,6 +107,8 @@ __all__ = [
     "ScriptedProvider",
     "SessionPrivacyGateway",
     "SessionScope",
+    "SkillMetadata",
+    "SkillRegistry",
     "SteeringHook",
     "StepRecord",
     "SubprocessSandbox",
@@ -115,6 +123,7 @@ __all__ = [
     "apply_patch_with_rollback",
     "apply_unified_diff",
     "atomic_write_text",
+    "build_freehand_system_prompt",
     "build_repo_manifest",
     "build_trace_payload",
     "check_destructive_command",
