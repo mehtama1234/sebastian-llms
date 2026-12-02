@@ -1,0 +1,113 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "research_paper:freehand-bitter-lesson-2612-02442",
+  "kind": "research_paper",
+  "domain_id": "agent-harness-design",
+  "title": "Why do heavy agent rules help weaker models but slow down and hurt stronger ones?",
+  "question_and_purpose": "Why does stripping away step-by-step workflows, dozens of custom tools, and fixed timer limits make top models score higher at half the cost, while weaker models still need those rules?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "rules",
+    "tools",
+    "timer",
+    "notebook",
+    "meter"
+  ],
+  "layer_1_plain_answer": "Every rule, preset tool, or fixed timer is a choice made before seeing the job. For a beginner, those presets prevent costly mistakes; for an expert, they block smarter plans made from live clues on the job. Giving a top worker one open workbench, an editable notebook, and a live cost meter lets them finish faster and cheaper—as long as hard safety fences stay outside the work.",
+  "why_ladder": {
+    "what_changed": "Freehand replaces mainstream harnesses' multi-thousand-word workflow prompts (A1), 10–34 specialized tool wrappers with fixed timeouts (A2), and fixed-threshold auto-compaction (A3) with a ~200-word descriptive prompt (~0.35K tokens), a single bash(command, timeout_s?) primitive where the model sets each timeout, a mutable native-schema transcript.json file for self-managed memory, and a one-line per-turn meter (turn, context size, tokens, cost, elapsed time).",
+    "why_it_helps": "Removing upfront prescriptions cuts 93–98% of per-turn static prefix tokens, stops specialized wrappers from forcing hundreds of single-step GUI clicks or whole-PDF context dumps, eliminates 30-second timeout polling loops (e.g., 334 polling calls reduced to a single model-timed wait), stops heavy prompts from triggering benign-task false refusals, and lets the model prune bulky outputs at natural subtask boundaries instead of carrying monotonic context growth.",
+    "why_that_matters": "A preset decision is frozen before the task reveals its evidence (command duration, file size, error traces, subtask boundaries), whereas a frontier model decides using live in-task information; once a model's in-task judgment beats static human guesses, upfront presets waste finite context bandwidth and add waiting/polling round-trips instead of preventing errors.",
+    "fundamental_limit": "information",
+    "simple_picture": "Imagine a skilled chef forced to follow a beginner's checklist that only allows one pre-measured spoon at a time and shuts off the stove every 30 seconds. A novice avoids burning dinner, but a master chef spends ten times longer restarting the burner and washing extra spoons instead of timing the pan directly and clearing the counter between courses.",
+    "disproof_test": "Evaluate Freehand against first-party harnesses on both lower-tier and frontier models from the same families on the same benchmark (as in Figure 5 on Terminal-Bench 4): if frontier models fail to beat first-party harnesses when given bash(command, timeout_s?), editable transcript.json, and a meter—or if lower-tier models also beat first-party harnesses without presets—then the crutch-to-cage capability-reversal explanation is wrong."
+  },
+  "familiar_situation": {
+    "example": "Training wheels and speed governors on a bicycle: they keep a new rider upright, but once the rider can balance and read the road, the same hardware adds drag, blocks sharp turns, and slows the trip.",
+    "what_analogy_does_not_preserve": "Unlike a bicycle where removing training wheels removes all safety hardware, Freehand does not remove external safety boundaries—sandboxing, OS permissions, secret isolation, and total spend budgets must still be enforced by the host environment outside the model's control."
+  },
+  "concepts": [
+    {
+      "word": "rules",
+      "meaning": "Upfront step-by-step instructions and mid-run reminders written before the worker sees the task."
+    },
+    {
+      "word": "tools",
+      "meaning": "Pre-wrapped single-purpose actions that narrow what the worker can do compared to a general shell."
+    },
+    {
+      "word": "timer",
+      "meaning": "A fixed cutoff that stops a running job early and forces repeated status checks."
+    },
+    {
+      "word": "notebook",
+      "meaning": "The active conversation record exposed as an editable file so the worker can trim stale notes at subtask boundaries."
+    },
+    {
+      "word": "meter",
+      "meaning": "A short status line after each turn showing context size, tokens, spend, and elapsed time without telling the worker what to do."
+    }
+  ],
+  "relationships": [
+    "Model capability flips the net sign of upfront presets: presets prevent more errors than they cause on lower-tier models (+5.1 to +6.7 pp for first-party harnesses) but block better live adjustments on frontier models (+5.1 pp and -49% cost for Freehand across 11 settings).",
+    "Removing tools without returning decision control is insufficient: mini-swe-agent exposes only bash yet still loses to Freehand (-3.5 pp, +35% cost) because its fixed 30s timeout and six-step checklist withhold runtime control.",
+    "Removing strategy/tool presets drives both accuracy gains and the bulk of cost reduction, while model-side transcript editing adds further long-horizon cost savings (-7% to -19% on TB4/ALE, -64% input tokens on multi-hour TB-Science Opus) at unchanged accuracy.",
+    "Host-side security boundaries (sandboxing, permissions, total budgets) are orthogonal to task-solving presets and remain mandatory even when task-solving control is returned to the model."
+  ],
+  "mechanism": [
+    "Step 1 — Host sets hard outer boundaries (container/VM sandbox, permissions, total budget) and exposes a ~200-word descriptive runtime prompt (~0.35K tokens).",
+    "Step 2 — Model invokes bash(command, timeout_s?) with workload-matched timeouts, writing bespoke scripts and filtering files on disk before printing concise results.",
+    "Step 3 — After each turn, the harness appends a one-line resource meter (turn index, active context size, cumulative tokens/cost, elapsed time).",
+    "Step 4 — On long horizons or GUI tasks, the model directly edits transcript.json (in native provider message format) to prune bulky logs, insert/remove base64 screenshots, or reset context at subtask boundaries."
+  ],
+  "boundary": "On lower-tier models (GPT-6 Sol, Claude Sonnet 5.5, DeepSeek V4.1 Flash), Freehand trails first-party harnesses by 5.1–6.7 pp because the model cannot yet reliably self-organize, time commands, or curate memory; additionally, Freehand relies on strong host-level sandboxing and does not solve enterprise approval workflows, multi-tenant privacy isolation, or non-shell API governance on its own.",
+  "precise_terms": [
+    {
+      "term": "Crutch-to-Cage Reversal (Bitter Lesson in Agent Harnesses)",
+      "plain_anchor": "the capability crossover where upfront harness presets help weaker models (+5.1 to +6.7 pp) but constrain frontier models (+5.1 pp and -49% cost for Freehand across 11 settings)"
+    },
+    {
+      "term": "Three Harness Intervention Axes (A1, A2, A3)",
+      "plain_anchor": "strategy guidance prompts/reminders (A1), specialized tool wrappers and fixed timeouts (A2), and passive threshold-triggered auto-compaction (A3)"
+    },
+    {
+      "term": "Model-Controlled Bash Primitive (bash(command, timeout_s?))",
+      "plain_anchor": "a single general shell tool where the model chooses each command's timeout and writes task-specific scripts instead of chaining narrow wrappers"
+    },
+    {
+      "term": "Mutable Native-Schema Transcript (transcript.json)",
+      "plain_anchor": "exposing active conversation memory as an editable JSON file in the provider's native message format so the model can prune logs or inject/remove base64 images via shell"
+    },
+    {
+      "term": "Resource Meter (One-Line Status Footer)",
+      "plain_anchor": "per-turn telemetry reporting turn index, context size, tokens, cost, and elapsed time without prescribing actions"
+    },
+    {
+      "term": "AgentOpt Series (Freehand, EvalOpt, SkillOpt, EnvOpt)",
+      "plain_anchor": "Microsoft Research's 4-part agent optimization suite targeting runtime harness minimalism, preference-evolved evaluators, validation-gated skills, and RL training environments"
+    }
+  ],
+  "evidence": {
+    "source": "https://arxiv.org/html/2612.02442v1",
+    "authors": "Zezi Zeng, Yuke Zhao, Muzhao Tian, Yifan Yang, Qi Dai, Bei Liu, Kai Qiu, Bohan Zhuang, Jihua Zhu, Chong Luo (MSRA / XJTU)",
+    "published_date": "2026-12-01",
+    "code_repo": "https://github.com/microsoft/FreeHand",
+    "inspection_scope": "selected_sections_read",
+    "what_proof_does_not_establish": "Main body through Section 7 (Conclusion) including Tables 1–2, controlled ablations, lower-tier reversal, and qualitative case studies were read directly from arXiv HTML; Appendices A–H were truncated in fetch. The paper evaluates isolated benchmark containers and does not test regulated multi-tenant production governance, financial approval workflows, or KV-cache prefix invalidation costs under self-managed transcript edits in shared serving clusters."
+  },
+  "challenge": "If Freehand's minimal shell beats heavy harnesses on frontier models, why bother with self-evolving harnesses like Safe-HPO, SkillOpt, or structured guardrails like finance_harness? The resolving check separates two distinct layers: (1) task-solving presets (A1–A3), which turn from crutch to cage as model capability crosses the frontier threshold, versus (2) outer safety/privacy/financial boundaries, evaluator alignment (EvalOpt/HASE), and capability-adaptive routing (choosing crutch vs. Freehand mode per model tier and cost curve).",
+  "transfer": {
+    "scenario": "An engineering team upgrades its automated data-pipeline agent from a small 8B model to a frontier reasoning model, keeping its legacy harness with 25 custom SQL/CSV wrapper tools, a 10,000-token mandatory 7-step checklist prompt, and a hardcoded 30-second query timeout.",
+    "question": "Predict two concrete regressions or cost blowups the team will see on long data jobs, and specify what they should remove versus what they must keep."
+  },
+  "rubric": {
+    "strong": "Predicts (1) polling loops and 10x token/cost blowup from the hardcoded 30s timeout interrupting multi-minute queries, and (2) context bloat / false refusals / multi-turn wrapper overhead from the 10K-token prompt and narrow tools; recommends removing A1–A3 task-solving presets (giving a model-timed shell/SQL primitive, editable transcript, and resource meter) while strictly keeping host-side read/write permissions, sandbox isolation, and hard total-budget caps.",
+    "partial": "Recommends shortening the prompt or increasing the timeout to 5 minutes, but misses returning timeout/memory control to the model or fails to distinguish task-solving presets from mandatory host security boundaries.",
+    "misconception": "Assumes adding even more specialized wrapper tools and stricter prompt checklists will make the frontier model more accurate, or conversely removes host permissions/sandboxing along with task presets."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}
