@@ -158,3 +158,171 @@ def calibration_gate(
         observed_agreement=report.observed_agreement,
         reasons=tuple(reasons),
     )
+
+
+@dataclass(frozen=True, slots=True)
+class RepeatFlipReport:
+    num_runs: int
+    total_items: int
+    flipped_items: int
+    flip_rate: float
+    pairwise_agreement: float
+
+
+@dataclass(frozen=True, slots=True)
+class JudgeCalibrationReport:
+    consensus_labels: tuple[str, ...]
+    calibration: CalibrationReport
+    repeat_flip: RepeatFlipReport | None
+    passed: bool
+    reasons: tuple[str, ...]
+
+
+def _is_nested_sequence(seq: Sequence[object]) -> bool:
+    if not seq:
+        return False
+    first = seq[0]
+    return isinstance(first, Sequence) and not isinstance(first, (str, bytes))
+
+
+def human_consensus_labels(
+    annotator_matrix: Sequence[Sequence[str | bool]],
+) -> tuple[str, ...]:
+    """Compute majority-vote human consensus labels with deterministic lexicographic tie-breaking.
+
+    Args:
+        annotator_matrix: Sequence of annotator label sequences (rows = annotators, cols = items).
+    """
+    if not annotator_matrix:
+        raise ValueError("annotator_matrix must be non-empty")
+    num_items = len(annotator_matrix[0])
+    if num_items == 0:
+        raise ValueError("annotator rows must be non-empty")
+    for idx, row in enumerate(annotator_matrix):
+        if len(row) != num_items:
+            raise ValueError(
+                f"Annotator row {idx} length ({len(row)}) != expected ({num_items})"
+            )
+
+    normalized = [[_normalize_label(v) for v in row] for row in annotator_matrix]
+    consensus: list[str] = []
+    for item_idx in range(num_items):
+        counts: dict[str, int] = {}
+        for row in normalized:
+            label = row[item_idx]
+            counts[label] = counts.get(label, 0) + 1
+        winner = min(counts.items(), key=lambda kv: (-kv[1], kv[0]))[0]
+        consensus.append(winner)
+    return tuple(consensus)
+
+
+def compute_repeat_flip_rate(
+    runs_or_run_a: Sequence[Sequence[str | bool]] | Sequence[str | bool],
+    run_b: Sequence[str | bool] | None = None,
+) -> RepeatFlipReport:
+    """Measure verdict flip rate and pairwise agreement across repeated judge runs on unchanged submissions.
+
+    Accepts either:
+      - compute_repeat_flip_rate([run_1, run_2, ...])
+      - compute_repeat_flip_rate(run_1, run_2)
+    """
+    runs: list[Sequence[str | bool]]
+    if run_b is not None:
+        runs = [runs_or_run_a, run_b]  # type: ignore[list-item]
+    else:
+        if not _is_nested_sequence(runs_or_run_a):
+            raise ValueError(
+                "Pass either a sequence of >= 2 runs or two run sequences (run_a, run_b)"
+            )
+        runs = list(runs_or_run_a)  # type: ignore[arg-type]
+
+    if len(runs) < 2:
+        raise ValueError(f"At least 2 judge runs are required, got {len(runs)}")
+    total_items = len(runs[0])
+    if total_items == 0:
+        raise ValueError("Judge runs must be non-empty")
+    for idx, run in enumerate(runs):
+        if len(run) != total_items:
+            raise ValueError(
+                f"Judge run {idx} length ({len(run)}) != expected ({total_items})"
+            )
+
+    norm_runs = [[_normalize_label(v) for v in run] for run in runs]
+    flipped_items = sum(
+        1
+        for i in range(total_items)
+        if len({run[i] for run in norm_runs}) > 1
+    )
+    flip_rate = flipped_items / total_items
+
+    num_runs = len(norm_runs)
+    pair_agreements: list[float] = []
+    for i in range(num_runs):
+        for j in range(i + 1, num_runs):
+            matches = sum(
+                1 for a, b in zip(norm_runs[i], norm_runs[j], strict=True) if a == b
+            )
+            pair_agreements.append(matches / total_items)
+    pairwise_agreement = sum(pair_agreements) / len(pair_agreements)
+
+    return RepeatFlipReport(
+        num_runs=num_runs,
+        total_items=total_items,
+        flipped_items=flipped_items,
+        flip_rate=flip_rate,
+        pairwise_agreement=pairwise_agreement,
+    )
+
+
+def evaluate_judge_calibration(
+    annotator_matrix_or_consensus: Sequence[Sequence[str | bool]] | Sequence[str | bool],
+    judge_runs: Sequence[Sequence[str | bool]] | Sequence[str | bool],
+    *,
+    positive_label: str | bool | None = None,
+    min_kappa: float = 0.6,
+    min_observed_agreement: float = 0.8,
+    max_flip_rate: float = 0.05,
+) -> JudgeCalibrationReport:
+    """Combine Cohen's kappa against human consensus with repeat-flip stability gating."""
+    if not annotator_matrix_or_consensus:
+        raise ValueError("annotator_matrix_or_consensus must be non-empty")
+    if not judge_runs:
+        raise ValueError("judge_runs must be non-empty")
+
+    if _is_nested_sequence(annotator_matrix_or_consensus):
+        consensus = human_consensus_labels(annotator_matrix_or_consensus)  # type: ignore[arg-type]
+    else:
+        consensus = tuple(_normalize_label(v) for v in annotator_matrix_or_consensus)  # type: ignore[arg-type]
+
+    repeat_flip: RepeatFlipReport | None
+    if _is_nested_sequence(judge_runs):
+        runs_list = list(judge_runs)  # type: ignore[arg-type]
+        if len(runs_list) >= 2:
+            repeat_flip = compute_repeat_flip_rate(runs_list)
+        else:
+            repeat_flip = None
+        primary_judge = runs_list[0]
+    else:
+        repeat_flip = None
+        primary_judge = judge_runs  # type: ignore[assignment]
+
+    calibration = calibrate_judge(consensus, primary_judge, positive_label=positive_label)
+    gate = calibration_gate(
+        calibration,
+        min_kappa=min_kappa,
+        min_observed_agreement=min_observed_agreement,
+    )
+    reasons = list(gate.reasons)
+    if repeat_flip is not None and repeat_flip.flip_rate > max_flip_rate:
+        reasons.append(
+            f"flip_rate {repeat_flip.flip_rate:.3f} > max_flip_rate {max_flip_rate:.3f}"
+        )
+
+    return JudgeCalibrationReport(
+        consensus_labels=consensus,
+        calibration=calibration,
+        repeat_flip=repeat_flip,
+        passed=len(reasons) == 0,
+        reasons=tuple(reasons),
+    )
+

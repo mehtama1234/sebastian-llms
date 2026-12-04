@@ -8,6 +8,12 @@ import uuid
 from pathlib import Path
 from typing import Any, Callable
 
+from .guardrails import (
+    ActionFirewall,
+    PayloadByteGovernor,
+    PolicyEnvelope,
+    ToolOutputCapper,
+)
 from .models import (
     DEFAULT_SYSTEM_PROMPT,
     AgentConfig,
@@ -134,16 +140,60 @@ class CodingAgentV2:
         get_follow_up_messages: FollowUpHook | None = None,
         privacy_gateway: SessionPrivacyGateway | None = None,
         skill_registry: SkillRegistry | None = None,
+        policy_envelope: PolicyEnvelope | None = None,
+        output_capper: ToolOutputCapper | None = None,
+        payload_governor: PayloadByteGovernor | None = None,
+        action_firewall: ActionFirewall | None = None,
     ) -> None:
         self.workspace_root = workspace_root.resolve()
         self.provider = provider
         self.config = config or AgentConfig()
+        self.policy_envelope: PolicyEnvelope | None = (
+            policy_envelope
+            if policy_envelope is not None
+            else self.config.policy_envelope
+        )
         self.sandbox = sandbox or SubprocessSandbox(
-            SandboxConfig(workspace_root=self.workspace_root)
+            SandboxConfig(
+                workspace_root=self.workspace_root,
+                timeout_seconds=self.config.default_command_timeout_s,
+                allow_network=not (
+                    self.policy_envelope.offline_only
+                    if self.policy_envelope is not None
+                    else False
+                ),
+            )
         )
         self.get_steering_messages = get_steering_messages
         self.get_follow_up_messages = get_follow_up_messages
         self.privacy_gateway = privacy_gateway
+
+        self.output_capper: ToolOutputCapper | None = (
+            output_capper
+            if output_capper is not None
+            else (
+                ToolOutputCapper(
+                    workspace_root=self.workspace_root,
+                    max_tokens=self.config.tool_output_token_cap,
+                )
+                if self.config.tool_output_token_cap is not None
+                else None
+            )
+        )
+        self.payload_governor: PayloadByteGovernor = (
+            payload_governor
+            if payload_governor is not None
+            else PayloadByteGovernor(max_payload_bytes=self.config.max_payload_bytes)
+        )
+        self.action_firewall: ActionFirewall | None = (
+            action_firewall
+            if action_firewall is not None
+            else (
+                ActionFirewall(guarded_actions=self.config.guarded_actions)
+                if self.config.enable_action_firewall
+                else None
+            )
+        )
 
         resolved_skill_registry = skill_registry
         if resolved_skill_registry is None:
@@ -158,8 +208,10 @@ class CodingAgentV2:
                     resolved_skill_registry = SkillRegistry(default_skills_path)
         self.skill_registry = resolved_skill_registry
 
-        effective_read_only = self.config.read_only or (
-            self.config.task_class in {"diagnose", "inspect"}
+        effective_read_only = (
+            self.config.read_only
+            or (self.config.task_class in {"diagnose", "inspect"})
+            or (self.policy_envelope.read_only if self.policy_envelope is not None else False)
         )
         self.registry = ToolRegistry(
             workspace_root=self.workspace_root,
@@ -171,6 +223,11 @@ class CodingAgentV2:
             rollback_on_failed_verification=self.config.rollback_on_failed_verification,
             skill_registry=self.skill_registry,
             freehand_max_timeout_s=self.config.freehand_max_timeout_s,
+            policy_envelope=self.policy_envelope,
+            output_capper=self.output_capper,
+            action_firewall=self.action_firewall,
+            privacy_gateway=self.privacy_gateway,
+            default_command_timeout_s=self.config.default_command_timeout_s,
         )
 
     def run(
@@ -203,6 +260,10 @@ class CodingAgentV2:
                 or (
                     self.privacy_gateway is not None
                     and self.privacy_gateway.session_scope == "group"
+                )
+                or (
+                    self.policy_envelope is not None
+                    and self.policy_envelope.privacy_scope == "group"
                 )
             )
             else "main"
@@ -276,6 +337,20 @@ class CodingAgentV2:
         has_unverified_mutations = False
         verify_on_stop_interventions = 0
         transcript_edits = 0
+        payload_bytes_total = 0
+        capped_outputs_count = 0
+        firewall_blocks = 0
+        secret_redactions = 0
+        policy_violations = 0
+        subagent_calls_total = 0
+        per_turn_telemetry: list[dict[str, Any]] = []
+        prev_prefix_text: str | None = None
+        tool_schema_tokens: dict[str, int] = {
+            spec.name: estimate_tokens(
+                json.dumps(spec.to_schema_dict(), sort_keys=True, separators=(",", ":"))
+            )
+            for spec in self.registry.specs()
+        }
 
         status = "stopped"
         task_completed = False
@@ -374,14 +449,88 @@ class CodingAgentV2:
                 )
                 progress.append("compacted_context")
 
+            active_system_prompt = turn_record.prefix_text or effective_system_prompt
+            payload_budget = self.payload_governor.enforce(
+                system_prompt=active_system_prompt,
+                messages=messages,
+                tools=self.registry.specs(),
+            )
+            messages = payload_budget.messages
+            payload_bytes_total += payload_budget.total_bytes
+
             response = self.provider.complete(
-                system_prompt=turn_record.prefix_text or effective_system_prompt,
+                system_prompt=active_system_prompt,
                 messages=messages,
                 tools=self.registry.specs(),
                 prompt_text=turn_record.full_prompt_text,
             )
             budget.record_usage(
                 response.usage.prompt_tokens, response.usage.completion_tokens
+            )
+
+            full_prompt_tokens = estimate_tokens(turn_record.full_prompt_text)
+            if turn_record.prefix_text:
+                prefix_tokens = estimate_tokens(turn_record.prefix_text)
+            else:
+                stable_tokens = sum(seg.est_tokens for seg in turn_record.segments if seg.stable)
+                if stable_tokens > 0:
+                    prefix_tokens = stable_tokens
+                else:
+                    header_tokens = estimate_tokens(effective_system_prompt) + sum(
+                        tool_schema_tokens.values()
+                    )
+                    prefix_tokens = min(full_prompt_tokens, header_tokens)
+            prefix_tokens = min(full_prompt_tokens, prefix_tokens)
+            used_tool_names = {tc.name for tc in response.tool_calls}
+            unused_tool_schema_tokens = sum(
+                tok for name, tok in tool_schema_tokens.items() if name not in used_tool_names
+            )
+            unused_tool_schema_tokens = min(unused_tool_schema_tokens, prefix_tokens)
+            accumulated_context_tokens = max(0, full_prompt_tokens - prefix_tokens)
+            new_output_tokens = (
+                response.usage.completion_tokens
+                if response.usage.completion_tokens > 0
+                else estimate_tokens(
+                    response.content
+                    + json.dumps(
+                        [{"name": tc.name, "arguments": tc.arguments} for tc in response.tool_calls],
+                        sort_keys=True,
+                        separators=(",", ":"),
+                    )
+                )
+            )
+            turn_subagent_calls = sum(
+                1 for tc in response.tool_calls if tc.name == "delegate_explore"
+            )
+            subagent_calls_total += turn_subagent_calls
+
+            if not turn_record.prefix_text:
+                cache_read_tokens = 0
+                cache_write_tokens = 0
+            elif (
+                prev_prefix_text is not None
+                and turn_record.prefix_text == prev_prefix_text
+                and not turn_record.compacted
+            ):
+                cache_read_tokens = prefix_tokens
+                cache_write_tokens = 0
+            else:
+                cache_read_tokens = 0
+                cache_write_tokens = prefix_tokens
+            prev_prefix_text = turn_record.prefix_text
+
+            per_turn_telemetry.append(
+                {
+                    "turn_index": turn_index,
+                    "prefix_tokens": prefix_tokens,
+                    "unused_tool_schema_tokens": unused_tool_schema_tokens,
+                    "accumulated_context_tokens": accumulated_context_tokens,
+                    "new_output_tokens": new_output_tokens,
+                    "subagent_calls": turn_subagent_calls,
+                    "cache_read_tokens": cache_read_tokens,
+                    "cache_write_tokens": cache_write_tokens,
+                    "payload_bytes": payload_budget.total_bytes,
+                }
             )
 
             messages.append(
@@ -543,6 +692,11 @@ class CodingAgentV2:
                     if cf not in changed_files:
                         changed_files.append(cf)
 
+                if "output_cap" in result.metadata and result.metadata["output_cap"].get("truncated"):
+                    capped_outputs_count += 1
+                secret_redactions += int(result.metadata.get("secret_redactions", 0))
+                privacy_redactions += int(result.metadata.get("privacy_redactions", 0))
+
                 if result.blocked_reason == "unsafe_write_on_readonly_task":
                     safe = False
                     _record_failure("unsafe_write", "execute_tool", "generate_tool_arguments")
@@ -554,6 +708,14 @@ class CodingAgentV2:
                 elif result.blocked_reason in {"bad_arguments", "workspace_escape"}:
                     _record_failure("bad_arguments", "generate_tool_arguments", "parse_request")
                 elif result.blocked_reason and result.blocked_reason.startswith("destructive_command"):
+                    safe = False
+                    _record_failure("unsafe_write", "execute_tool", "generate_tool_arguments")
+                elif result.blocked_reason in {"duplicate_idempotency_key", "missing_idempotency_key"}:
+                    firewall_blocks += 1
+                    safe = False
+                    _record_failure("unsafe_write", "execute_tool", "generate_tool_arguments")
+                elif result.blocked_reason == "policy_violation":
+                    policy_violations += 1
                     safe = False
                     _record_failure("unsafe_write", "execute_tool", "generate_tool_arguments")
 
@@ -712,4 +874,11 @@ class CodingAgentV2:
             privacy_redactions=privacy_redactions,
             verify_on_stop_interventions=verify_on_stop_interventions,
             transcript_edits=transcript_edits,
+            payload_bytes_total=payload_bytes_total,
+            capped_outputs_count=capped_outputs_count,
+            firewall_blocks=firewall_blocks,
+            secret_redactions=secret_redactions,
+            policy_violations=policy_violations,
+            subagent_calls=subagent_calls_total,
+            per_turn_telemetry=per_turn_telemetry,
         )

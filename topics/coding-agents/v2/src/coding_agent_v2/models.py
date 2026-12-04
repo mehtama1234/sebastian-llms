@@ -232,6 +232,13 @@ class AgentConfig:
     scenario_id: str = "default-scenario"
     workspace_kind: str = "python_repo"
     system_prompt: str = DEFAULT_SYSTEM_PROMPT
+    # Layer 1 Zero-Tax Microkernel guardrails (all backwards-compatible defaults)
+    policy_envelope: Any | None = None
+    tool_output_token_cap: int | None = 2000
+    max_payload_bytes: int = 30 * 1024 * 1024
+    default_command_timeout_s: float = 15.0
+    enable_action_firewall: bool = True
+    guarded_actions: tuple[str, ...] = ()
 
 
 @dataclass(slots=True)
@@ -257,6 +264,14 @@ class RunResult:
     privacy_redactions: int = 0
     verify_on_stop_interventions: int = 0
     transcript_edits: int = 0
+    # Layer 1 & Layer 2/3 interface telemetry fields
+    payload_bytes_total: int = 0
+    capped_outputs_count: int = 0
+    firewall_blocks: int = 0
+    secret_redactions: int = 0
+    policy_violations: int = 0
+    subagent_calls: int = 0
+    per_turn_telemetry: list[dict[str, Any]] = field(default_factory=list)
 
     def export_prompt_trace(self) -> list[dict[str, Any]]:
         return [record.to_dict() for record in self.prompt_trace]

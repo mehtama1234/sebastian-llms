@@ -22,6 +22,18 @@ from inference_systems_lab.context_regimes import (
     render_context_regimes_markdown,
     simulate_context_regime,
 )
+from inference_systems_lab.harness_tax import (
+    BaselineProfile,
+    CallAccountingRecord,
+    CompactionBreakevenController,
+    CompactionDecision,
+    CrossoverReport,
+    EarlyCompactionPenaltyReport,
+    HarnessTaxReport,
+    HarnessTaxTracer,
+    PrefixToContextCrossover,
+    PricingModel,
+)
 from inference_systems_lab.radix_cache import (
     AgentTurnTrace,
     EvictionError,
@@ -133,6 +145,17 @@ __all__ = [
     "compare_context_regimes",
     "find_sawtooth_breakeven_horizon",
     "render_context_regimes_markdown",
+    # harness_tax
+    "PricingModel",
+    "BaselineProfile",
+    "CallAccountingRecord",
+    "HarnessTaxReport",
+    "HarnessTaxTracer",
+    "CrossoverReport",
+    "PrefixToContextCrossover",
+    "CompactionDecision",
+    "EarlyCompactionPenaltyReport",
+    "CompactionBreakevenController",
     # speculative
     "residual_distribution",
     "theoretical_acceptance_rate",

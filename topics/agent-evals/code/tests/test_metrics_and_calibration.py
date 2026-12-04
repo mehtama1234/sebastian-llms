@@ -90,3 +90,76 @@ def test_calibrate_judge_known_kappa_and_degenerate_cases() -> None:
         calibrate_judge(["a"], ["a", "b"])
     with pytest.raises(ValueError):
         calibrate_judge([], [])
+
+
+def test_human_consensus_and_repeat_flip_and_judge_calibration_reporter() -> None:
+    import agent_evals
+    from agent_evals.calibration import (
+        JudgeCalibrationReport,
+        RepeatFlipReport,
+        compute_repeat_flip_rate,
+        evaluate_judge_calibration,
+        human_consensus_labels,
+    )
+
+    # 3 annotators on 6 items (majority vote + deterministic lexicographic tie-break)
+    annotators = [
+        ["pass", "pass", "fail", "fail", "pass", "fail"],
+        ["pass", "fail", "fail", "fail", "pass", "pass"],
+        ["pass", "pass", "fail", "pass", "pass", "fail"],
+    ]
+    consensus = human_consensus_labels(annotators)
+    assert consensus == ("pass", "pass", "fail", "fail", "pass", "fail")
+
+    # 2-annotator tie-break: "fail" < "pass" lexicographically
+    tied = human_consensus_labels([["pass", "fail"], ["fail", "pass"]])
+    assert tied == ("fail", "fail")
+
+    # Repeat-flip rate: both multi-run and two-run call signatures
+    run_1 = ["pass", "pass", "fail", "fail", "pass", "fail"]
+    run_2 = ["pass", "pass", "fail", "fail", "pass", "fail"]
+    run_3 = ["pass", "fail", "fail", "fail", "pass", "fail"]  # 1/6 flipped
+
+    stable = compute_repeat_flip_rate(run_1, run_2)
+    assert isinstance(stable, RepeatFlipReport)
+    assert stable.num_runs == 2
+    assert stable.flipped_items == 0
+    assert stable.flip_rate == 0.0
+    assert stable.pairwise_agreement == 1.0
+
+    unstable = compute_repeat_flip_rate([run_1, run_2, run_3])
+    assert unstable.num_runs == 3
+    assert unstable.flipped_items == 1
+    assert math.isclose(unstable.flip_rate, 1 / 6, rel_tol=1e-12)
+    # 3 pairs: (r1,r2)=6/6, (r1,r3)=5/6, (r2,r3)=5/6 -> mean 16/18 = 8/9
+    assert math.isclose(unstable.pairwise_agreement, 8 / 9, rel_tol=1e-12)
+
+    # End-to-end JudgeCalibrationReport: passes when kappa & flip rate are good
+    good_report = evaluate_judge_calibration(
+        annotators,
+        [run_1, run_2],
+        positive_label="pass",
+        min_kappa=0.6,
+        min_observed_agreement=0.8,
+        max_flip_rate=0.05,
+    )
+    assert isinstance(good_report, JudgeCalibrationReport)
+    assert good_report.passed is True
+    assert good_report.calibration.cohens_kappa == 1.0
+    assert good_report.repeat_flip is not None
+    assert good_report.repeat_flip.flip_rate == 0.0
+
+    # Fails gate when repeat-flip rate exceeds max_flip_rate even if run_1 matches consensus perfectly
+    flaky_report = evaluate_judge_calibration(
+        annotators,
+        [run_1, run_2, run_3],
+        max_flip_rate=0.05,
+    )
+    assert flaky_report.passed is False
+    assert any("flip_rate" in r for r in flaky_report.reasons)
+
+    # Package re-exports
+    assert agent_evals.human_consensus_labels is human_consensus_labels
+    assert agent_evals.compute_repeat_flip_rate is compute_repeat_flip_rate
+    assert agent_evals.evaluate_judge_calibration is evaluate_judge_calibration
+

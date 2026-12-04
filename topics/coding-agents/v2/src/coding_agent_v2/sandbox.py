@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import os
 import re
 import resource
@@ -106,6 +107,18 @@ class SandboxConfig:
     allow_network: bool = False
     allowed_env_keys: tuple[str, ...] = ()
     docker_image: str = "python:3.12-slim"
+
+    def __post_init__(self) -> None:
+        if (
+            isinstance(self.timeout_seconds, bool)
+            or not isinstance(self.timeout_seconds, (int, float))
+            or not math.isfinite(float(self.timeout_seconds))
+            or float(self.timeout_seconds) <= 0.0
+        ):
+            raise ValueError(
+                f"SandboxConfig.timeout_seconds must be a positive finite number, got {self.timeout_seconds!r}"
+            )
+        self.timeout_seconds = float(self.timeout_seconds)
 
 
 @dataclass(slots=True)
@@ -411,3 +424,10 @@ class DockerSandbox:
             backend="docker",
             truncated=out_trunc or err_trunc,
         )
+
+
+from .processes import (  # noqa: E402, F401
+    BackgroundProcessRegistry,
+    ManagedProcess,
+    ProcessKind,
+)

@@ -15,6 +15,13 @@ import math
 from pathlib import Path
 from typing import Any
 
+from inference_systems_lab.harness_tax import (
+    BaselineProfile,
+    CompactionBreakevenController,
+    HarnessTaxTracer,
+    PrefixToContextCrossover,
+    PricingModel,
+)
 from inference_systems_lab.radix_cache import (
     benchmark_radix_workload,
     compare_prompt_layouts,
@@ -285,6 +292,76 @@ def run_speculative(
     return payload, "\n".join(lines)
 
 
+def run_harness_tax(
+    *,
+    turns: int = 20,
+    prefix_tokens: int = 4500,
+    unused_schema_tokens: int = 2500,
+    uncapped_tool_tokens: int = 8000,
+    cap_tokens: int = 2000,
+    early_compact_turn: int = 5,
+) -> tuple[dict[str, Any], str]:
+    pricing = PricingModel()
+    baseline = BaselineProfile()
+    tracer = HarnessTaxTracer(pricing=pricing, baseline=baseline)
+
+    context = 0
+    for t in range(turns):
+        prompt_tokens = prefix_tokens + context
+        if t == 0:
+            cache_read = 0
+            cache_write = prompt_tokens
+        else:
+            cache_write = min(context, cap_tokens + 400)
+            cache_read = prompt_tokens - cache_write
+        tracer.record_call(
+            turn_index=t,
+            prefix_tokens=prefix_tokens,
+            unused_tool_schema_tokens=min(unused_schema_tokens, prefix_tokens),
+            accumulated_context_tokens=context,
+            new_output_tokens=400,
+            subagent_calls=0,
+            cache_read_tokens=cache_read,
+            cache_write_tokens=cache_write,
+            payload_bytes=prompt_tokens * 4,
+        )
+        context += cap_tokens + 400
+
+    tax_report = tracer.report()
+    crossover = PrefixToContextCrossover(pricing=pricing).evaluate(
+        prefix_tokens=prefix_tokens,
+        horizon_turns=turns,
+        uncapped_tool_output_tokens=uncapped_tool_tokens,
+        tool_output_cap_tokens=cap_tokens,
+    )
+    compaction = CompactionBreakevenController(pricing=pricing).evaluate_early_compaction_penalty(
+        total_turns=turns,
+        early_compact_turn=early_compact_turn,
+        prefix_tokens=prefix_tokens,
+    )
+
+    payload: dict[str, Any] = {
+        "harness_tax": tax_report.to_dict(),
+        "prefix_to_context_crossover": crossover.to_dict(),
+        "compaction_breakeven": compaction.to_dict(),
+    }
+
+    lines = [
+        f"## Harness-Tax & KV-Cache Cost Physics ({turns} turns)",
+        "",
+        "| Metric | Value |",
+        "|---|---:|",
+        f"| Harness Tax Ratio (vs. 4-tool baseline) | {tax_report.harness_tax_ratio:.3f}x |",
+        f"| Token Tax Ratio | {tax_report.token_tax_ratio:.3f}x |",
+        f"| Total Cost (USD) | ${tax_report.total_cost_usd:.5f} |",
+        f"| Baseline 4-Tool Cost (USD) | ${tax_report.baseline_4tool_cost_usd:.5f} |",
+        f"| Crossover N* (Uncapped -> Capped) | {crossover.n_star_uncapped} -> {crossover.n_star_capped} |",
+        f"| Output Cap Savings | {crossover.total_tokens_saved:,} tokens (${crossover.cost_savings_usd:.5f}, {crossover.savings_pct:.1f}%) |",
+        f"| Early Compaction Penalty vs. Monotonic | ${compaction.early_vs_monotonic_penalty_usd:+.5f} (increases_cost={compaction.early_compaction_increases_cost}) |",
+    ]
+    return payload, "\n".join(lines)
+
+
 def _add_output_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--json-out", type=str, default=None, help="Optional JSON report path.")
     parser.add_argument("--md-out", type=str, default=None, help="Optional Markdown report path.")
@@ -323,6 +400,18 @@ def build_parser() -> argparse.ArgumentParser:
     p_spec.add_argument("--seed", type=int, default=42)
     _add_output_args(p_spec)
 
+    p_tax = subparsers.add_parser(
+        "harness-tax",
+        help="Run Harness-Tax accounting, Prefix-to-Context crossover, and Compaction Breakeven analysis.",
+    )
+    p_tax.add_argument("--turns", type=int, default=20)
+    p_tax.add_argument("--prefix-tokens", type=int, default=4500)
+    p_tax.add_argument("--unused-schema-tokens", type=int, default=2500)
+    p_tax.add_argument("--uncapped-tool-tokens", type=int, default=8000)
+    p_tax.add_argument("--cap-tokens", type=int, default=2000)
+    p_tax.add_argument("--early-compact-turn", type=int, default=5)
+    _add_output_args(p_tax)
+
     p_demo = subparsers.add_parser("demo", help="Run fast end-to-end demo of all three lab modules.")
     p_demo.add_argument("--seed", type=int, default=42)
     _add_output_args(p_demo)
@@ -359,6 +448,15 @@ def main(argv: list[str] | None = None) -> int:
             k=args.k,
             n_samples=args.samples,
             seed=args.seed,
+        )
+    elif args.command == "harness-tax":
+        payload, md = run_harness_tax(
+            turns=args.turns,
+            prefix_tokens=args.prefix_tokens,
+            unused_schema_tokens=args.unused_schema_tokens,
+            uncapped_tool_tokens=args.uncapped_tool_tokens,
+            cap_tokens=args.cap_tokens,
+            early_compact_turn=args.early_compact_turn,
         )
     elif args.command == "demo":
         roof_payload, roof_md = run_roofline(gemm_dim=512, repeats=3)

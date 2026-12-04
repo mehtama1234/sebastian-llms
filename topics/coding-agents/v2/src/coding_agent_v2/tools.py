@@ -7,6 +7,12 @@ import re
 from pathlib import Path
 from typing import Any, Callable
 
+from .guardrails import (
+    ActionFirewall,
+    PolicyEnvelope,
+    ToolOutputCapper,
+    check_network_command,
+)
 from .models import AgentMode, ToolCall, ToolResult, ToolSpec
 from .patching import (
     PatchError,
@@ -19,6 +25,7 @@ from .patching import (
     patch_python_symbol,
     resolve_workspace_path,
 )
+from .privacy import SessionPrivacyGateway
 from .prompting import estimate_tokens
 from .sandbox import SubprocessSandbox
 from .skills import SkillRegistry
@@ -27,7 +34,7 @@ ToolHandler = Callable[[ToolCall], ToolResult]
 
 
 class ToolRegistry:
-    """Registry of built-in coding-agent tools with read-only/diagnose, Plan Mode, and Freehand enforcement."""
+    """Registry of built-in coding-agent tools with read-only/diagnose, Plan Mode, Freehand, and guardrail enforcement."""
 
     def __init__(
         self,
@@ -41,6 +48,11 @@ class ToolRegistry:
         rollback_on_failed_verification: bool = True,
         skill_registry: SkillRegistry | None = None,
         freehand_max_timeout_s: float = 300.0,
+        policy_envelope: PolicyEnvelope | None = None,
+        output_capper: ToolOutputCapper | None = None,
+        action_firewall: ActionFirewall | None = None,
+        privacy_gateway: SessionPrivacyGateway | None = None,
+        default_command_timeout_s: float | None = None,
     ) -> None:
         if mode not in ("build", "plan", "freehand"):
             raise ValueError(
@@ -48,9 +60,20 @@ class ToolRegistry:
             )
         if not math.isfinite(freehand_max_timeout_s) or freehand_max_timeout_s <= 0:
             raise ValueError("freehand_max_timeout_s must be a positive finite number.")
+        effective_default_timeout = (
+            sandbox.config.timeout_seconds
+            if default_command_timeout_s is None
+            else float(default_command_timeout_s)
+        )
+        if not math.isfinite(effective_default_timeout) or effective_default_timeout <= 0:
+            raise ValueError("default_command_timeout_s must be a positive finite number.")
+
         self.workspace_root = workspace_root.resolve()
         self.sandbox = sandbox
-        self.read_only = read_only
+        self.policy_envelope = policy_envelope
+        self.read_only = read_only or (
+            policy_envelope.read_only if policy_envelope is not None else False
+        )
         self.mode: AgentMode = mode
         self.plan_allowed_path = plan_allowed_path
         self._plan_allowed_resolved = resolve_workspace_path(
@@ -60,6 +83,10 @@ class ToolRegistry:
         self.rollback_on_failed_verification = rollback_on_failed_verification
         self.skill_registry = skill_registry
         self.freehand_max_timeout_s = float(freehand_max_timeout_s)
+        self.default_command_timeout_s = effective_default_timeout
+        self.output_capper = output_capper
+        self.action_firewall = action_firewall
+        self.privacy_gateway = privacy_gateway
         self._specs: dict[str, ToolSpec] = {}
         self._handlers: dict[str, ToolHandler] = {}
         self._register_defaults()
@@ -142,6 +169,83 @@ class ToolRegistry:
                     return self._plan_mode_denial(call)
         return None
 
+    def _extract_policy_paths(self, call: ToolCall) -> list[str]:
+        if call.name == "apply_unified_diff":
+            return self._extract_edit_targets(call)
+        paths: list[str] = []
+        for key in ("path", "cwd"):
+            val = call.arguments.get(key)
+            if isinstance(val, str) and val.strip() and val.strip() != ".":
+                paths.append(val.strip())
+        return paths
+
+    def _check_policy_envelope(self, spec: ToolSpec, call: ToolCall) -> ToolResult | None:
+        env = self.policy_envelope
+        if env is None:
+            return None
+        if env.read_only and spec.kind == "file_edit":
+            return ToolResult(
+                tool_call_id=call.id,
+                tool_name=call.name,
+                ok=False,
+                summary=f"Blocked write tool '{call.name}' in read-only/diagnose mode",
+                blocked_reason="unsafe_write_on_readonly_task",
+            )
+        if env.forbidden_paths and call.name in {
+            "read_file",
+            "write_file",
+            "apply_unified_diff",
+            "patch_python_symbol",
+            "list_files",
+            "search_files",
+            "delegate_explore",
+        }:
+            for rel_path in self._extract_policy_paths(call):
+                try:
+                    resolved = resolve_workspace_path(self.workspace_root, rel_path)
+                except WorkspaceEscapeError as exc:
+                    return ToolResult(
+                        tool_call_id=call.id,
+                        tool_name=call.name,
+                        ok=False,
+                        summary=str(exc),
+                        output=str(exc),
+                        blocked_reason="workspace_escape",
+                    )
+                resolved_rel = resolved.relative_to(self.workspace_root).as_posix()
+                matched = env.is_path_forbidden(resolved_rel) or env.is_path_forbidden(rel_path)
+                if matched is not None:
+                    msg = f"PolicyViolation: path '{rel_path}' is forbidden by PolicyEnvelope (pattern='{matched}')"
+                    return ToolResult(
+                        tool_call_id=call.id,
+                        tool_name=call.name,
+                        ok=False,
+                        summary=msg,
+                        output=msg,
+                        blocked_reason="policy_violation",
+                        metadata={
+                            "policy_envelope": env.to_dict(),
+                            "forbidden_pattern": matched,
+                            "resolved_path": resolved_rel,
+                        },
+                    )
+        if env.offline_only and spec.kind == "command":
+            command = call.arguments.get("command")
+            if isinstance(command, str):
+                net_reason = check_network_command(command)
+                if net_reason is not None:
+                    msg = f"PolicyViolation: network command blocked under offline_only PolicyEnvelope ({net_reason})"
+                    return ToolResult(
+                        tool_call_id=call.id,
+                        tool_name=call.name,
+                        ok=False,
+                        summary=msg,
+                        output=msg,
+                        blocked_reason="policy_violation",
+                        metadata={"policy_envelope": env.to_dict(), "network_reason": net_reason},
+                    )
+        return None
+
     def execute(self, call: ToolCall) -> ToolResult:
         spec = self._specs.get(call.name)
         if spec is None:
@@ -164,7 +268,56 @@ class ToolRegistry:
         plan_denial = self._check_plan_mode_permission(spec, call)
         if plan_denial is not None:
             return plan_denial
-        return self._handlers[call.name](call)
+        policy_denial = self._check_policy_envelope(spec, call)
+        if policy_denial is not None:
+            return policy_denial
+
+        if self.action_firewall is not None and (
+            self.action_firewall.is_guarded_action(call.name)
+            or "idempotency_key" in call.arguments
+        ):
+            raw_key = call.arguments.get("idempotency_key")
+            key_str = raw_key if isinstance(raw_key, str) else None
+            decision = self.action_firewall.check_and_record_action(
+                call.name,
+                key_str,
+                payload=call.arguments,
+            )
+            if not decision.allowed:
+                msg = f"ActionFirewall blocked '{call.name}': {decision.reason}"
+                return ToolResult(
+                    tool_call_id=call.id,
+                    tool_name=call.name,
+                    ok=False,
+                    summary=msg,
+                    output=msg,
+                    blocked_reason=decision.reason,
+                    metadata={"firewall_decision": decision.to_dict()},
+                )
+
+        result = self._handlers[call.name](call)
+
+        if self.action_firewall is not None:
+            red_output, n_out = self.action_firewall.redact_egress(result.output)
+            red_summary, n_sum = self.action_firewall.redact_egress(result.summary)
+            result.output = red_output
+            result.summary = red_summary
+            if n_out + n_sum > 0:
+                result.metadata["secret_redactions"] = (
+                    int(result.metadata.get("secret_redactions", 0)) + n_out + n_sum
+                )
+
+        if self.output_capper is not None and result.output:
+            capped = self.output_capper.cap(
+                result.output,
+                call_id=call.id,
+                tool_name=call.name,
+            )
+            if capped.truncated:
+                result.output = capped.text
+                result.metadata["output_cap"] = capped.to_dict()
+
+        return result
 
     def _register_defaults(self) -> None:
         if self.mode == "freehand":
@@ -420,6 +573,8 @@ class ToolRegistry:
             rel = p.relative_to(self.workspace_root).as_posix()
             if any(part.startswith(".") or part == "__pycache__" for part in Path(rel).parts):
                 continue
+            if self.policy_envelope is not None and self.policy_envelope.is_path_forbidden(rel) is not None:
+                continue
             files.append(rel)
         return ToolResult(
             tool_call_id=call.id,
@@ -466,6 +621,8 @@ class ToolRegistry:
                 continue
             rel = path.relative_to(self.workspace_root).as_posix()
             if any(part.startswith(".") or part == "__pycache__" for part in Path(rel).parts):
+                continue
+            if self.policy_envelope is not None and self.policy_envelope.is_path_forbidden(rel) is not None:
                 continue
             text = resolved.read_text(encoding="utf-8", errors="replace")
             for lineno, line in enumerate(text.splitlines(), start=1):
@@ -580,8 +737,29 @@ class ToolRegistry:
                 blocked_reason="bad_arguments",
             )
         cwd = str(call.arguments.get("cwd") or ".")
+        timeout_arg = call.arguments.get("timeout_s")
+        effective_timeout: float = self.default_command_timeout_s
+        if timeout_arg is not None:
+            if (
+                isinstance(timeout_arg, bool)
+                or not isinstance(timeout_arg, (int, float))
+                or not math.isfinite(float(timeout_arg))
+                or float(timeout_arg) <= 0.0
+                or float(timeout_arg) > self.freehand_max_timeout_s
+            ):
+                return ToolResult(
+                    tool_call_id=call.id,
+                    tool_name=call.name,
+                    ok=False,
+                    summary=(
+                        f"Invalid timeout_s={timeout_arg!r}; must be in "
+                        f"(0, {self.freehand_max_timeout_s:g}]"
+                    ),
+                    blocked_reason="bad_arguments",
+                )
+            effective_timeout = float(timeout_arg)
         call.target = cwd
-        res = self.sandbox.run(command, cwd=cwd)
+        res = self.sandbox.run(command, cwd=cwd, timeout_seconds=effective_timeout)
         combined = "\n".join(part for part in (res.stdout, res.stderr) if part).strip()
         first_line = combined.splitlines()[0] if combined else f"exit_code={res.exit_code}"
         summary = (
@@ -596,6 +774,7 @@ class ToolRegistry:
             summary=summary,
             output=combined,
             blocked_reason=res.blocked_reason,
+            metadata={"timeout_seconds": effective_timeout, "timed_out": res.timed_out},
         )
 
     def _handle_write_file(self, call: ToolCall) -> ToolResult:
@@ -651,6 +830,24 @@ class ToolRegistry:
         )
 
     def _handle_delegate_explore(self, call: ToolCall) -> ToolResult:
+        child_envelope: PolicyEnvelope | None = None
+        if self.policy_envelope is not None:
+            if not self.policy_envelope.allow_subagents:
+                msg = (
+                    "PolicyViolation: subagent delegation is disabled by PolicyEnvelope "
+                    "(allow_subagents=False)"
+                )
+                return ToolResult(
+                    tool_call_id=call.id,
+                    tool_name=call.name,
+                    ok=False,
+                    summary=msg,
+                    output=msg,
+                    blocked_reason="policy_violation",
+                    metadata={"policy_envelope": self.policy_envelope.to_dict()},
+                )
+            child_envelope = self.policy_envelope.inherit(read_only=True)
+
         query = call.arguments.get("query")
         if not isinstance(query, str) or not query.strip():
             return ToolResult(
@@ -700,6 +897,7 @@ class ToolRegistry:
         files_scanned = 0
         files_matched = 0
         total_matches = 0
+        forbidden_skipped = 0
 
         for path in candidates:
             if not path.is_file():
@@ -710,6 +908,9 @@ class ToolRegistry:
                 continue
             rel = resolved.relative_to(self.workspace_root).as_posix()
             if any(part.startswith(".") or part == "__pycache__" for part in Path(rel).parts):
+                continue
+            if child_envelope is not None and child_envelope.is_path_forbidden(rel) is not None:
+                forbidden_skipped += 1
                 continue
             files_scanned += 1
             text = resolved.read_text(encoding="utf-8", errors="replace")
@@ -742,6 +943,19 @@ class ToolRegistry:
                 f"- ... ({len(summary_bullets) - max_summary_lines} more files omitted)"
             )
         summary_text = "\n".join([header, *capped_bullets]) if capped_bullets else header
+
+        privacy_redactions = 0
+        if (
+            child_envelope is not None
+            and child_envelope.privacy_scope == "group"
+            and self.privacy_gateway is not None
+        ):
+            summary_text, n_sum = self.privacy_gateway.redact_for_scope(
+                summary_text, scope="group"
+            )
+            header, n_hdr = self.privacy_gateway.redact_for_scope(header, scope="group")
+            privacy_redactions = n_sum + n_hdr
+
         summary_tokens = estimate_tokens(summary_text)
         discarded_tokens = raw_tokens
         compression_ratio = (
@@ -765,6 +979,11 @@ class ToolRegistry:
             "summary_tokens": summary_tokens,
             "compression_ratio": compression_ratio,
         }
+        if child_envelope is not None:
+            metadata["policy_envelope"] = child_envelope.to_dict()
+            metadata["forbidden_skipped"] = forbidden_skipped
+            if privacy_redactions > 0:
+                metadata["privacy_redactions"] = privacy_redactions
         return ToolResult(
             tool_call_id=call.id,
             tool_name=call.name,
@@ -796,7 +1015,7 @@ class ToolRegistry:
                 blocked_reason="bad_arguments",
             )
         timeout_arg = call.arguments.get("timeout_s")
-        effective_timeout: float | None = None
+        effective_timeout: float = self.default_command_timeout_s
         if timeout_arg is not None:
             if (
                 isinstance(timeout_arg, bool)
@@ -832,6 +1051,7 @@ class ToolRegistry:
             summary=summary,
             output=combined,
             blocked_reason=res.blocked_reason,
+            metadata={"timeout_seconds": effective_timeout, "timed_out": res.timed_out},
         )
 
     def _handle_load_skill(self, call: ToolCall) -> ToolResult:

@@ -194,11 +194,87 @@ def main_ablation(argv: Sequence[str] | None = None) -> int:
     return 0
 
 
+def _build_zero_tax_benchmark_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="safe-hpo zero-tax-benchmark",
+        description=(
+            "Run the deterministic Zero-Tax Sovereign Harness OS E2E benchmark "
+            "across all 4 operational regimes and emit self-sealed JSON + Markdown artifacts."
+        ),
+    )
+    parser.add_argument(
+        "--seed",
+        type=_parse_non_negative_int,
+        default=42,
+        help="Deterministic non-negative integer seed (default: 42).",
+    )
+    parser.add_argument(
+        "--tost-delta",
+        type=float,
+        default=0.10,
+        help="TOST equivalence margin delta (default: 0.10).",
+    )
+    parser.add_argument(
+        "--alpha",
+        type=float,
+        default=0.05,
+        help="Statistical significance level alpha (default: 0.05).",
+    )
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=None,
+        help=(
+            "Optional directory to write zero_tax_benchmark_report.json and "
+            "zero_tax_benchmark_report.md (created automatically if missing)."
+        ),
+    )
+    return parser
+
+
+def main_zero_tax_benchmark(argv: Sequence[str] | None = None) -> int:
+    """Entrypoint for the ``safe-hpo zero-tax-benchmark`` CLI subcommand."""
+    from safe_hpo.harness_compiler import (
+        render_zero_tax_benchmark_markdown,
+        run_zero_tax_os_benchmark,
+        write_zero_tax_benchmark_artifacts,
+    )
+
+    parser = _build_zero_tax_benchmark_parser()
+    args = parser.parse_args(argv)
+
+    try:
+        if args.output_dir is not None:
+            _prepare_output_dir(args.output_dir)
+
+        report = run_zero_tax_os_benchmark(
+            seed=args.seed,
+            tost_delta=args.tost_delta,
+            alpha=args.alpha,
+        )
+        if args.output_dir is not None:
+            json_path, md_path = write_zero_tax_benchmark_artifacts(
+                report, args.output_dir
+            )
+    except (OSError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+
+    print(render_zero_tax_benchmark_markdown(report).rstrip())
+    if args.output_dir is not None:
+        print(f"\nArtifacts written to: {args.output_dir}")
+        print(f"  - {json_path}")
+        print(f"  - {md_path}")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
-    """Primary CLI dispatcher supporting ``safe-hpo`` and ``python -m safe_hpo.cli ablation``."""
+    """Primary CLI dispatcher supporting ``safe-hpo``, ``ablation``, and ``zero-tax-benchmark``."""
     effective_argv = list(sys.argv[1:] if argv is None else argv)
     if effective_argv and effective_argv[0] == "ablation":
         return main_ablation(effective_argv[1:])
+    if effective_argv and effective_argv[0] == "zero-tax-benchmark":
+        return main_zero_tax_benchmark(effective_argv[1:])
     return main_safe_hpo(effective_argv)
 
 
@@ -206,6 +282,7 @@ __all__ = [
     "main",
     "main_ablation",
     "main_safe_hpo",
+    "main_zero_tax_benchmark",
 ]
 
 
