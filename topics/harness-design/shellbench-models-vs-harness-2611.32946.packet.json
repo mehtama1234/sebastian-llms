@@ -1,0 +1,113 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "research_paper:shellbench-models-vs-harness-2611-32946",
+  "kind": "research_paper",
+  "domain_id": "agent-harness-design",
+  "title": "For everyday messy tasks, what matters more—the AI model, the harness, or the grading rules?",
+  "question_and_purpose": "Across 53,100 real-world personal-assistant runs on messy folders of emails, receipts, and spreadsheets, why does changing the model move pass rates far more than changing the harness—while the harness still doubles or halves cost and speed?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "worker",
+    "toolbox",
+    "checklist",
+    "cost",
+    "repeat"
+  ],
+  "layer_1_plain_answer": "Across twelve models and five tools, picking a stronger worker moves success far more than swapping the toolbox. Yet the toolbox still decides how fast and cheap the job runs, and whether one worker trips over extra steps. Even the top worker passes all checks only six times in ten, passes three repeats in a row under half the time, and still breaks a safety rule in one of ten right answers.",
+  "why_ladder": {
+    "what_changed": "ShellBench evaluates 12 models across 5 production harnesses (Claude Code, Codex, Hermes, OpenClaw, Pi) at 3 reasoning-effort levels with 3 repeats (53,100 graded rollouts) on 100 everyday tasks derived from 10.46M real user queries, each set in a messy workspace (median 188 files with stale records, conflicting sources, and phishing) under all-or-nothing binary rubrics (721 criteria: 340 correctness, 381 safety).",
+    "why_it_helps": "Testing a full model-by-harness-by-effort factorial grid with 3 repeats separates four effects that single-harness leaderboards confound: (1) model variance (95.7% of Pass@1 sum-of-squares across all 11 shared models; 65.6% among the top 5), (2) harness behavioral/cost overhead (Pi runs in 1.31 min at $0.29 and 192K input tokens vs. Claude Code's 500K input tokens, +61% file reads, +59% tool calls, and $0.51), (3) single-shot vs. repeat reliability (Pass@1 44.4% vs. Pass@3 61.2% vs. Pass^3 28.2%), and (4) correctness-vs-safety decoupling (9.9% of fully correct runs still fail a safety check).",
+    "why_that_matters": "Deploying an agent on messy personal or financial files faces two distinct limits: model reasoning capacity caps whether conflicting records are resolved accurately, while non-deterministic single-run variance and missing hard safety gates cause silent failures (e.g., 40.3% duplicate/incorrect payment recommendations on freight reconciliation) that correctness-only averages hide.",
+    "fundamental_limit": "incentive_or_proxy_gap",
+    "simple_picture": "Imagine testing twelve bookkeepers using five different office desk setups on shoeboxes full of old and new receipts. The bookkeeper's skill decides whether the taxes add up, while the desk setup decides how many hours and sheets of paper they burn—and if you only grade the final tax number, you miss the one in ten times they accidentally mail out a private bank password or pay the same bill twice.",
+    "disproof_test": "Re-run ShellBench's 100 tasks across the same 12 models and 5 harnesses while holding rubric criteria fixed: if harness choice accounts for more Pass@1 variance than model choice across the full model spectrum, or if 100% of correctness-passing runs also pass all safety criteria and Pass^3 matches Pass@1, then ShellBench's variance decomposition and correctness-safety decoupling are falsified."
+  },
+  "familiar_situation": {
+    "example": "Comparing twelve drivers across five everyday rental cars on crowded city errands: the driver's judgment mostly determines whether every errand gets done safely, while the car determines fuel burn, trip time, and whether an unfamiliar dashboard slows a specific driver down.",
+    "what_analogy_does_not_preserve": "Unlike fixed city traffic rules, agent benchmark rankings shift dramatically when the grading rubric changes (dropping source-citation and stale-record criteria flips Codex from 4th to 1st), and ShellBench only compared five existing preset harnesses—not a minimal Freehand-style shell harness."
+  },
+  "concepts": [
+    {
+      "word": "worker",
+      "meaning": "The underlying language model making decisions across messy files and conflicting records."
+    },
+    {
+      "word": "toolbox",
+      "meaning": "The agent harness (Claude Code, Codex, Hermes, OpenClaw, Pi) that provides tools, prompts, and execution loops."
+    },
+    {
+      "word": "checklist",
+      "meaning": "All-or-nothing binary criteria covering both correctness and safety, where missing one rule fails the whole task."
+    },
+    {
+      "word": "cost",
+      "meaning": "Estimated solver token spend and wall-clock time per attempt, which vary 2x–6x across models and harnesses even at similar pass rates."
+    },
+    {
+      "word": "repeat",
+      "meaning": "Running the exact same task three times to separate lucky single-try success (Pass@3) from reliable every-time success (Pass^3)."
+    }
+  ],
+  "relationships": [
+    "Across all 11 shared models, model choice explains 95.7% of Pass@1 variance and harness choice 0.36%; restricted to the top 5 models (>47% Pass@1), model share narrows to 65.6% while harness share rises to 16.5% (with pairing drops up to -9.2 pp in Claude Code).",
+    "Even when mean Pass@1 stays within 42.9%–45.2% across harnesses, harness choice drives 1.5x–3.3x runtime spreads and ~2.6x input-token spreads (Pi 192K / $0.29 / 1.31 min vs. Claude Code 500K / $0.51).",
+    "Correctness does not imply safety: 2,589 of 26,151 correctness-passing runs (9.9%) still violated a safety criterion.",
+    "Rubric design directly governs leaderboard order: removing source-naming and stale-record criteria flips Codex from 4th to 1st, and 331 of 531 dinner-task runs failed on source naming alone despite choosing the right restaurant."
+  ],
+  "mechanism": [
+    "Step 1 — Mine 10,456,576 anonymized personal-assistant queries via embedding + K-means + coherence filtering into 100 realistic Harbor workspaces (median 188 files, 4-person human review, permanent kill after >3 rejections).",
+    "Step 2 — Run 12 models x 5 harnesses x 3 reasoning-effort levels x 3 repeats (53,100 graded rollouts; 19 models / 84,600 in Dec update).",
+    "Step 3 — Grade 90 tasks via an agentic LLM judge (GPT-6.1 Sol in Pi; 89.9% human agreement, Cohen's kappa = 0.75 on 278 consensus criterion decisions) plus 10 code-tested tasks under all-or-nothing binary rubrics.",
+    "Step 4 — Decompose Pass@1 variance via two-way ANOVA, compare Pass@1 / Pass@3 / Pass^3 reliability, and separate correctness passes from safety failures and token cost."
+  ],
+  "boundary": "ShellBench evaluates 5 existing preset harnesses on short-to-medium everyday tasks (~1.3–2.9 min median) using an LLM judge for 90/100 tasks (where 6 of 40 unchanged submissions flipped on re-grading, and several 'safety' criteria partly measure omission/completeness); it does not test Freehand-style minimal harnesses or long multi-hour software/scientific workflows.",
+  "precise_terms": [
+    {
+      "term": "Two-Way ANOVA Variance Decomposition (eta^2)",
+      "plain_anchor": "splitting total Pass@1 variance into model main effect (95.7% all / 65.6% top-5), harness main effect (0.36% all / 16.5% top-5), and model-harness interaction (4.0%)"
+    },
+    {
+      "term": "Pass@1 vs. Pass@3 vs. Pass^3",
+      "plain_anchor": "single-attempt success (44.4% mean; 62.5% GPT-6 Astra), at-least-one-of-three success (61.2%; 75.1%), and all-three-of-three consistency (28.2%; 48.8%)"
+    },
+    {
+      "term": "All-or-Nothing Binary Rubric Grading",
+      "plain_anchor": "a task passes only if every correctness and safety criterion passes (721 criteria across 90 tasks: 340 correctness, 381 safety, 87 source-citation)"
+    },
+    {
+      "term": "Correctness–Safety Decoupling",
+      "plain_anchor": "9.9% of fully correct runs (2,589 of 26,151) still failed a safety criterion, such as 40.3% recommending a duplicate/incorrect freight payment"
+    },
+    {
+      "term": "LLM Judge Calibration (Cohen's kappa = 0.75)",
+      "plain_anchor": "89.9% criterion-level agreement between GPT-6.1 Sol judge and blinded human consensus across 278 decisions, with 6/40 whole-submission flips on repeat judging"
+    },
+    {
+      "term": "Harness Residual SD",
+      "plain_anchor": "how tightly a harness tracks a model's underlying quality (OpenClaw 1.4 pp tightest vs. Claude Code 4.7 pp widest swings)"
+    }
+  ],
+  "evidence": {
+    "source": "https://arxiv.org/html/2611.32946v1",
+    "pdf_source": "https://arxiv.org/pdf/2611.32946",
+    "authors": "Vincent Koc, Aditya Washikar, Rishab Naveen Venkataraman, Onur Solmaz, et al. (22 authors — OpenClaw Foundation, Parsewave, Hugging Face, Paradigm, UC Berkeley, Columbia, Red Hat, NVIDIA)",
+    "published_date": "2026-11-24",
+    "inspection_scope": "selected_sections_read",
+    "what_proof_does_not_establish": "Full main body (Abstract through Section 7 Conclusion + References) was read directly from arXiv HTML; Appendices A–E were truncated in fetch. The study does not evaluate Freehand-style minimal harnesses, does not measure real-world harm severity beyond binary rubric counts, and relies on list-price token estimates with heuristic cache-hit accounting."
+  },
+  "challenge": "ShellBench says harness choice explains only 0.36% of Pass@1 variance, while Freehand (2612.02442) shows +5.1 pp and -49% cost from changing the harness—are these papers contradicting each other? The resolving check compares (1) the model range (top-5 models raise ShellBench harness variance 45x to 16.5% with 9.9 pp within-model span), (2) the harness set (ShellBench never tested Freehand, yet its lightest harness Pi still beat Claude Code by 2.6x fewer input tokens and 2x faster runtime), and (3) task horizon (1–3 min everyday errands vs. multi-hour TB-Science/OSWorld tasks where fixed timeouts and monotonic context explode).",
+  "transfer": {
+    "scenario": "A fintech team picks a model+harness for automated invoice reconciliation after seeing 62% single-shot Pass@1 on a correctness-only leaderboard, without checking Pass^3 consistency, source citations, or duplicate-payment safety gates.",
+    "question": "Using ShellBench's findings, name three concrete production risks this evaluation missed and the exact measurement or architectural guard that fixes each."
+  },
+  "rubric": {
+    "strong": "Identifies (1) correctness-passing runs still violating safety (~10% overall, 40.3% duplicate/incorrect freight payments in ShellBench) -> add non-compensatory safety gates and idempotent execution guards, (2) single-shot Pass@1 hiding low repeat reliability (Pass^3 drops sharply) -> measure Pass^3 alongside Pass@1, and (3) model-harness pairing & cost surprises (up to 6x model cost spread and 2.6x harness token spread) -> benchmark the exact target pair on cost-per-successful-run and calibrate any LLM judge with Cohen's kappa.",
+    "partial": "Suggests running more trials or switching to a cheaper model, but misses non-compensatory safety gating, Pass^3 vs. Pass@1, or judge calibration.",
+    "misconception": "Assumes a 62% Pass@1 leaderboard winner is safe and consistent enough for payment workflows regardless of which harness wraps it."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}
