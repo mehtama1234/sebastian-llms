@@ -268,13 +268,97 @@ def main_zero_tax_benchmark(argv: Sequence[str] | None = None) -> int:
     return 0
 
 
+def _build_v2_benchmark_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="safe-hpo v2-benchmark",
+        description=(
+            "Run the deterministic Closed-Loop Sovereign Agent OS v2 4-way benchmark "
+            "(Static-Frontier, Static-Fast, Naive-Router, Sovereign-OS-v2) across all 4 "
+            "operational regimes on primary & refutation seeds."
+        ),
+    )
+    parser.add_argument(
+        "--seed",
+        type=_parse_non_negative_int,
+        default=42,
+        help="Deterministic primary non-negative integer seed (default: 42).",
+    )
+    parser.add_argument(
+        "--refutation-seed",
+        type=_parse_non_negative_int,
+        default=137,
+        help="Deterministic refutation non-negative integer seed (default: 137).",
+    )
+    parser.add_argument(
+        "--tost-delta",
+        type=float,
+        default=0.10,
+        help="TOST equivalence margin delta (default: 0.10).",
+    )
+    parser.add_argument(
+        "--alpha",
+        type=float,
+        default=0.05,
+        help="Statistical significance level alpha (default: 0.05).",
+    )
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=None,
+        help=(
+            "Optional directory to write sovereign_os_v2_benchmark_report.json and "
+            "sovereign_os_v2_benchmark_report.md (created automatically if missing)."
+        ),
+    )
+    return parser
+
+
+def main_v2_benchmark(argv: Sequence[str] | None = None) -> int:
+    """Entrypoint for the ``safe-hpo v2-benchmark`` CLI subcommand."""
+    from safe_hpo.shadow_canary_promoter import (
+        render_sovereign_os_v2_markdown,
+        run_sovereign_os_v2_benchmark,
+        write_sovereign_os_v2_artifacts,
+    )
+
+    parser = _build_v2_benchmark_parser()
+    args = parser.parse_args(argv)
+
+    try:
+        if args.output_dir is not None:
+            _prepare_output_dir(args.output_dir)
+
+        report = run_sovereign_os_v2_benchmark(
+            seed=args.seed,
+            refutation_seed=args.refutation_seed,
+            tost_delta=args.tost_delta,
+            alpha=args.alpha,
+        )
+        if args.output_dir is not None:
+            json_path, md_path = write_sovereign_os_v2_artifacts(
+                report, args.output_dir
+            )
+    except (OSError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+
+    print(render_sovereign_os_v2_markdown(report).rstrip())
+    if args.output_dir is not None:
+        print(f"\nArtifacts written to: {args.output_dir}")
+        print(f"  - {json_path}")
+        print(f"  - {md_path}")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
-    """Primary CLI dispatcher supporting ``safe-hpo``, ``ablation``, and ``zero-tax-benchmark``."""
+    """Primary CLI dispatcher supporting ``safe-hpo``, ``ablation``, ``zero-tax-benchmark``, and ``v2-benchmark``."""
     effective_argv = list(sys.argv[1:] if argv is None else argv)
     if effective_argv and effective_argv[0] == "ablation":
         return main_ablation(effective_argv[1:])
     if effective_argv and effective_argv[0] == "zero-tax-benchmark":
         return main_zero_tax_benchmark(effective_argv[1:])
+    if effective_argv and effective_argv[0] == "v2-benchmark":
+        return main_v2_benchmark(effective_argv[1:])
     return main_safe_hpo(effective_argv)
 
 
@@ -282,6 +366,7 @@ __all__ = [
     "main",
     "main_ablation",
     "main_safe_hpo",
+    "main_v2_benchmark",
     "main_zero_tax_benchmark",
 ]
 

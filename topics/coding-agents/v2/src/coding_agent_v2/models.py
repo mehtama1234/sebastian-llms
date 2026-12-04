@@ -272,6 +272,11 @@ class RunResult:
     policy_violations: int = 0
     subagent_calls: int = 0
     per_turn_telemetry: list[dict[str, Any]] = field(default_factory=list)
+    routing_telemetry: list[dict[str, Any]] = field(default_factory=list)
+    routing_summary: dict[str, Any] | None = None
+    checkpoints_taken: int = 0
+    forks_used: int = 0
+    refusal_audit_blocks: int = 0
 
     def export_prompt_trace(self) -> list[dict[str, Any]]:
         return [record.to_dict() for record in self.prompt_trace]

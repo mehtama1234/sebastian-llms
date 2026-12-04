@@ -34,6 +34,18 @@ from inference_systems_lab.harness_tax import (
     PrefixToContextCrossover,
     PricingModel,
 )
+from inference_systems_lab.model_switch import (
+    FAST_TIER_PRICING,
+    FRONTIER_TIER_PRICING,
+    KVCacheSwitchAccounting,
+    ModelSwitchCostModel,
+    ModelTier,
+    ModelTierProfile,
+    SwitchAccountingRecord,
+    SwitchAccountingReport,
+    SwitchCostEstimate,
+    SwitchDecision,
+)
 from inference_systems_lab.radix_cache import (
     AgentTurnTrace,
     EvictionError,
@@ -156,6 +168,17 @@ __all__ = [
     "CompactionDecision",
     "EarlyCompactionPenaltyReport",
     "CompactionBreakevenController",
+    # model_switch
+    "ModelTier",
+    "FAST_TIER_PRICING",
+    "FRONTIER_TIER_PRICING",
+    "ModelTierProfile",
+    "SwitchCostEstimate",
+    "SwitchDecision",
+    "ModelSwitchCostModel",
+    "SwitchAccountingRecord",
+    "SwitchAccountingReport",
+    "KVCacheSwitchAccounting",
     # speculative
     "residual_distribution",
     "theoretical_acceptance_rate",

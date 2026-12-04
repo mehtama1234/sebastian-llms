@@ -850,6 +850,31 @@ class ActionFirewall:
             idempotency_key=normalized_key,
         )
 
+    def snapshot_committed_keys(self) -> dict[tuple[str, str], dict[str, Any]]:
+        """Return a detached copy of all monotonically committed idempotency keys."""
+        return {
+            (action_name, key): dict(meta)
+            for (action_name, key), meta in self._committed_keys.items()
+        }
+
+    def preserve_committed_keys(
+        self,
+        entries: Mapping[tuple[str, str], Mapping[str, Any]],
+    ) -> int:
+        """Monotonically union committed idempotency keys; never removes existing keys.
+
+        Returns the total number of committed keys retained after the union.
+        """
+        for composite, meta in entries.items():
+            if composite not in self._committed_keys:
+                action_name, key = composite
+                self._committed_keys[composite] = {
+                    "action_name": str(meta.get("action_name", action_name)),
+                    "idempotency_key": str(meta.get("idempotency_key", key)),
+                    "payload_sha256": str(meta.get("payload_sha256", "")),
+                }
+        return len(self._committed_keys)
+
     def redact_egress(self, text: str) -> tuple[str, int]:
         """Redact secrets/tokens from egress text and accumulate redaction count."""
         redacted, count = redact_egress(text)

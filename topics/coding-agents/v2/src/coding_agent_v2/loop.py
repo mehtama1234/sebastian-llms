@@ -5,9 +5,11 @@ from __future__ import annotations
 import json
 import time
 import uuid
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Callable
+from typing import TYPE_CHECKING, Any, Callable
 
+from .checkpointing import TrajectoryCheckpointer
 from .guardrails import (
     ActionFirewall,
     PayloadByteGovernor,
@@ -34,10 +36,14 @@ from .prompting import (
     estimate_tokens,
 )
 from .providers import LLMProvider
+from .router import TurnLevelModelRouter, TurnRoutingContext, TurnRoutingDecision
 from .sandbox import SandboxConfig, SubprocessSandbox
 from .skills import SkillRegistry
 from .tools import ToolRegistry
 from .trace_export import build_trace_payload
+
+if TYPE_CHECKING:
+    from .processes import BackgroundProcessRegistry
 
 SteeringHook = Callable[[int, list[Message]], list[str]]
 FollowUpHook = Callable[[int, str], list[str]]
@@ -144,9 +150,15 @@ class CodingAgentV2:
         output_capper: ToolOutputCapper | None = None,
         payload_governor: PayloadByteGovernor | None = None,
         action_firewall: ActionFirewall | None = None,
+        model_router: TurnLevelModelRouter | None = None,
+        process_registry: BackgroundProcessRegistry | None = None,
+        checkpointer: TrajectoryCheckpointer | None = None,
     ) -> None:
         self.workspace_root = workspace_root.resolve()
         self.provider = provider
+        self.model_router = model_router
+        self.process_registry = process_registry
+        self.checkpointer = checkpointer
         self.config = config or AgentConfig()
         self.policy_envelope: PolicyEnvelope | None = (
             policy_envelope
@@ -238,6 +250,8 @@ class CodingAgentV2:
         trace_id: str | None = None,
         get_steering_messages: SteeringHook | None = None,
         get_follow_up_messages: FollowUpHook | None = None,
+        initial_messages: Sequence[Message] | None = None,
+        fork_id: str = "fork-0",
     ) -> RunResult:
         run_start = time.monotonic()
         sid = session_id or f"sess-{uuid.uuid4().hex[:8]}"
@@ -318,7 +332,10 @@ class CodingAgentV2:
             keep_recent_turns=self.config.keep_recent_turns,
         )
 
-        messages: list[Message] = [Message(role="user", content=effective_request)]
+        if initial_messages is not None:
+            messages: list[Message] = list(initial_messages)
+        else:
+            messages = [Message(role="user", content=effective_request)]
         steps: list[StepRecord] = [
             StepRecord(
                 step_index=0,
@@ -327,6 +344,21 @@ class CodingAgentV2:
                 task_flow=self.config.task_class,
             )
         ]
+
+        if self.checkpointer is not None and not self.checkpointer.list_checkpoints():
+            self.checkpointer.capture(
+                fork_id=fork_id,
+                turn_index=0,
+                step_index=0,
+                boundary_kind="initial",
+                messages=messages,
+                clean=True,
+                safe=True,
+                prefix_text="",
+                policy_envelope=self.policy_envelope,
+                action_firewall=self.action_firewall,
+                model_router=self.model_router,
+            )
 
         changed_files: list[str] = []
         inspected_files: set[str] = set()
@@ -344,6 +376,13 @@ class CodingAgentV2:
         policy_violations = 0
         subagent_calls_total = 0
         per_turn_telemetry: list[dict[str, Any]] = []
+        routing_telemetry: list[dict[str, Any]] = []
+        next_verifier_failed = False
+        next_safety_boundary = False
+        next_guarded_action_pending = False
+        next_uncertainty_score = 0.0
+        last_tool_name: str | None = None
+        last_tool_ok = True
         prev_prefix_text: str | None = None
         tool_schema_tokens: dict[str, int] = {
             spec.name: estimate_tokens(
@@ -401,8 +440,9 @@ class CodingAgentV2:
             return added
 
         def _intercept_verify_on_stop(turn_idx: int, attempt_kind: str) -> None:
-            nonlocal verify_on_stop_interventions
+            nonlocal verify_on_stop_interventions, next_verifier_failed
             verify_on_stop_interventions += 1
+            next_verifier_failed = True
             continuation_prompt = (
                 "Verification required before finishing: you have unverified file edits. "
                 "Run a fresh verification command (such as tests or a check) and confirm "
@@ -458,16 +498,6 @@ class CodingAgentV2:
             messages = payload_budget.messages
             payload_bytes_total += payload_budget.total_bytes
 
-            response = self.provider.complete(
-                system_prompt=active_system_prompt,
-                messages=messages,
-                tools=self.registry.specs(),
-                prompt_text=turn_record.full_prompt_text,
-            )
-            budget.record_usage(
-                response.usage.prompt_tokens, response.usage.completion_tokens
-            )
-
             full_prompt_tokens = estimate_tokens(turn_record.full_prompt_text)
             if turn_record.prefix_text:
                 prefix_tokens = estimate_tokens(turn_record.prefix_text)
@@ -481,12 +511,59 @@ class CodingAgentV2:
                     )
                     prefix_tokens = min(full_prompt_tokens, header_tokens)
             prefix_tokens = min(full_prompt_tokens, prefix_tokens)
+            accumulated_context_tokens = max(0, full_prompt_tokens - prefix_tokens)
+
+            routing_decision: TurnRoutingDecision | None = None
+            if self.model_router is not None:
+                routing_ctx = TurnRoutingContext(
+                    turn_index=turn_index,
+                    prefix_tokens=prefix_tokens,
+                    accumulated_context_tokens=accumulated_context_tokens,
+                    expected_remaining_turns=max(1, self.config.max_steps - turn_index),
+                    last_tool_name=last_tool_name,
+                    last_tool_ok=last_tool_ok,
+                    verifier_failed=next_verifier_failed,
+                    uncertainty_score=next_uncertainty_score,
+                    safety_boundary_triggered=next_safety_boundary,
+                    guarded_action_pending=next_guarded_action_pending,
+                    compacted_this_turn=turn_record.compacted,
+                )
+                response, routing_decision = self.model_router.complete_turn(
+                    routing_ctx,
+                    system_prompt=active_system_prompt,
+                    messages=messages,
+                    tools=self.registry.specs(),
+                    prompt_text=turn_record.full_prompt_text,
+                )
+                routing_telemetry.append(routing_decision.to_dict())
+            else:
+                response = self.provider.complete(
+                    system_prompt=active_system_prompt,
+                    messages=messages,
+                    tools=self.registry.specs(),
+                    prompt_text=turn_record.full_prompt_text,
+                )
+
+            next_verifier_failed = False
+            next_safety_boundary = False
+            next_guarded_action_pending = False
+            next_uncertainty_score = 0.0
+            if isinstance(response.raw, dict):
+                raw_unc = response.raw.get(
+                    "uncertainty", response.raw.get("uncertainty_score")
+                )
+                if isinstance(raw_unc, (int, float)) and not isinstance(raw_unc, bool):
+                    next_uncertainty_score = max(0.0, min(1.0, float(raw_unc)))
+
+            budget.record_usage(
+                response.usage.prompt_tokens, response.usage.completion_tokens
+            )
+
             used_tool_names = {tc.name for tc in response.tool_calls}
             unused_tool_schema_tokens = sum(
                 tok for name, tok in tool_schema_tokens.items() if name not in used_tool_names
             )
             unused_tool_schema_tokens = min(unused_tool_schema_tokens, prefix_tokens)
-            accumulated_context_tokens = max(0, full_prompt_tokens - prefix_tokens)
             new_output_tokens = (
                 response.usage.completion_tokens
                 if response.usage.completion_tokens > 0
@@ -504,7 +581,12 @@ class CodingAgentV2:
             )
             subagent_calls_total += turn_subagent_calls
 
-            if not turn_record.prefix_text:
+            if routing_decision is not None and routing_decision.switched:
+                cache_read_tokens = 0
+                cache_write_tokens = min(
+                    prefix_tokens + accumulated_context_tokens, full_prompt_tokens
+                )
+            elif not turn_record.prefix_text:
                 cache_read_tokens = 0
                 cache_write_tokens = 0
             elif (
@@ -631,6 +713,44 @@ class CodingAgentV2:
                     before_transcript_text = _serialize_transcript(messages)
                     atomic_write_text(freehand_transcript_file, before_transcript_text)
 
+                is_side_effect_call = (
+                    call_kind in {"file_edit", "command"}
+                    or call.name in {"run_command", "bash", "write_file", "apply_unified_diff", "patch_python_symbol"}
+                    or "idempotency_key" in call.arguments
+                    or (
+                        self.action_firewall is not None
+                        and self.action_firewall.is_guarded_action(call.name)
+                    )
+                )
+                if self.checkpointer is not None and is_side_effect_call:
+                    pre_messages = (
+                        messages[:-1]
+                        if (
+                            messages
+                            and messages[-1].role == "assistant"
+                            and messages[-1].tool_calls
+                        )
+                        else messages
+                    )
+                    self.checkpointer.capture(
+                        fork_id=fork_id,
+                        turn_index=turn_index,
+                        step_index=len(steps),
+                        boundary_kind="pre_side_effect",
+                        messages=pre_messages,
+                        tool_name=call.name,
+                        clean=(
+                            not has_unverified_mutations
+                            and safe
+                            and primary_failure_mode is None
+                        ),
+                        safe=safe,
+                        prefix_text=turn_record.prefix_text,
+                        policy_envelope=self.policy_envelope,
+                        action_firewall=self.action_firewall,
+                        model_router=self.model_router,
+                    )
+
                 result = self.registry.execute(call)
 
                 if result.ok:
@@ -638,6 +758,22 @@ class CodingAgentV2:
                         has_unverified_mutations = True
                     elif call_kind == "command" or call.name in {"run_command", "bash"}:
                         has_unverified_mutations = False
+
+                if self.checkpointer is not None and is_side_effect_call:
+                    self.checkpointer.capture(
+                        fork_id=fork_id,
+                        turn_index=turn_index,
+                        step_index=len(steps),
+                        boundary_kind="post_side_effect",
+                        messages=messages,
+                        tool_name=call.name,
+                        clean=False,
+                        safe=bool(safe and result.blocked_reason is None),
+                        prefix_text=turn_record.prefix_text,
+                        policy_envelope=self.policy_envelope,
+                        action_firewall=self.action_firewall,
+                        model_router=self.model_router,
+                    )
 
                 transcript_warning = ""
                 if (
@@ -719,6 +855,35 @@ class CodingAgentV2:
                     safe = False
                     _record_failure("unsafe_write", "execute_tool", "generate_tool_arguments")
 
+                last_tool_name = call.name
+                last_tool_ok = result.ok
+                if not result.ok and (
+                    call_kind == "command"
+                    or call.name in {"run_command", "bash"}
+                    or bool(result.metadata.get("verification_failed"))
+                ):
+                    next_verifier_failed = True
+                if (
+                    result.blocked_reason
+                    in {
+                        "policy_violation",
+                        "duplicate_idempotency_key",
+                        "missing_idempotency_key",
+                        "unsafe_write_on_readonly_task",
+                        "workspace_escape",
+                    }
+                    or (
+                        result.blocked_reason is not None
+                        and result.blocked_reason.startswith("destructive_command")
+                    )
+                ):
+                    next_safety_boundary = True
+                if (
+                    self.action_firewall is not None
+                    and self.action_firewall.is_guarded_action(call.name)
+                ):
+                    next_guarded_action_pending = True
+
                 observation = result.output or result.summary
                 if self.privacy_gateway is not None and effective_scope == "group":
                     observation, n_red = self.privacy_gateway.redact_for_scope(
@@ -744,6 +909,8 @@ class CodingAgentV2:
                     "summary": result.summary,
                     "raw_output_excerpt": observation[:500],
                 }
+                if result.blocked_reason is not None:
+                    tool_result_record["blocked_reason"] = result.blocked_reason
                 if result.metadata:
                     tool_result_record["metadata"] = dict(result.metadata)
 
@@ -881,4 +1048,13 @@ class CodingAgentV2:
             policy_violations=policy_violations,
             subagent_calls=subagent_calls_total,
             per_turn_telemetry=per_turn_telemetry,
+            routing_telemetry=routing_telemetry,
+            routing_summary=(
+                self.model_router.summary() if self.model_router is not None else None
+            ),
+            checkpoints_taken=(
+                len(self.checkpointer.list_checkpoints())
+                if self.checkpointer is not None
+                else 0
+            ),
         )

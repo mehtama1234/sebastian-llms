@@ -22,6 +22,10 @@ from inference_systems_lab.harness_tax import (
     PrefixToContextCrossover,
     PricingModel,
 )
+from inference_systems_lab.model_switch import (
+    KVCacheSwitchAccounting,
+    ModelSwitchCostModel,
+)
 from inference_systems_lab.radix_cache import (
     benchmark_radix_workload,
     compare_prompt_layouts,
@@ -362,6 +366,121 @@ def run_harness_tax(
     return payload, "\n".join(lines)
 
 
+def run_model_switch(
+    *,
+    turns: int = 12,
+    prefix_tokens: int = 4000,
+    tokens_per_turn: int = 800,
+    output_tokens: int = 300,
+    escalate_turn: int = 4,
+    min_dwell_turns: int = 2,
+    hysteresis_margin: float = 0.15,
+) -> tuple[dict[str, Any], str]:
+    kv_model = ModelSwitchCostModel(
+        min_dwell_turns=min_dwell_turns,
+        hysteresis_margin=hysteresis_margin,
+        default_tokens_per_turn=tokens_per_turn,
+        default_output_tokens_per_turn=output_tokens,
+        kv_aware=True,
+    )
+    naive_model = ModelSwitchCostModel(
+        min_dwell_turns=0,
+        hysteresis_margin=0.0,
+        default_tokens_per_turn=tokens_per_turn,
+        default_output_tokens_per_turn=output_tokens,
+        kv_aware=False,
+    )
+
+    def _simulate(model: ModelSwitchCostModel) -> dict[str, Any]:
+        ledger = KVCacheSwitchAccounting(cost_model=model)
+        current: str = "fast"
+        dwell = 0
+        context = 0
+        for t in range(turns):
+            remaining = max(1, turns - t)
+            if t == escalate_turn:
+                dec = model.evaluate_switch(
+                    current_tier=current,  # type: ignore[arg-type]
+                    proposed_tier="frontier",
+                    prefix_tokens=prefix_tokens,
+                    accumulated_context_tokens=context,
+                    expected_remaining_turns=remaining,
+                    turns_on_current_tier=dwell,
+                    trigger="verifier_failure",
+                    safety_override=True,
+                )
+            elif current == "frontier" and t > escalate_turn:
+                dec = model.evaluate_switch(
+                    current_tier=current,  # type: ignore[arg-type]
+                    proposed_tier="fast",
+                    prefix_tokens=prefix_tokens,
+                    accumulated_context_tokens=context,
+                    expected_remaining_turns=remaining,
+                    turns_on_current_tier=dwell,
+                    trigger="clean_deescalation",
+                )
+            else:
+                dec = model.evaluate_switch(
+                    current_tier=current,  # type: ignore[arg-type]
+                    proposed_tier=current,  # type: ignore[arg-type]
+                    prefix_tokens=prefix_tokens,
+                    accumulated_context_tokens=context,
+                    expected_remaining_turns=remaining,
+                    turns_on_current_tier=dwell,
+                    trigger="routine",
+                )
+            if dec.should_switch:
+                current = dec.effective_tier
+                dwell = 1
+            else:
+                dwell += 1
+            ledger.record_turn(
+                turn_index=t,
+                tier=current,  # type: ignore[arg-type]
+                prefix_tokens=prefix_tokens,
+                accumulated_context_tokens=context,
+                new_output_tokens=output_tokens,
+                trigger=dec.reason,
+            )
+            context += tokens_per_turn
+        return ledger.report().to_dict()
+
+    kv_report = _simulate(kv_model)
+    naive_report = _simulate(naive_model)
+    sample_estimate = kv_model.estimate_switch_cost(
+        from_tier="frontier",
+        to_tier="fast",
+        prefix_tokens=prefix_tokens,
+        accumulated_context_tokens=escalate_turn * tokens_per_turn,
+        expected_remaining_turns=max(1, turns - escalate_turn),
+    ).to_dict()
+
+    payload: dict[str, Any] = {
+        "kv_aware": kv_report,
+        "naive_router": naive_report,
+        "sample_deescalation_estimate": sample_estimate,
+    }
+    lines = [
+        f"## KV-Cache-Aware Model Switch Physics ({turns} turns)",
+        "",
+        "| Policy | Total Cost (USD) | Switch Overhead (USD) | Switches | Savings vs. Static Frontier |",
+        "|---|---:|---:|---:|---:|",
+        (
+            f"| KV-Aware Router | ${kv_report['total_cost_usd']:.5f} | "
+            f"${kv_report['total_switch_overhead_usd']:.5f} | "
+            f"{kv_report['total_switches']} | "
+            f"{kv_report['savings_vs_static_frontier_pct']:.1f}% |"
+        ),
+        (
+            f"| Naive Router | ${naive_report['total_cost_usd']:.5f} | "
+            f"${naive_report['total_switch_overhead_usd']:.5f} | "
+            f"{naive_report['total_switches']} | "
+            f"{naive_report['savings_vs_static_frontier_pct']:.1f}% |"
+        ),
+    ]
+    return payload, "\n".join(lines)
+
+
 def _add_output_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--json-out", type=str, default=None, help="Optional JSON report path.")
     parser.add_argument("--md-out", type=str, default=None, help="Optional Markdown report path.")
@@ -412,6 +531,19 @@ def build_parser() -> argparse.ArgumentParser:
     p_tax.add_argument("--early-compact-turn", type=int, default=5)
     _add_output_args(p_tax)
 
+    p_switch = subparsers.add_parser(
+        "model-switch",
+        help="Run KV-cache-aware model-tier switch cost physics and session savings analysis.",
+    )
+    p_switch.add_argument("--turns", type=int, default=12)
+    p_switch.add_argument("--prefix-tokens", type=int, default=4000)
+    p_switch.add_argument("--tokens-per-turn", type=int, default=800)
+    p_switch.add_argument("--output-tokens", type=int, default=300)
+    p_switch.add_argument("--escalate-turn", type=int, default=4)
+    p_switch.add_argument("--min-dwell-turns", type=int, default=2)
+    p_switch.add_argument("--hysteresis-margin", type=float, default=0.15)
+    _add_output_args(p_switch)
+
     p_demo = subparsers.add_parser("demo", help="Run fast end-to-end demo of all three lab modules.")
     p_demo.add_argument("--seed", type=int, default=42)
     _add_output_args(p_demo)
@@ -457,6 +589,16 @@ def main(argv: list[str] | None = None) -> int:
             uncapped_tool_tokens=args.uncapped_tool_tokens,
             cap_tokens=args.cap_tokens,
             early_compact_turn=args.early_compact_turn,
+        )
+    elif args.command == "model-switch":
+        payload, md = run_model_switch(
+            turns=args.turns,
+            prefix_tokens=args.prefix_tokens,
+            tokens_per_turn=args.tokens_per_turn,
+            output_tokens=args.output_tokens,
+            escalate_turn=args.escalate_turn,
+            min_dwell_turns=args.min_dwell_turns,
+            hysteresis_margin=args.hysteresis_margin,
         )
     elif args.command == "demo":
         roof_payload, roof_md = run_roofline(gemm_dim=512, repeats=3)
