@@ -1,0 +1,295 @@
+{
+  "checkpoint_diffs": [
+    {
+      "files": {},
+      "from_checkpoint_id": "ckpt-0000",
+      "to_checkpoint_id": "ckpt-0001"
+    },
+    {
+      "files": {
+        "policy.py": "--- a/policy.py\n+++ b/policy.py\n@@ -1,2 +1,2 @@\n MAX_RETRIES = 3\n-TIMEOUT_SECONDS = 15\n+TIMEOUT_SECONDS = 30\n",
+        "pricing.py": "--- a/pricing.py\n+++ b/pricing.py\n@@ -1,4 +1,6 @@\n def compute_fee(amount: float, rate: float = 0.02) -> float:\n+    if amount < 0:\n+        raise ValueError('amount must be non-negative')\n     return round(amount * rate, 4)\n \n \n"
+      },
+      "from_checkpoint_id": "ckpt-0001",
+      "to_checkpoint_id": "ckpt-0002"
+    }
+  ],
+  "checkpoints": [
+    {
+      "boundary_kind": "initial",
+      "changed_since_parent": [
+        "policy.py",
+        "pricing.py"
+      ],
+      "checkpoint_id": "ckpt-0000",
+      "clean": true,
+      "file_count": 2,
+      "fork_id": "workbench-main",
+      "parent_checkpoint_id": null,
+      "safe": true,
+      "step_index": 1,
+      "tool_name": "demo_init",
+      "turn_index": 0,
+      "workspace_digest": "2aacc03ec4120ce9b7af997e67a2f48dbee1ae712c8c2323d456e12c7fd71df1"
+    },
+    {
+      "boundary_kind": "pre_side_effect",
+      "changed_since_parent": [],
+      "checkpoint_id": "ckpt-0001",
+      "clean": true,
+      "file_count": 2,
+      "fork_id": "workbench-main",
+      "parent_checkpoint_id": "ckpt-0000",
+      "safe": true,
+      "step_index": 2,
+      "tool_name": "workbench_apply",
+      "turn_index": 0,
+      "workspace_digest": "2aacc03ec4120ce9b7af997e67a2f48dbee1ae712c8c2323d456e12c7fd71df1"
+    },
+    {
+      "boundary_kind": "post_verify",
+      "changed_since_parent": [
+        "policy.py",
+        "pricing.py"
+      ],
+      "checkpoint_id": "ckpt-0002",
+      "clean": true,
+      "file_count": 2,
+      "fork_id": "workbench-main",
+      "parent_checkpoint_id": "ckpt-0001",
+      "safe": true,
+      "step_index": 3,
+      "tool_name": "workbench_apply",
+      "turn_index": 0,
+      "workspace_digest": "b818b26c447506013b8ea565490816b4ac9eaaf532f4db1a008b2a35a0e5648c"
+    }
+  ],
+  "events": [
+    {
+      "boundary_kind": "initial",
+      "checkpoint_id": "ckpt-0000",
+      "kind": "capture_checkpoint",
+      "seq": 1,
+      "workspace_digest": "2aacc03ec4120ce9b7af997e67a2f48dbee1ae712c8c2323d456e12c7fd71df1"
+    },
+    {
+      "files": [
+        "policy.py",
+        "pricing.py"
+      ],
+      "hunk_ids": [
+        "hunk-001",
+        "hunk-002",
+        "hunk-003"
+      ],
+      "kind": "stage_diff",
+      "seq": 2,
+      "source": "sovereign-v5-demo-agent"
+    },
+    {
+      "file_path": "pricing.py",
+      "hunk_id": "hunk-001",
+      "kind": "approve_hunk",
+      "note": "Validate negative amounts cleanly",
+      "seq": 3
+    },
+    {
+      "file_path": "pricing.py",
+      "hunk_id": "hunk-002",
+      "kind": "reject_hunk",
+      "note": "Reject DEBUG prefix in production receipt",
+      "seq": 4
+    },
+    {
+      "edited_line_count": 3,
+      "file_path": "policy.py",
+      "hunk_id": "hunk-003",
+      "kind": "edit_hunk",
+      "note": "Cap timeout at 30s instead of 60s",
+      "seq": 5
+    },
+    {
+      "instruction": "Keep receipt format backward compatible; cap timeout at 30s.",
+      "kind": "steer_enqueued",
+      "queue_depth": 1,
+      "seq": 6
+    },
+    {
+      "count": 1,
+      "kind": "steer_delivered",
+      "messages": [
+        "Keep receipt format backward compatible; cap timeout at 30s."
+      ],
+      "seq": 7
+    },
+    {
+      "boundary_kind": "pre_side_effect",
+      "checkpoint_id": "ckpt-0001",
+      "kind": "capture_checkpoint",
+      "seq": 8,
+      "workspace_digest": "2aacc03ec4120ce9b7af997e67a2f48dbee1ae712c8c2323d456e12c7fd71df1"
+    },
+    {
+      "boundary_kind": "post_verify",
+      "checkpoint_id": "ckpt-0002",
+      "kind": "capture_checkpoint",
+      "seq": 9,
+      "workspace_digest": "b818b26c447506013b8ea565490816b4ac9eaaf532f4db1a008b2a35a0e5648c"
+    },
+    {
+      "applied_hunk_ids": [
+        "hunk-001",
+        "hunk-003"
+      ],
+      "blocked_reason": null,
+      "changed_files": [
+        "pricing.py",
+        "policy.py"
+      ],
+      "checkpoint_id": "ckpt-0002",
+      "error": null,
+      "kind": "apply_reviewed_hunks",
+      "ok": true,
+      "rolled_back": false,
+      "seq": 10,
+      "skipped_hunk_ids": [
+        "hunk-002"
+      ]
+    },
+    {
+      "checkpoint_id": "ckpt-0000",
+      "deleted_files": [],
+      "kind": "rollback_to",
+      "restored_files": [
+        "policy.py",
+        "pricing.py"
+      ],
+      "seq": 11,
+      "workspace_digest_verified": true
+    },
+    {
+      "checkpoint_id": "ckpt-0002",
+      "deleted_files": [],
+      "kind": "rollback_to",
+      "restored_files": [
+        "policy.py",
+        "pricing.py"
+      ],
+      "seq": 12,
+      "workspace_digest_verified": true
+    }
+  ],
+  "hunks": [
+    {
+      "decision": "approved",
+      "edited_lines": null,
+      "effective_lines": [
+        " def compute_fee(amount: float, rate: float = 0.02) -> float:",
+        "+    if amount < 0:",
+        "+        raise ValueError('amount must be non-negative')",
+        "     return round(amount * rate, 4)",
+        " "
+      ],
+      "file_path": "pricing.py",
+      "header": "@@ -1,3 +1,5 @@",
+      "hunk_id": "hunk-001",
+      "lines": [
+        " def compute_fee(amount: float, rate: float = 0.02) -> float:",
+        "+    if amount < 0:",
+        "+        raise ValueError('amount must be non-negative')",
+        "     return round(amount * rate, 4)",
+        " "
+      ],
+      "new_count": 5,
+      "new_path": "pricing.py",
+      "new_start": 1,
+      "note": "Validate negative amounts cleanly",
+      "old_count": 3,
+      "old_path": "pricing.py",
+      "old_start": 1,
+      "source": "sovereign-v5-demo-agent"
+    },
+    {
+      "decision": "rejected",
+      "edited_lines": null,
+      "effective_lines": [
+        " ",
+        " def format_receipt(order_id: str, fee: float) -> str:",
+        "-    return f'{order_id}:{fee:.4f}'",
+        "+    return f'DEBUG:{order_id}:{fee:.4f}'"
+      ],
+      "file_path": "pricing.py",
+      "header": "@@ -4,3 +6,3 @@",
+      "hunk_id": "hunk-002",
+      "lines": [
+        " ",
+        " def format_receipt(order_id: str, fee: float) -> str:",
+        "-    return f'{order_id}:{fee:.4f}'",
+        "+    return f'DEBUG:{order_id}:{fee:.4f}'"
+      ],
+      "new_count": 3,
+      "new_path": "pricing.py",
+      "new_start": 6,
+      "note": "Reject DEBUG prefix in production receipt",
+      "old_count": 3,
+      "old_path": "pricing.py",
+      "old_start": 4,
+      "source": "sovereign-v5-demo-agent"
+    },
+    {
+      "decision": "edited",
+      "edited_lines": [
+        " MAX_RETRIES = 3",
+        "-TIMEOUT_SECONDS = 15",
+        "+TIMEOUT_SECONDS = 30"
+      ],
+      "effective_lines": [
+        " MAX_RETRIES = 3",
+        "-TIMEOUT_SECONDS = 15",
+        "+TIMEOUT_SECONDS = 30"
+      ],
+      "file_path": "policy.py",
+      "header": "@@ -1,2 +1,2 @@",
+      "hunk_id": "hunk-003",
+      "lines": [
+        " MAX_RETRIES = 3",
+        "-TIMEOUT_SECONDS = 15",
+        "+TIMEOUT_SECONDS = 60"
+      ],
+      "new_count": 2,
+      "new_path": "policy.py",
+      "new_start": 1,
+      "note": "Cap timeout at 30s instead of 60s",
+      "old_count": 2,
+      "old_path": "policy.py",
+      "old_start": 1,
+      "source": "sovereign-v5-demo-agent"
+    }
+  ],
+  "report_digest": "268766e8fc827264320edfdbcaa31909c600aeffd1420093db5a05bac4e3eb34",
+  "schema_version": "sovereign_workbench_transcript.v1",
+  "session_id": "sovereign-v5-demo-session",
+  "status_bar": {
+    "active_checkpoint_id": "ckpt-0002",
+    "active_model_tier": "frontier",
+    "harness_tax_ratio": 1.125,
+    "kv_switch_cost_usd": 0.0552,
+    "pending_hunks": 0,
+    "policy_envelope_flags": {
+      "allow_subagents": false,
+      "forbidden_count": 2,
+      "offline_only": true,
+      "privacy_scope": "main",
+      "read_only": false
+    },
+    "queued_steering": 0
+  },
+  "steering_history": [
+    {
+      "index": 1,
+      "instruction": "Keep receipt format backward compatible; cap timeout at 30s.",
+      "status": "delivered"
+    }
+  ],
+  "transcript_sha256": "268766e8fc827264320edfdbcaa31909c600aeffd1420093db5a05bac4e3eb34"
+}

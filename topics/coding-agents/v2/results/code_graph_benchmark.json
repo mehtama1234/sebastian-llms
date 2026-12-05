@@ -1,0 +1,328 @@
+{
+  "index_digest": "723dc40c180f03d49faceafb2db243703136dfd36b2400694a89fcc91abd4d68",
+  "languages": [
+    "python",
+    "go",
+    "typescript",
+    "rust"
+  ],
+  "primary_run": {
+    "graph_stats": {
+      "edge_count": 140,
+      "edges_by_kind": {
+        "calls": 31,
+        "cross_repo_ref": 50,
+        "imports": 22,
+        "tests": 37
+      },
+      "file_count": 51,
+      "index_sha256": "723dc40c180f03d49faceafb2db243703136dfd36b2400694a89fcc91abd4d68",
+      "node_count": 120,
+      "nodes_by_kind": {
+        "class": 4,
+        "export": 4,
+        "file": 51,
+        "function": 60,
+        "method": 1
+      },
+      "nodes_by_language": {
+        "go": 27,
+        "python": 41,
+        "rust": 25,
+        "typescript": 27
+      },
+      "repo_count": 3,
+      "repos": [
+        "api-gateway",
+        "core-lib",
+        "worker-rs"
+      ]
+    },
+    "index_digest": "723dc40c180f03d49faceafb2db243703136dfd36b2400694a89fcc91abd4d68",
+    "queries": [
+      {
+        "cross_repo_repos_discovered": [
+          "api-gateway",
+          "core-lib",
+          "worker-rs"
+        ],
+        "description": "Signature change to core-lib compute_risk_score impacting Go gateway, TS SDK, and Rust batch worker",
+        "ground_truth_symbol_count": 5,
+        "ground_truth_test_file_count": 4,
+        "query_id": "q1_compute_risk_score",
+        "strategies": {
+          "CodeGraph-Budgeted-Slice": {
+            "context_tokens": 1180,
+            "cross_repo_test_precision": 1.0,
+            "cross_repo_test_recall": 0.75,
+            "items_packed": 16,
+            "symbol_recall": 1.0,
+            "truncated_by_budget": true
+          },
+          "Full-Repo-Dump": {
+            "context_tokens": 10237,
+            "cross_repo_test_precision": 0.8,
+            "cross_repo_test_recall": 1.0,
+            "symbol_recall": 1.0
+          },
+          "Naive-Grep": {
+            "context_tokens": 8554,
+            "cross_repo_test_precision": 0.5,
+            "cross_repo_test_recall": 0.25,
+            "symbol_recall": 1.0
+          }
+        },
+        "symbol": "compute_risk_score",
+        "test_citations_discovered": [
+          "api-gateway/handlers/risk_handler_test.go:5",
+          "api-gateway/sdk/risk_client.test.ts:3",
+          "core-lib/tests/test_risk.py:6"
+        ]
+      },
+      {
+        "cross_repo_repos_discovered": [
+          "api-gateway",
+          "core-lib",
+          "worker-rs"
+        ],
+        "description": "Schema evolution on RiskQuote dataclass consumed across Python, Go, TypeScript, and Rust",
+        "ground_truth_symbol_count": 6,
+        "ground_truth_test_file_count": 4,
+        "query_id": "q2_risk_quote",
+        "strategies": {
+          "CodeGraph-Budgeted-Slice": {
+            "context_tokens": 1193,
+            "cross_repo_test_precision": 1.0,
+            "cross_repo_test_recall": 1.0,
+            "items_packed": 16,
+            "symbol_recall": 1.0,
+            "truncated_by_budget": true
+          },
+          "Full-Repo-Dump": {
+            "context_tokens": 10237,
+            "cross_repo_test_precision": 0.8,
+            "cross_repo_test_recall": 1.0,
+            "symbol_recall": 1.0
+          },
+          "Naive-Grep": {
+            "context_tokens": 8459,
+            "cross_repo_test_precision": 0.5,
+            "cross_repo_test_recall": 0.25,
+            "symbol_recall": 1.0
+          }
+        },
+        "symbol": "RiskQuote",
+        "test_citations_discovered": [
+          "api-gateway/handlers/risk_handler_test.go:5",
+          "api-gateway/sdk/risk_client.test.ts:10",
+          "api-gateway/sdk/risk_client.test.ts:3",
+          "core-lib/tests/test_risk.py:17",
+          "core-lib/tests/test_risk.py:6",
+          "worker-rs/tests/risk_worker_test.rs:4"
+        ]
+      },
+      {
+        "cross_repo_repos_discovered": [
+          "api-gateway",
+          "core-lib",
+          "worker-rs"
+        ],
+        "description": "Threshold policy update to validate_exposure used by core-lib, Go gateway, and Rust worker",
+        "ground_truth_symbol_count": 4,
+        "ground_truth_test_file_count": 3,
+        "query_id": "q3_validate_exposure",
+        "strategies": {
+          "CodeGraph-Budgeted-Slice": {
+            "context_tokens": 1140,
+            "cross_repo_test_precision": 1.0,
+            "cross_repo_test_recall": 1.0,
+            "items_packed": 18,
+            "symbol_recall": 1.0,
+            "truncated_by_budget": false
+          },
+          "Full-Repo-Dump": {
+            "context_tokens": 10237,
+            "cross_repo_test_precision": 0.6,
+            "cross_repo_test_recall": 1.0,
+            "symbol_recall": 1.0
+          },
+          "Naive-Grep": {
+            "context_tokens": 7136,
+            "cross_repo_test_precision": 0.5,
+            "cross_repo_test_recall": 0.3333,
+            "symbol_recall": 1.0
+          }
+        },
+        "symbol": "validate_exposure",
+        "test_citations_discovered": [
+          "api-gateway/handlers/risk_handler_test.go:12",
+          "core-lib/tests/test_risk.py:1",
+          "core-lib/tests/test_risk.py:12",
+          "core-lib/tests/test_risk.py:6",
+          "worker-rs/tests/risk_worker_test.rs:4"
+        ]
+      },
+      {
+        "cross_repo_repos_discovered": [
+          "api-gateway",
+          "core-lib",
+          "worker-rs"
+        ],
+        "description": "Audit receipt wire format change impacting Go handler, TS SDK, and Rust sink",
+        "ground_truth_symbol_count": 5,
+        "ground_truth_test_file_count": 4,
+        "query_id": "q4_format_audit_receipt",
+        "strategies": {
+          "CodeGraph-Budgeted-Slice": {
+            "context_tokens": 1175,
+            "cross_repo_test_precision": 1.0,
+            "cross_repo_test_recall": 1.0,
+            "items_packed": 17,
+            "symbol_recall": 1.0,
+            "truncated_by_budget": true
+          },
+          "Full-Repo-Dump": {
+            "context_tokens": 10237,
+            "cross_repo_test_precision": 0.8,
+            "cross_repo_test_recall": 1.0,
+            "symbol_recall": 1.0
+          },
+          "Naive-Grep": {
+            "context_tokens": 7266,
+            "cross_repo_test_precision": 0.5,
+            "cross_repo_test_recall": 0.25,
+            "symbol_recall": 1.0
+          }
+        },
+        "symbol": "format_audit_receipt",
+        "test_citations_discovered": [
+          "api-gateway/handlers/risk_handler_test.go:5",
+          "api-gateway/sdk/risk_client.test.ts:10",
+          "core-lib/tests/test_risk.py:1",
+          "core-lib/tests/test_risk.py:17",
+          "core-lib/tests/test_risk.py:6",
+          "worker-rs/tests/risk_worker_test.rs:11"
+        ]
+      }
+    ],
+    "report_digest": "3a0bbc486cfbfac716295db7af58e49b6de8df9312e46515c03c6019d49cdb71",
+    "seed": 42,
+    "strategies": {
+      "CodeGraph-Budgeted-Slice": {
+        "cross_repo_test_f1": 0.9643,
+        "cross_repo_test_precision": 1.0,
+        "cross_repo_test_recall": 0.9375,
+        "harness_tax_ratio": 1.4112,
+        "harness_tax_reduction_vs_full_dump_pct": 88.55,
+        "mean_context_tokens": 1172.0,
+        "symbol_recall": 1.0,
+        "token_reduction_vs_full_dump_pct": 88.55,
+        "total_context_tokens": 4688
+      },
+      "Full-Repo-Dump": {
+        "cross_repo_test_f1": 0.8542,
+        "cross_repo_test_precision": 0.75,
+        "cross_repo_test_recall": 1.0,
+        "harness_tax_ratio": 12.3263,
+        "harness_tax_reduction_vs_full_dump_pct": 0.0,
+        "mean_context_tokens": 10237.0,
+        "symbol_recall": 1.0,
+        "token_reduction_vs_full_dump_pct": 0.0,
+        "total_context_tokens": 40948
+      },
+      "Naive-Grep": {
+        "cross_repo_test_f1": 0.35,
+        "cross_repo_test_precision": 0.5,
+        "cross_repo_test_recall": 0.2708,
+        "harness_tax_ratio": 9.4567,
+        "harness_tax_reduction_vs_full_dump_pct": 23.28,
+        "mean_context_tokens": 7853.75,
+        "symbol_recall": 1.0,
+        "token_reduction_vs_full_dump_pct": 23.28,
+        "total_context_tokens": 31415
+      }
+    },
+    "summary": {
+      "code_graph_symbol_recall": 1.0,
+      "code_graph_test_precision": 1.0,
+      "code_graph_test_recall": 0.9375,
+      "delta_prefix_tokens": 0,
+      "full_dump_test_precision": 0.75,
+      "harness_tax_reduction_vs_full_dump_pct": 88.55,
+      "harness_tax_reduction_vs_naive_grep_pct": 85.08,
+      "naive_grep_test_precision": 0.5,
+      "naive_grep_test_recall": 0.2708,
+      "token_reduction_vs_full_dump_pct": 88.55,
+      "token_reduction_vs_naive_grep_pct": 85.08,
+      "zero_prefix_bloat_verified": true,
+      "zero_sqlite_wal_sidecars": true
+    },
+    "zero_prefix_bloat_verified": true
+  },
+  "refutation_distinct": true,
+  "refutation_run": {
+    "index_digest": "0cd112654c0be8a438e56e20c265edf243e9f57f75cacf0dcece20e536d052f5",
+    "report_digest": "14c4cf18b73de5c1508479b39ca87dd7f86b51334bad4cb15c36e6f7c9116d8b",
+    "seed": 1337,
+    "strategies": {
+      "CodeGraph-Budgeted-Slice": {
+        "cross_repo_test_f1": 0.9643,
+        "cross_repo_test_precision": 1.0,
+        "cross_repo_test_recall": 0.9375,
+        "harness_tax_ratio": 1.4112,
+        "harness_tax_reduction_vs_full_dump_pct": 90.56,
+        "mean_context_tokens": 1172.0,
+        "symbol_recall": 1.0,
+        "token_reduction_vs_full_dump_pct": 90.56,
+        "total_context_tokens": 4688
+      },
+      "Full-Repo-Dump": {
+        "cross_repo_test_f1": 0.8542,
+        "cross_repo_test_precision": 0.75,
+        "cross_repo_test_recall": 1.0,
+        "harness_tax_ratio": 14.944,
+        "harness_tax_reduction_vs_full_dump_pct": 0.0,
+        "mean_context_tokens": 12411.0,
+        "symbol_recall": 1.0,
+        "token_reduction_vs_full_dump_pct": 0.0,
+        "total_context_tokens": 49644
+      },
+      "Naive-Grep": {
+        "cross_repo_test_f1": 0.35,
+        "cross_repo_test_precision": 0.5,
+        "cross_repo_test_recall": 0.2708,
+        "harness_tax_ratio": 12.2101,
+        "harness_tax_reduction_vs_full_dump_pct": 18.29,
+        "mean_context_tokens": 10140.5,
+        "symbol_recall": 1.0,
+        "token_reduction_vs_full_dump_pct": 18.29,
+        "total_context_tokens": 40562
+      }
+    },
+    "summary": {
+      "code_graph_symbol_recall": 1.0,
+      "code_graph_test_precision": 1.0,
+      "code_graph_test_recall": 0.9375,
+      "delta_prefix_tokens": 0,
+      "full_dump_test_precision": 0.75,
+      "harness_tax_reduction_vs_full_dump_pct": 90.56,
+      "harness_tax_reduction_vs_naive_grep_pct": 88.44,
+      "naive_grep_test_precision": 0.5,
+      "naive_grep_test_recall": 0.2708,
+      "token_reduction_vs_full_dump_pct": 90.56,
+      "token_reduction_vs_naive_grep_pct": 88.44,
+      "zero_prefix_bloat_verified": true,
+      "zero_sqlite_wal_sidecars": true
+    }
+  },
+  "refutation_seed": 1337,
+  "report_digest": "c9dc890cd82b02d6e9ebe28b163ea792588328456cbbc64ac6bed5fcceb11ea7",
+  "report_sha256": "c9dc890cd82b02d6e9ebe28b163ea792588328456cbbc64ac6bed5fcceb11ea7",
+  "repos": [
+    "core-lib",
+    "api-gateway",
+    "worker-rs"
+  ],
+  "schema_version": "code_graph_benchmark.v1",
+  "seed": 42
+}

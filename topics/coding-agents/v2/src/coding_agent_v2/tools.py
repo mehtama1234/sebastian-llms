@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 import re
 from pathlib import Path
-from typing import Any, Callable
+from typing import TYPE_CHECKING, Any, Callable
 
 from .guardrails import (
     DEFAULT_PROTECTED_PATHS,
@@ -33,6 +33,9 @@ from .prompting import estimate_tokens
 from .sandbox import SubprocessSandbox
 from .shared_bus import SharedArtifactBus
 from .skills import SkillRegistry
+
+if TYPE_CHECKING:
+    from .code_graph import CodeGraphEngine
 
 ToolHandler = Callable[[ToolCall], ToolResult]
 
@@ -68,6 +71,8 @@ class ToolRegistry:
         shared_bus: SharedArtifactBus | None = None,
         worker_id: str = "main",
         enable_prompt_injection_guard: bool | None = None,
+        code_graph: CodeGraphEngine | None = None,
+        expose_code_graph_tool: bool = True,
     ) -> None:
         if mode not in ("build", "plan", "freehand"):
             raise ValueError(
@@ -109,6 +114,8 @@ class ToolRegistry:
             if enable_prompt_injection_guard is not None
             else (policy_envelope is not None)
         )
+        self.code_graph = code_graph
+        self.expose_code_graph_tool = bool(expose_code_graph_tool)
         self._untrusted_injection_detected: list[str] = []
         self._injection_sources: list[str] = []
         self._specs: dict[str, ToolSpec] = {}
@@ -684,6 +691,27 @@ class ToolRegistry:
                     },
                 ),
                 self._handle_load_skill,
+            )
+        if self.code_graph is not None and self.expose_code_graph_tool:
+            self.register(
+                ToolSpec(
+                    name="query_code_graph",
+                    kind="read_only",
+                    description=(
+                        "Query the cross-repo semantic code graph for a token-budgeted "
+                        "impact slice with exact repo/file:line citations."
+                    ),
+                    parameters={
+                        "type": "object",
+                        "properties": {
+                            "symbol": {"type": "string"},
+                            "max_hops": {"type": "integer"},
+                            "token_budget": {"type": "integer"},
+                        },
+                        "required": ["symbol"],
+                    },
+                ),
+                self._handle_query_code_graph,
             )
 
     def _handle_read_file(self, call: ToolCall) -> ToolResult:
@@ -1287,3 +1315,76 @@ class ToolRegistry:
             output=body,
             metadata={"skill_name": call.target},
         )
+
+    def _handle_query_code_graph(self, call: ToolCall) -> ToolResult:
+        if self.code_graph is None:
+            return ToolResult(
+                tool_call_id=call.id,
+                tool_name=call.name,
+                ok=False,
+                summary="No CodeGraphEngine configured.",
+                blocked_reason="unknown_tool",
+            )
+        symbol = call.arguments.get("symbol")
+        if not isinstance(symbol, str) or not symbol.strip():
+            return ToolResult(
+                tool_call_id=call.id,
+                tool_name=call.name,
+                ok=False,
+                summary="Missing required string argument 'symbol'",
+                blocked_reason="bad_arguments",
+            )
+        raw_hops = call.arguments.get("max_hops", 2)
+        if not isinstance(raw_hops, int) or isinstance(raw_hops, bool):
+            return ToolResult(
+                tool_call_id=call.id,
+                tool_name=call.name,
+                ok=False,
+                summary="Argument 'max_hops' must be an integer.",
+                blocked_reason="bad_arguments",
+            )
+        max_hops = max(0, min(5, raw_hops))
+
+        default_budget = (
+            min(1200, self.output_capper.max_tokens)
+            if self.output_capper is not None
+            else 1200
+        )
+        raw_budget = call.arguments.get("token_budget", default_budget)
+        if not isinstance(raw_budget, int) or isinstance(raw_budget, bool) or raw_budget <= 0:
+            return ToolResult(
+                tool_call_id=call.id,
+                tool_name=call.name,
+                ok=False,
+                summary="Argument 'token_budget' must be a positive integer.",
+                blocked_reason="bad_arguments",
+            )
+        token_budget = min(raw_budget, default_budget) if self.output_capper is not None else raw_budget
+
+        call.target = symbol.strip()
+        impact = self.code_graph.query_impact_slice(
+            call.target,
+            max_hops=max_hops,
+            token_budget=token_budget,
+            output_capper=self.output_capper,
+            policy_envelope=self.policy_envelope,
+        )
+        return ToolResult(
+            tool_call_id=call.id,
+            tool_name=call.name,
+            ok=True,
+            summary=(
+                f"CodeGraph slice for '{call.target}': {len(impact.items)} items across "
+                f"{len(impact.cross_repo_repos)} repos ({impact.estimated_tokens} tokens)"
+            ),
+            output=impact.rendered_context,
+            metadata={
+                "index_sha256": impact.index_sha256,
+                "items_count": len(impact.items),
+                "test_citations": list(impact.test_citations),
+                "cross_repo_repos": list(impact.cross_repo_repos),
+                "estimated_tokens": impact.estimated_tokens,
+                "truncated_by_budget": impact.truncated_by_budget,
+            },
+        )
+

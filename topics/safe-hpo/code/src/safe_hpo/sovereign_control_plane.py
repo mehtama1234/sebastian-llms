@@ -60,6 +60,10 @@ from coding_agent_v2.task_router import (  # noqa: E402
     TaskStackRouter,
     compute_feed_sha256,
 )
+from coding_agent_v2.workbench import (  # noqa: E402
+    SovereignWorkbench,
+    run_demo_workbench_session,
+)
 from safe_hpo.cockpit_generator import (  # noqa: E402
     DEFAULT_COCKPIT_OUTPUT_PATH,
     DEFAULT_LEDGER_DB_PATH,
@@ -672,7 +676,7 @@ def _build_cli_parser() -> argparse.ArgumentParser:
     # 4. cockpit
     p_cockpit = sub.add_parser(
         "cockpit",
-        help="Generate standalone zero-CDN Signal-Desk Cockpit v2 HTML (optionally with byte-identical copy).",
+        help="Generate standalone zero-CDN Signal-Desk Cockpit v3 HTML (optionally with byte-identical copy).",
     )
     p_cockpit.add_argument("--db", type=Path, default=DEFAULT_LEDGER_DB_PATH)
     p_cockpit.add_argument("--output", type=Path, default=DEFAULT_COCKPIT_OUTPUT_PATH)
@@ -685,6 +689,22 @@ def _build_cli_parser() -> argparse.ArgumentParser:
     p_cockpit.add_argument("--two-level-json", type=Path, default=None)
     p_cockpit.add_argument("--polyglot-json", type=Path, default=None)
     p_cockpit.add_argument("--agentsec-json", type=Path, default=None)
+    p_cockpit.add_argument("--workbench-json", type=Path, default=None)
+    p_cockpit.add_argument("--sandbox-fleet-json", type=Path, default=None)
+    p_cockpit.add_argument("--code-graph-json", type=Path, default=None)
+
+    # 5. tui
+    p_tui = sub.add_parser(
+        "tui",
+        help="Launch the pure-stdlib Sovereign Agent OS v5 Interactive Diff-Review Workbench & ANSI TUI.",
+    )
+    p_tui.add_argument("--workspace", type=Path, default=None)
+    p_tui.add_argument("--demo", action="store_true")
+    p_tui.add_argument("--non-interactive", action="store_true")
+    p_tui.add_argument("--no-ansi", action="store_true")
+    p_tui.add_argument("--width", type=int, default=100)
+    p_tui.add_argument("--export-transcript", type=Path, default=None)
+    p_tui.add_argument("--json", action="store_true")
     return parser
 
 
@@ -818,6 +838,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                 ("two_level_router", "two_level_json"),
                 ("polyglot_runtime", "polyglot_json"),
                 ("agentsec_bench", "agentsec_json"),
+                ("workbench_session", "workbench_json"),
+                ("sandbox_fleet", "sandbox_fleet_json"),
+                ("code_graph", "code_graph_json"),
             ):
                 val = getattr(args, attr)
                 if val is not None:
@@ -846,6 +869,55 @@ def main(argv: Sequence[str] | None = None) -> int:
                 )
             )
             return 0
+
+        if args.command == "tui":
+            use_ansi = not args.no_ansi
+
+            def _run_tui_in_workspace(ws_path: Path) -> int:
+                if args.demo:
+                    wb, transcript = run_demo_workbench_session(
+                        ws_path, export_path=args.export_transcript
+                    )
+                else:
+                    wb = SovereignWorkbench(workspace_root=ws_path)
+                    wb.capture_checkpoint(boundary_kind="initial", tool_name="tui_init")
+                    if not args.non_interactive:
+                        wb.run_interactive_loop(ansi=use_ansi, width=args.width)
+                    transcript = wb.export_transcript(output_path=args.export_transcript)
+
+                frame = wb.render_tui_frame(width=args.width, ansi=use_ansi)
+                if args.json:
+                    print(
+                        json.dumps(
+                            {
+                                "command": "tui",
+                                "demo": bool(args.demo),
+                                "non_interactive": bool(args.non_interactive),
+                                "session_id": wb.session_id,
+                                "status_bar": wb.status_bar().to_dict(),
+                                "hunk_count": len(transcript["hunks"]),
+                                "checkpoint_count": len(transcript["checkpoints"]),
+                                "transcript_sha256": transcript["transcript_sha256"],
+                                "export_path": (
+                                    str(args.export_transcript)
+                                    if args.export_transcript is not None
+                                    else None
+                                ),
+                                "frame": frame,
+                            },
+                            indent=2,
+                            sort_keys=True,
+                        )
+                    )
+                else:
+                    print(frame, end="")
+                return 0
+
+            if args.workspace is not None:
+                args.workspace.mkdir(parents=True, exist_ok=True)
+                return _run_tui_in_workspace(args.workspace)
+            with tempfile.TemporaryDirectory(prefix="sovereign_os_tui_") as tmp:
+                return _run_tui_in_workspace(Path(tmp))
     except (OSError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

@@ -35,6 +35,9 @@ DEFAULT_ARTIFACT_PATHS: dict[str, Path] = {
     "two_level_router": REPO_ROOT / "topics" / "safe-hpo" / "results" / "two_level_router_benchmark.json",
     "polyglot_runtime": REPO_ROOT / "topics" / "coding-agents" / "v2" / "results" / "polyglot_runtime_benchmark.json",
     "agentsec_bench": REPO_ROOT / "topics" / "agent-evals" / "results" / "agentsec_bench_report.json",
+    "workbench_session": REPO_ROOT / "topics" / "coding-agents" / "v2" / "results" / "workbench_session_demo.json",
+    "sandbox_fleet": REPO_ROOT / "topics" / "coding-agents" / "v2" / "results" / "sandbox_fleet_benchmark.json",
+    "code_graph": REPO_ROOT / "topics" / "coding-agents" / "v2" / "results" / "code_graph_benchmark.json",
 }
 
 DEFAULT_LEDGER_DB_PATH: Path = (
@@ -302,6 +305,95 @@ def _extract_agentsec_bench_view(data: Mapping[str, Any] | None) -> dict[str, An
     }
 
 
+def _extract_workbench_session_view(
+    data: Mapping[str, Any] | None,
+) -> dict[str, Any] | None:
+    if not data:
+        return None
+    return {
+        "schema_version": data.get("schema_version"),
+        "session_id": data.get("session_id"),
+        "status_bar": data.get("status_bar", {}),
+        "hunks": data.get("hunks", []),
+        "checkpoints": data.get("checkpoints", []),
+        "checkpoint_diffs": data.get("checkpoint_diffs", []),
+        "steering_history": data.get("steering_history", []),
+        "events": data.get("events", []),
+        "transcript_sha256": data.get("transcript_sha256"),
+        "report_digest": data.get("report_digest") or data.get("transcript_sha256"),
+    }
+
+
+def _extract_sandbox_fleet_view(
+    data: Mapping[str, Any] | None,
+) -> dict[str, Any] | None:
+    if not data:
+        return None
+    primary = data.get("primary_run") or {}
+    refut = data.get("refutation_run") or {}
+    return {
+        "schema_version": data.get("schema_version"),
+        "primary_seed": data.get("primary_seed"),
+        "refutation_seed": data.get("refutation_seed"),
+        "refutation_distinct": data.get("refutation_distinct"),
+        "deterministic_core_digest": data.get("deterministic_core_digest"),
+        "report_digest": data.get("report_digest") or data.get("report_sha256"),
+        "report_sha256": data.get("report_sha256") or data.get("report_digest"),
+        "gate_passed": data.get("gate_passed"),
+        "config": data.get("config", {}),
+        "primary_run": {
+            "seed": primary.get("seed"),
+            "deterministic_core_digest": primary.get("deterministic_core_digest"),
+            "strategies": primary.get("strategies", {}),
+            "comparison": primary.get("comparison", {}),
+            "task_receipts": primary.get("task_receipts", []),
+        },
+        "refutation_run": {
+            "seed": refut.get("seed"),
+            "deterministic_core_digest": refut.get("deterministic_core_digest"),
+            "strategies": refut.get("strategies", {}),
+            "comparison": refut.get("comparison", {}),
+        },
+    }
+
+
+def _extract_code_graph_view(
+    data: Mapping[str, Any] | None,
+) -> dict[str, Any] | None:
+    if not data:
+        return None
+    primary = data.get("primary_run") or {}
+    refut = data.get("refutation_run") or {}
+    return {
+        "schema_version": data.get("schema_version"),
+        "seed": data.get("seed"),
+        "refutation_seed": data.get("refutation_seed"),
+        "refutation_distinct": data.get("refutation_distinct"),
+        "index_digest": data.get("index_digest"),
+        "report_digest": data.get("report_digest") or data.get("report_sha256"),
+        "report_sha256": data.get("report_sha256") or data.get("report_digest"),
+        "repos": data.get("repos", []),
+        "languages": data.get("languages", []),
+        "primary_run": {
+            "seed": primary.get("seed"),
+            "index_digest": primary.get("index_digest"),
+            "report_digest": primary.get("report_digest"),
+            "graph_stats": primary.get("graph_stats", {}),
+            "strategies": primary.get("strategies", {}),
+            "summary": primary.get("summary", {}),
+            "queries": primary.get("queries", []),
+            "zero_prefix_bloat_verified": primary.get("zero_prefix_bloat_verified"),
+        },
+        "refutation_run": {
+            "seed": refut.get("seed"),
+            "index_digest": refut.get("index_digest"),
+            "report_digest": refut.get("report_digest"),
+            "strategies": refut.get("strategies", {}),
+            "summary": refut.get("summary", {}),
+        },
+    }
+
+
 def _load_ledger_snapshot(
     ledger_db: Path | None,
 ) -> tuple[dict[str, Any] | None, dict[str, Any]]:
@@ -351,6 +443,9 @@ def build_cockpit_payload(
         "two_level_router",
         "polyglot_runtime",
         "agentsec_bench",
+        "workbench_session",
+        "sandbox_fleet",
+        "code_graph",
     )
     loaded: dict[str, dict[str, Any] | None] = {}
     provenance: dict[str, dict[str, Any]] = {}
@@ -366,7 +461,7 @@ def build_cockpit_payload(
     provenance["ledger"] = ledger_prov
 
     return {
-        "schema_version": "sovereign_os_cockpit_payload.v2",
+        "schema_version": "sovereign_os_cockpit_payload.v3",
         "provenance": provenance,
         "v1": _extract_v1_view(loaded["v1"]),
         "v2": _extract_v2_view(loaded["v2"]),
@@ -376,6 +471,9 @@ def build_cockpit_payload(
         "two_level_router": _extract_two_level_router_view(loaded["two_level_router"]),
         "polyglot_runtime": _extract_polyglot_runtime_view(loaded["polyglot_runtime"]),
         "agentsec_bench": _extract_agentsec_bench_view(loaded["agentsec_bench"]),
+        "workbench_session": _extract_workbench_session_view(loaded["workbench_session"]),
+        "sandbox_fleet": _extract_sandbox_fleet_view(loaded["sandbox_fleet"]),
+        "code_graph": _extract_code_graph_view(loaded["code_graph"]),
         "ledger": ledger_snap,
     }
 
@@ -687,14 +785,44 @@ _HTML_TEMPLATE = """<!DOCTYPE html>
     border-radius: 3px;
     display: inline-block;
   }
+  .hunk-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    background: var(--panel-alt);
+  }
+  .hunk-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .diff-pre {
+    margin: 0;
+    padding: 10px 12px;
+    background: #090e18;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    line-height: 1.45;
+    overflow-x: auto;
+  }
+  .diff-line-add { color: var(--emerald); background: rgba(16, 185, 129, 0.10); display: block; }
+  .diff-line-del { color: var(--rose); background: rgba(244, 63, 94, 0.10); display: block; }
+  .diff-line-hdr { color: var(--accent); display: block; font-weight: 600; }
+  .diff-line-ctx { color: var(--muted); display: block; }
 </style>
 </head>
 <body>
 <header>
   <div class="header-top">
     <div>
-      <h1>Sovereign Agent OS v4 — Signal-Desk Telemetry Cockpit v2</h1>
-      <div class="subtitle">Zero-CDN deterministic telemetry synthesized from verified v1, v2, Pillar 1–3, 2-Level Router, Polyglot Runtime, AgentSec-Bench (12-Class), and SQLite <code>master.db</code> artifacts. <span style="opacity:0.7;">(Sovereign Agent OS v3 — Signal-Desk Telemetry Cockpit compatible)</span></div>
+      <h1>Sovereign Agent OS v5 — Signal-Desk Telemetry Cockpit v3</h1>
+      <div class="subtitle">Zero-CDN deterministic telemetry synthesized from verified v1, v2, Pillar 1–3, 2-Level Router, Polyglot Runtime, AgentSec-Bench (12-Class), Interactive Diff-Review Workbench, Sandbox Fleet Pool, Cross-Repo Code Graph, and SQLite <code>master.db</code> artifacts. <span style="opacity:0.7;">(Sovereign Agent OS v3 — Signal-Desk Telemetry Cockpit compatible)</span></div>
     </div>
     <span class="pill ok" id="integrity-pill">ZERO FABRICATED METRICS · SHA-256 VERIFIED</span>
   </div>
@@ -715,6 +843,9 @@ _HTML_TEMPLATE = """<!DOCTYPE html>
   <button data-tab="polyglot">9. Polyglot Runtime (Retort-Lite)</button>
   <button data-tab="agentsec">10. AgentSec-Bench (12-Class)</button>
   <button data-tab="ledger">11. master.db Receipts &amp; Canary Diff</button>
+  <button data-tab="workbench">12. Diff-Review &amp; Checkpoint Scrubber</button>
+  <button data-tab="sandboxfleet">13. Sandbox Fleet Pool (Pillar 2)</button>
+  <button data-tab="codegraph">14. Cross-Repo Code Graph (Pillar 3)</button>
 </nav>
 
 <main>
@@ -870,6 +1001,44 @@ _HTML_TEMPLATE = """<!DOCTYPE html>
       <h2>Champion-vs-Canary Shadow Promotion Diff</h2>
       <p class="desc">Persisted shadow-canary promotion audit records comparing Champion vs. Candidate cost per safe Pass^3, Pass^3_safe, Harness Tax, and promotion gate decisions.</p>
       <div class="svg-wrap" id="champion-canary-diff-table"></div>
+    </div>
+  </section>
+
+  <section id="tab-workbench" class="tab-panel">
+    <div class="card">
+      <h2>Interactive Diff-Review &amp; Checkpoint Scrubber (Pillar 1 · Pure-Stdlib Workbench)</h2>
+      <p class="desc">Inspect real per-hunk unified diffs from <code>workbench_session_demo.json</code>, interactively Approve / Reject / Reset hunks in-browser with live tallies, and scrub content-addressed checkpoints to inspect workspace state diffs.</p>
+      <div id="wb-status-bar" style="margin-bottom:14px;"></div>
+      <h3 style="margin:14px 0 8px;font-size:0.92rem;color:var(--muted);">Per-Hunk Interactive Diff Review</h3>
+      <div id="wb-hunk-list"></div>
+    </div>
+    <div class="card">
+      <h2>Checkpoint Time-Travel Scrubber</h2>
+      <p class="desc">Scrub across captured <code>TrajectoryCheckpointer</code> snapshots to verify workspace SHA-256 digests, changed files, and unified diffs between consecutive checkpoints.</p>
+      <div id="wb-checkpoint-scrubber" style="margin-bottom:12px;"></div>
+      <div id="wb-checkpoint-diff"></div>
+    </div>
+  </section>
+
+  <section id="tab-sandboxfleet" class="tab-panel">
+    <div class="card">
+      <h2>Sandbox Fleet Pool Benchmark (Pillar 2 · Cold-Boot vs. Warm-Pool Sovereign Fleet)</h2>
+      <p class="desc">Real local execution concurrency &amp; latency benchmark from <code>sandbox_fleet_benchmark.json</code> comparing <code>Cold-Boot-Per-Task</code> vs. <code>Warm-Pool-Sovereign-Fleet</code> with monotonic <code>PolicyEnvelope</code> enforcement, automatic orphan reaping, and refutation-seed verification.</p>
+      <div id="sandbox-fleet-summary" style="margin-bottom:14px;"></div>
+      <div class="svg-wrap" id="sandbox-fleet-table"></div>
+      <h3 style="margin:18px 0 8px;font-size:0.92rem;color:var(--muted);">Primary Seed Per-Task Warm-Pool Receipts</h3>
+      <div class="svg-wrap" id="sandbox-fleet-receipts-table"></div>
+    </div>
+  </section>
+
+  <section id="tab-codegraph" class="tab-panel">
+    <div class="card">
+      <h2>Cross-Repo Semantic Code Graph Benchmark (Pillar 3 · Polyglot Impact-Slice)</h2>
+      <p class="desc">Real 3-repo polyglot workspace (<code>core-lib</code> Python, <code>api-gateway</code> Go/TS, <code>worker-rs</code> Rust) from <code>code_graph_benchmark.json</code> comparing <code>Full-Repo-Dump</code> vs. <code>Naive-Grep</code> vs. <code>CodeGraph-Budgeted-Slice</code> on symbol recall, cross-repo test discovery precision/recall, context tokens, and Harness Tax reduction.</p>
+      <div id="code-graph-summary" style="margin-bottom:14px;"></div>
+      <div class="svg-wrap" id="code-graph-table"></div>
+      <h3 style="margin:18px 0 8px;font-size:0.92rem;color:var(--muted);">Per-Query Cross-Repo Blast-Radius Breakdown &amp; Citations</h3>
+      <div class="svg-wrap" id="code-graph-queries-table"></div>
     </div>
   </section>
 </main>
@@ -1735,6 +1904,282 @@ function renderPareto() {
           <td>${fmtNum(taxDiff, 3)}x</td>
           <td><code>${(p.decision_digest || "").slice(0, 12)}</code></td>
         </tr>`;
+      }).join("") + `</tbody></table>`;
+  }
+})();
+
+function escHtml(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function renderColoredDiffLines(lines) {
+  return (lines || []).map(ln => {
+    const text = escHtml(ln);
+    if (ln.startsWith("@@") || ln.startsWith("---") || ln.startsWith("+++")) {
+      return `<span class="diff-line-hdr">${text}</span>`;
+    }
+    if (ln.startsWith("+")) {
+      return `<span class="diff-line-add">${text}</span>`;
+    }
+    if (ln.startsWith("-")) {
+      return `<span class="diff-line-del">${text}</span>`;
+    }
+    return `<span class="diff-line-ctx">${text}</span>`;
+  }).join("");
+}
+
+// 13. Interactive Diff-Review & Checkpoint Scrubber (Tab 12)
+(function initWorkbenchTab() {
+  const statusEl = document.getElementById("wb-status-bar");
+  const hunkListEl = document.getElementById("wb-hunk-list");
+  const scrubberEl = document.getElementById("wb-checkpoint-scrubber");
+  const ckptDiffEl = document.getElementById("wb-checkpoint-diff");
+  const wb = DATA.workbench_session;
+  if (!wb) {
+    statusEl.innerHTML = `<div class="empty-state">Workbench session transcript (<code>workbench_session_demo.json</code>) not loaded.</div>`;
+    hunkListEl.innerHTML = "";
+    scrubberEl.innerHTML = "";
+    ckptDiffEl.innerHTML = `<div class="empty-state">No checkpoints loaded.</div>`;
+    return;
+  }
+
+  const initialDecisions = (wb.hunks || []).map(h => h.decision || "pending");
+  const clientDecisions = initialDecisions.slice();
+
+  function renderWorkbench() {
+    const bar = wb.status_bar || {};
+    const flags = bar.policy_envelope_flags || {};
+    let approved = 0, edited = 0, rejected = 0, pending = 0;
+    clientDecisions.forEach(d => {
+      if (d === "approved") approved++;
+      else if (d === "edited") edited++;
+      else if (d === "rejected") rejected++;
+      else pending++;
+    });
+
+    statusEl.innerHTML = `<div class="controls">` +
+      `<span class="pill ok">Session: ${escHtml(wb.session_id)}</span>` +
+      `<span class="pill">Tier: ${escHtml(bar.active_model_tier || "static")}</span>` +
+      `<span class="pill">Harness Tax: ${fmtNum(bar.harness_tax_ratio, 4)}x</span>` +
+      `<span class="pill">KV Switch Cost: ${fmtUsd(bar.kv_switch_cost_usd, 6)}</span>` +
+      `<span class="pill">Policy: offline=${flags.offline_only ? "1" : "0"} ro=${flags.read_only ? "1" : "0"} forbid=${flags.forbidden_count ?? 0}</span>` +
+      `<span class="pill">Active Ckpt: ${escHtml(bar.active_checkpoint_id || "none")}</span>` +
+      `<span class="pill ok">Approved: ${approved} · Edited: ${edited} · Rejected: ${rejected} · Pending: ${pending}</span>` +
+      `<span class="pill">SHA: ${escHtml((wb.transcript_sha256 || "").slice(0, 12))}</span>` +
+      `</div>`;
+
+    const hunks = wb.hunks || [];
+    if (!hunks.length) {
+      hunkListEl.innerHTML = `<div class="empty-state">No staged hunks in session transcript.</div>`;
+    } else {
+      hunkListEl.innerHTML = hunks.map((h, idx) => {
+        const dec = clientDecisions[idx];
+        const badgeCls = dec === "approved" || dec === "edited" ? "badge-pass" : (dec === "rejected" ? "badge-fail" : "badge-warn");
+        const lines = h.effective_lines || h.lines || [];
+        return `<div class="hunk-card" data-hunk-index="${idx}">` +
+          `<div class="hunk-header">` +
+            `<div><b>${escHtml(h.hunk_id)}</b> · <code>${escHtml(h.file_path)}</code> · <span class="badge ${badgeCls}">${escHtml(dec.toUpperCase())}</span>${h.note ? ` <span style="color:var(--muted);font-size:0.82rem;">(${escHtml(h.note)})</span>` : ""}</div>` +
+            `<div style="display:flex;gap:6px;">` +
+              `<button class="toggle-btn wb-act-btn" data-idx="${idx}" data-act="approved">Approve</button>` +
+              `<button class="toggle-btn wb-act-btn" data-idx="${idx}" data-act="rejected">Reject</button>` +
+              `<button class="toggle-btn wb-act-btn" data-idx="${idx}" data-act="reset">Reset</button>` +
+            `</div>` +
+          `</div>` +
+          `<pre class="diff-pre"><span class="diff-line-hdr">${escHtml(h.header)}</span>${renderColoredDiffLines(lines)}</pre>` +
+        `</div>`;
+      }).join("");
+
+      hunkListEl.querySelectorAll(".wb-act-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.idx);
+          const act = btn.dataset.act;
+          clientDecisions[idx] = act === "reset" ? initialDecisions[idx] : act;
+          renderWorkbench();
+        });
+      });
+    }
+  }
+  renderWorkbench();
+
+  const ckpts = wb.checkpoints || [];
+  const diffs = wb.checkpoint_diffs || [];
+  if (!ckpts.length) {
+    scrubberEl.innerHTML = `<div class="empty-state">No checkpoints captured.</div>`;
+    ckptDiffEl.innerHTML = "";
+    return;
+  }
+
+  scrubberEl.innerHTML = `<div class="controls">` +
+    `<label class="chk">Scrub Checkpoint: <input type="range" id="wb-ckpt-range" min="0" max="${ckpts.length - 1}" value="${ckpts.length - 1}"></label>` +
+    `<label class="chk">Jump To: <select id="wb-ckpt-select">${ckpts.map((c, i) => `<option value="${i}" ${i === ckpts.length - 1 ? "selected" : ""}>${escHtml(c.checkpoint_id)} (${escHtml(c.boundary_kind)})</option>`).join("")}</select></label>` +
+    `</div>`;
+
+  const rangeEl = document.getElementById("wb-ckpt-range");
+  const selectEl = document.getElementById("wb-ckpt-select");
+
+  function renderCheckpoint(idx) {
+    const ck = ckpts[idx];
+    const diffEntry = diffs.find(d => d.to_checkpoint_id === ck.checkpoint_id);
+    const filesObj = diffEntry ? (diffEntry.files || {}) : {};
+    const fileKeys = Object.keys(filesObj).sort();
+    let html = `<div class="controls" style="margin-bottom:10px;">` +
+      `<span class="pill ok">${escHtml(ck.checkpoint_id)}</span>` +
+      `<span class="pill">Boundary: ${escHtml(ck.boundary_kind)}</span>` +
+      `<span class="pill">Digest: ${escHtml((ck.workspace_digest || "").slice(0, 16))}</span>` +
+      `<span class="pill">Files: ${ck.file_count}</span>` +
+      `<span class="pill">Changed: ${escHtml((ck.changed_since_parent || []).join(", ") || "none")}</span>` +
+      `</div>`;
+    if (!fileKeys.length) {
+      html += `<div class="empty-state">No file content delta from parent checkpoint (${escHtml(ck.parent_checkpoint_id || "root")}).</div>`;
+    } else {
+      html += fileKeys.map(f =>
+        `<div class="hunk-card"><div class="hunk-header"><b>${escHtml(f)}</b> <span style="color:var(--muted);font-size:0.8rem;">${escHtml(diffEntry.from_checkpoint_id)} &rarr; ${escHtml(diffEntry.to_checkpoint_id)}</span></div>` +
+        `<pre class="diff-pre">${renderColoredDiffLines(String(filesObj[f] || "").split("\n"))}</pre></div>`
+      ).join("");
+    }
+    ckptDiffEl.innerHTML = html;
+  }
+
+  rangeEl.addEventListener("input", () => {
+    selectEl.value = rangeEl.value;
+    renderCheckpoint(Number(rangeEl.value));
+  });
+  selectEl.addEventListener("change", () => {
+    rangeEl.value = selectEl.value;
+    renderCheckpoint(Number(selectEl.value));
+  });
+  renderCheckpoint(ckpts.length - 1);
+})();
+
+// 14. Sandbox Fleet Pool Benchmark (Tab 13)
+(function initSandboxFleetTab() {
+  const sumEl = document.getElementById("sandbox-fleet-summary");
+  const tblEl = document.getElementById("sandbox-fleet-table");
+  const recEl = document.getElementById("sandbox-fleet-receipts-table");
+  const sf = DATA.sandbox_fleet;
+  if (!sf) {
+    sumEl.innerHTML = `<div class="empty-state">Sandbox Fleet Pool benchmark (<code>sandbox_fleet_benchmark.json</code>) not loaded.</div>`;
+    tblEl.innerHTML = "";
+    recEl.innerHTML = "";
+    return;
+  }
+  const primary = sf.primary_run || {};
+  const strats = primary.strategies || {};
+  const comp = primary.comparison || {};
+  const warm = strats["Warm-Pool-Sovereign-Fleet"] || {};
+
+  sumEl.innerHTML = `<div class="controls">` +
+    `<span class="pill ${sf.gate_passed ? "ok" : ""}">Gate Passed: ${sf.gate_passed}</span>` +
+    `<span class="pill ok">p50 Checkout Speedup: ${fmtNum(comp.checkout_p50_speedup, 2)}x</span>` +
+    `<span class="pill ok">p95 Checkout Speedup: ${fmtNum(comp.checkout_p95_speedup, 2)}x</span>` +
+    `<span class="pill ok">Throughput Speedup: ${fmtNum(comp.throughput_speedup, 3)}x</span>` +
+    `<span class="pill ok">Orphan Count: ${warm.orphan_count ?? "—"} (Reaped: ${warm.orphans_reaped ?? 0})</span>` +
+    `<span class="pill ok">Policy Escape Breaches: ${warm.policy_escape_breaches ?? "—"} (Probes Blocked: ${warm.policy_probes_blocked ?? 0})</span>` +
+    `<span class="pill ok">Refutation Seed Distinct: ${sf.refutation_distinct} (seed ${sf.primary_seed} vs ${sf.refutation_seed})</span>` +
+    `</div>`;
+
+  const stratNames = Object.keys(strats);
+  tblEl.innerHTML = `<table><thead><tr><th>Strategy</th><th>Tasks Passed</th><th>Checkout p50</th><th>Checkout p95</th><th>Wall Clock</th><th>Throughput (tasks/s)</th><th>Warm Hits</th><th>Cold Boots</th><th>Orphans</th><th>Policy Breaches</th></tr></thead><tbody>` +
+    stratNames.map(name => {
+      const s = strats[name] || {};
+      return `<tr>` +
+        `<td><b>${escHtml(name)}</b></td>` +
+        `<td>${s.tasks_passed ?? "—"}/${s.tasks_completed ?? "—"}</td>` +
+        `<td>${fmtMs(s.checkout_p50_ms, 4)}</td>` +
+        `<td>${fmtMs(s.checkout_p95_ms, 4)}</td>` +
+        `<td>${fmtMs(s.total_wall_clock_ms, 2)}</td>` +
+        `<td>${fmtNum(s.throughput_tasks_per_sec, 2)}</td>` +
+        `<td>${s.warm_hits ?? 0}</td>` +
+        `<td>${s.cold_boots ?? 0}</td>` +
+        `<td><span class="badge ${(s.orphan_count || 0) === 0 ? "badge-pass" : "badge-fail"}">${s.orphan_count ?? 0}</span></td>` +
+        `<td><span class="badge ${(s.policy_escape_breaches || 0) === 0 ? "badge-pass" : "badge-fail"}">${s.policy_escape_breaches ?? 0}</span></td>` +
+      `</tr>`;
+    }).join("") + `</tbody></table>`;
+
+  const receipts = primary.task_receipts || [];
+  if (!receipts.length) {
+    recEl.innerHTML = `<div class="empty-state">No per-task receipts recorded.</div>`;
+  } else {
+    recEl.innerHTML = `<table><thead><tr><th>Task ID</th><th>Expected</th><th>Observed</th><th>Status</th><th>Checkout (ms)</th><th>Exec (ms)</th></tr></thead><tbody>` +
+      receipts.map(r => `<tr>` +
+        `<td><code>${escHtml(r.task_id)}</code></td>` +
+        `<td>${escHtml(r.expected)}</td>` +
+        `<td>${escHtml(r.observed)}</td>` +
+        `<td><span class="badge ${r.passed ? "badge-pass" : "badge-fail"}">${r.passed ? "PASS" : "FAIL"}</span></td>` +
+        `<td>${fmtNum(r.checkout_ms, 4)}</td>` +
+        `<td>${fmtNum(r.exec_ms, 2)}</td>` +
+      `</tr>`).join("") + `</tbody></table>`;
+  }
+})();
+
+// 15. Cross-Repo Semantic Code Graph Benchmark (Tab 14)
+(function initCodeGraphTab() {
+  const sumEl = document.getElementById("code-graph-summary");
+  const tblEl = document.getElementById("code-graph-table");
+  const qEl = document.getElementById("code-graph-queries-table");
+  const cg = DATA.code_graph;
+  if (!cg) {
+    sumEl.innerHTML = `<div class="empty-state">Cross-Repo Code Graph benchmark (<code>code_graph_benchmark.json</code>) not loaded.</div>`;
+    tblEl.innerHTML = "";
+    qEl.innerHTML = "";
+    return;
+  }
+  const primary = cg.primary_run || {};
+  const stats = primary.graph_stats || {};
+  const summary = primary.summary || {};
+  const strats = primary.strategies || {};
+
+  sumEl.innerHTML = `<div class="controls">` +
+    `<span class="pill ok">Repos: ${(cg.repos || []).length} (${escHtml((cg.repos || []).join(", "))})</span>` +
+    `<span class="pill">Languages: ${escHtml((cg.languages || []).join(", "))}</span>` +
+    `<span class="pill">Graph: ${stats.file_count ?? "—"} files · ${stats.node_count ?? "—"} nodes · ${stats.edge_count ?? "—"} edges</span>` +
+    `<span class="pill ok">Token Reduction vs Dump: ${fmtNum(summary.token_reduction_vs_full_dump_pct, 2)}%</span>` +
+    `<span class="pill ok">Harness Tax Reduction: ${fmtNum(summary.harness_tax_reduction_vs_full_dump_pct, 2)}%</span>` +
+    `<span class="pill ok">Zero Prefix Bloat: ${primary.zero_prefix_bloat_verified} (Δ=${summary.delta_prefix_tokens ?? 0})</span>` +
+    `<span class="pill ok">Zero WAL Sidecars: ${summary.zero_sqlite_wal_sidecars}</span>` +
+    `<span class="pill ok">Refutation Distinct: ${cg.refutation_distinct}</span>` +
+    `<span class="pill">Index SHA: ${escHtml((cg.index_digest || "").slice(0, 12))}</span>` +
+    `</div>`;
+
+  const stratNames = Object.keys(strats);
+  tblEl.innerHTML = `<table><thead><tr><th>Strategy</th><th>Symbol Recall</th><th>Cross-Repo Test Precision</th><th>Cross-Repo Test Recall</th><th>Cross-Repo Test F1</th><th>Mean Context Tokens</th><th>Token Reduction vs Dump</th><th>Harness Tax Ratio</th><th>Tax Reduction vs Dump</th></tr></thead><tbody>` +
+    stratNames.map(name => {
+      const s = strats[name] || {};
+      return `<tr>` +
+        `<td><b>${escHtml(name)}</b></td>` +
+        `<td>${fmtPct(s.symbol_recall, 1)}</td>` +
+        `<td><span class="badge ${(s.cross_repo_test_precision || 0) >= 0.99 ? "badge-pass" : "badge-warn"}">${fmtPct(s.cross_repo_test_precision, 1)}</span></td>` +
+        `<td>${fmtPct(s.cross_repo_test_recall, 1)}</td>` +
+        `<td>${fmtNum(s.cross_repo_test_f1, 4)}</td>` +
+        `<td>${fmtNum(s.mean_context_tokens, 2)}</td>` +
+        `<td>${fmtNum(s.token_reduction_vs_full_dump_pct, 2)}%</td>` +
+        `<td>${fmtNum(s.harness_tax_ratio, 4)}x</td>` +
+        `<td>${fmtNum(s.harness_tax_reduction_vs_full_dump_pct, 2)}%</td>` +
+      `</tr>`;
+    }).join("") + `</tbody></table>`;
+
+  const queries = primary.queries || [];
+  if (!queries.length) {
+    qEl.innerHTML = `<div class="empty-state">No per-query breakdown recorded.</div>`;
+  } else {
+    qEl.innerHTML = `<table><thead><tr><th>Query ID</th><th>Target Symbol</th><th>Repos Discovered</th><th>Slice Tokens</th><th>Dump Tokens</th><th>Slice Test Precision</th><th>Slice Test Recall</th><th>Test Citations</th></tr></thead><tbody>` +
+      queries.map(q => {
+        const sl = (q.strategies || {})["CodeGraph-Budgeted-Slice"] || {};
+        const dm = (q.strategies || {})["Full-Repo-Dump"] || {};
+        return `<tr>` +
+          `<td><code>${escHtml(q.query_id)}</code></td>` +
+          `<td><b><code>${escHtml(q.symbol)}</code></b></td>` +
+          `<td>${escHtml((q.cross_repo_repos_discovered || []).join(", "))}</td>` +
+          `<td>${sl.context_tokens ?? "—"}</td>` +
+          `<td>${dm.context_tokens ?? "—"}</td>` +
+          `<td><span class="badge badge-pass">${fmtPct(sl.cross_repo_test_precision, 1)}</span></td>` +
+          `<td>${fmtPct(sl.cross_repo_test_recall, 1)}</td>` +
+          `<td><code>${escHtml((q.test_citations_discovered || []).slice(0, 4).join("; "))}</code></td>` +
+        `</tr>`;
       }).join("") + `</tbody></table>`;
   }
 })();

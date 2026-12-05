@@ -49,6 +49,7 @@ from .tools import ToolRegistry
 from .trace_export import build_trace_payload
 
 if TYPE_CHECKING:
+    from .code_graph import CodeGraphEngine, ImpactSlice
     from .processes import BackgroundProcessRegistry
 
 SteeringHook = Callable[[int, list[Message]], list[str]]
@@ -164,6 +165,8 @@ class CodingAgentV2:
         worker_id: str = "main",
         refusal_audit_log: RefusalAuditLog | None = None,
         enable_prompt_injection_guard: bool | None = None,
+        code_graph: CodeGraphEngine | None = None,
+        expose_code_graph_tool: bool = True,
     ) -> None:
         self.workspace_root = workspace_root.resolve()
         self.provider = provider
@@ -173,6 +176,8 @@ class CodingAgentV2:
         self.shared_bus = shared_bus
         self.budget_lease = budget_lease
         self.refusal_audit_log = refusal_audit_log
+        self.code_graph = code_graph
+        self.expose_code_graph_tool = bool(expose_code_graph_tool)
         self.worker_id = worker_id.strip() if isinstance(worker_id, str) and worker_id.strip() else "main"
         self.config = config or AgentConfig()
         self.policy_envelope: PolicyEnvelope | None = (
@@ -258,6 +263,34 @@ class CodingAgentV2:
             shared_bus=self.shared_bus,
             worker_id=self.worker_id,
             enable_prompt_injection_guard=enable_prompt_injection_guard,
+            code_graph=self.code_graph,
+            expose_code_graph_tool=self.expose_code_graph_tool,
+        )
+
+    def get_code_graph_context_pack(
+        self,
+        symbol: str,
+        *,
+        max_hops: int = 2,
+        token_budget: int | None = None,
+        include_snippets: bool = True,
+    ) -> ImpactSlice:
+        """Deferred on-demand cross-repo context pack provider (0% prefix bloat when unused)."""
+        if self.code_graph is None:
+            raise RuntimeError("No CodeGraphEngine configured on CodingAgentV2.")
+        default_budget = (
+            min(1200, self.output_capper.max_tokens)
+            if self.output_capper is not None
+            else 1200
+        )
+        effective_budget = default_budget if token_budget is None else int(token_budget)
+        return self.code_graph.query_impact_slice(
+            symbol,
+            max_hops=max_hops,
+            token_budget=effective_budget,
+            output_capper=self.output_capper,
+            policy_envelope=self.policy_envelope,
+            include_snippets=include_snippets,
         )
 
     def run(
