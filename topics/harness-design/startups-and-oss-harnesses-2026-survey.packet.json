@@ -1,0 +1,112 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "landscape_survey:startups-and-oss-agent-harnesses-2026",
+  "kind": "landscape_survey",
+  "domain_id": "agent-harness-design",
+  "title": "Across 2026 startups and open-source agent harnesses, what is each category actually trying to solve—and what gap does Sovereign Agent OS v4 close?",
+  "question_and_purpose": "Why has the 2026 agent harness market fractured into five distinct startup and open-source architectures—commercial IDE/delegation platforms, first-party model-lab CLIs, minimal 4-tool loops, always-on personal/memory harnesses, and routing/eval layers—and how does our Sovereign Agent OS v1–v4 extend and unify them without inheriting their Harness Tax or safety gaps?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "shell",
+    "model",
+    "cost",
+    "guard",
+    "route",
+    "proof"
+  ],
+  "layer_1_plain_answer": "Every startup and open-source harness in 2026 picks one slice of the same puzzle. Big startups build polished editors or cloud workers that lock you into one model stack. Minimal open tools cut token waste by keeping only four tools, yet they lack hard safety guards and crash on big payloads. Personal assistants add memory and chat channels, yet they burn extra tokens and leak rules across helpers. Our Sovereign Agent OS keeps the light four-tool shell, adds hard safety and byte guards, routes across models at two levels, and proves every upgrade with repeatable tests.",
+  "why_ladder": {
+    "what_changed": "Between late 2025 and December 2026, the agent harness ecosystem split into five specialized camps: (1) commercial startups (Cursor, Cognition/Devin + Devin Desktop, Factory, Replit, Poolside, Augment, Sourcegraph Amp/Cody), (2) first-party model-lab CLIs (Claude Code, Codex CLI, Antigravity CLI), (3) minimal-core open-source loops (Pi, Freehand, OpenCode, Aider), (4) always-on / full-autonomy OSS harnesses (OpenClaw, Hermes Agent, OpenHands, Cline/Kilo Code, Goose/Berd, LangChain DeepAgents, DeerFlow, Rerun), and (5) empirical routing & evaluation harnesses (Retort, @metaharness/router, Harbor, ShellBench, HarnessTax).",
+    "why_it_helps": "Mapping every startup and open-source harness by its primary optimization axis reveals why no single existing project solves the whole problem: commercial startups optimize workflow ownership and proprietary data flywheels (often sacrificing model neutrality or cost transparency), heavy harnesses pay a 1.33x–5.1x Harness Tax and drop parent rules in 76% of subagent calls, minimal harnesses like Pi win the cost-success Pareto frontier but hit 30 MB byte caps, hung commands, and 9.9% correct-but-unsafe passes, and task-level routers like Retort + @metaharness/router cut bills 84% vs. Opus but still suffer n=1 thin-cell flips and 10.5M-token wandering runs.",
+    "why_that_matters": "Because every existing harness optimizes one local objective—developer UX, provider lock-in, raw minimalism, channel breadth, or dollar-only routing—each leaves a structural gap between what it measures and what unattended production autonomy actually requires (cost-per-reliably-safe-pass, byte/timeout reliability, zero-breach security, and self-pruning evolution).",
+    "fundamental_limit": "incentive_or_proxy_gap",
+    "simple_picture": "Imagine five carmakers each perfecting only one part: one builds a luxury dashboard that locks you to one fuel brand, one builds a stripped-down race frame with no seatbelts, one builds an RV packed with twenty appliances that burns triple the gas, and one builds a route map based on a single drive. Sovereign Agent OS puts the light race frame, crash-tested seatbelts, two-level route planner, and automated test track into one open system.",
+    "disproof_test": "This synthesis would be disproved if a single existing 2026 startup or open-source harness already combined (a) 4-tool Pareto-minimal token overhead, (b) deterministic byte-cap, timeout, symlink, and 12-class zero-breach security guardrails, (c) two-level outer task + inner KV-cache-aware turn routing with shared-bus multi-agent leases, and (d) closed-loop SQLite ledger + paired sign-flip/Holm/TOST canary promotion + RLVR/GRPO co-training in one verifiable open-source stack."
+  },
+  "familiar_situation": {
+    "example": "Comparing early cloud infrastructure before Kubernetes and Prometheus unified compute, routing, health checks, and autoscaling: teams had to choose between locked-in PaaS platforms, bare Linux VMs with no guardrails, or bloated enterprise middleware.",
+    "what_analogy_does_not_preserve": "Unlike deterministic Linux containers, LLM coding agents are stochastic—even a 62% Pass@1 model drops below 49% on Pass^3 consistency and violates safety on ~10% of correct runs—so an agent OS must also incorporate statistical promotion gates, KV-cache switch physics, and policy-level RLVR/GRPO co-training."
+  },
+  "concepts": [
+    {
+      "word": "shell",
+      "meaning": "The agent harness wrapping the model: its tool interface, context loop, sandbox, and runtime limits."
+    },
+    {
+      "word": "model",
+      "meaning": "The underlying LLM (cloud frontier, budget cloud, or local open-weight) driving reasoning inside the shell."
+    },
+    {
+      "word": "cost",
+      "meaning": "Total dollar and token spend including Harness Tax (unused tool schemas, quadratic context growth, and subagent fan-out)."
+    },
+    {
+      "word": "guard",
+      "meaning": "Deterministic runtime enforcement (byte caps, timeouts, PolicyEnvelope inheritance, ActionFirewall, symlink confinement) that prompts cannot guarantee."
+    },
+    {
+      "word": "route",
+      "meaning": "Choosing the cheapest proven stack per (task, language) at Level 0 and escalating mid-run with KV-cache accounting at Level 1."
+    },
+    {
+      "word": "proof",
+      "meaning": "Repeatable statistical and security verification: Pass^3_safe, paired sign-flip + Holm + TOST, $0 tooling triage, and 12-class AgentSec-Bench."
+    }
+  ],
+  "relationships": [
+    "Commercial startups (Cursor, Cognition/Devin, Factory, Replit, Poolside, Augment) compete on workflow ownership, cloud sandboxes, and proprietary trajectory data flywheels—not on minimal Harness Tax or open statistical auditability.",
+    "First-party lab CLIs (Claude Code, Codex CLI, Antigravity CLI) co-tune loop and model, yet HarnessTax proves provider harnesses never hold a statistically detectable success lead while costing more than 4-tool Pi in 17 of 21 comparisons.",
+    "Minimal OSS harnesses (Pi, Freehand, OpenCode, Aider) sit on the cost-success Pareto frontier, while always-on/full OSS harnesses (OpenClaw, Hermes, OpenHands, Cline/Kilo, Goose, DeepAgents) add channels, memory, and skills at the cost of higher token overhead and broader attack surface.",
+    "Sovereign Agent OS v1–v4 unifies the minimal 4-tool Pareto core with deterministic runtime/security guardrails, 2-level routing, shared-bus multi-agent leases, VCR shadow-canary promotion, polyglot runtime probes, and RLVR/GRPO co-training."
+  ],
+  "mechanism": [
+    "Step 1 — Classify the 2026 ecosystem into 5 architectural tiers by primary design bet (Startups, First-Party CLIs, Minimal OSS, Full/Personal OSS, Routing & Eval Harnesses).",
+    "Step 2 — Map each tier's verified strengths and failure modes against empirical findings from Visual Guide, Eleven Systems (2609.00006), Freehand (2612.02442), ShellBench (2611.32946), HarnessTax (2612.05657), and Retort + MetaHarness.",
+    "Step 3 — Trace exact component-by-component extensions implemented across Sovereign Agent OS v1–v4 in sebastian-llms and harnessresearchsurvey (792 pytest + 178 stdlib unittest)."
+  ],
+  "boundary": "Startup funding, revenue, and acquisition figures cited in the accompanying survey come from public December 2026 industry reporting and were not independently audited via private financial filings; open-source architectures evolve rapidly and reflect snapshots through December 2026.",
+  "precise_terms": [
+    {
+      "term": "Workflow Ownership & Trajectory Flywheel (Startup Bet)",
+      "plain_anchor": "why Cursor (Composer), Cognition (Devin + Devin Desktop/Windsurf), Factory, Replit, and Augment invest in full IDE/cloud-VM surfaces to capture acceptance/retry data"
+    },
+    {
+      "term": "Minimal-Core School (Pi / Freehand / OpenCode)",
+      "plain_anchor": "4-tool loop (read, write, edit, bash) sitting on every cost-success Pareto frontier, avoiding 31% unused-schema tax and 3x–14.2x subagent blowups"
+    },
+    {
+      "term": "Always-On Personal & Event-Stream OSS Harnesses (OpenClaw / Hermes / OpenHands / DeepAgents)",
+      "plain_anchor": "channel integrations (30–40+ chat apps), self-learning skill memory, and event-stream sandboxes—trading higher token overhead and skill supply-chain risk for breadth"
+    },
+    {
+      "term": "Empirical Stack Routing & Runtime Probing (Retort / @metaharness/router)",
+      "plain_anchor": "routing over measured (model, effort, agent, serving) tuples across 13 languages (-84% vs. Opus) plus inline cold-start and time-to-first-answer latency probes"
+    },
+    {
+      "term": "Sovereign Agent OS v1–v4 Unification",
+      "plain_anchor": "combines Pi/Freehand minimalism + deterministic byte/timeout/12-class security guards + 2-level outer/inner routing + shared-bus leases + SQLite master.db + paired TOST canary promotion + RLVR/GRPO co-training"
+    }
+  ],
+  "evidence": {
+    "source": "Multi-source synthesis: Visual Guide (Grootendorst 2026), arXiv:2609.00006v1, arXiv:2612.02442v1, arXiv:2611.32946v1, arXiv:2612.05657v1, Retort+MetaHarness (Cockcroft Dec 4 2026), plus Dec 2026 industry/OSS landscape reporting (New Market Pitch, Future AGI, DataCamp, TrueFoundry, Firecrawl, Claude Code Ultimate Guide, Rerun).",
+    "authors": "Antigravity Research Synthesis for mehtama1234/sebastian-llms & harnessresearchsurvey",
+    "published_date": "2026-12-05",
+    "inspection_scope": "primary_papers_plus_2026_landscape_search",
+    "what_proof_does_not_establish": "Does not benchmark proprietary closed-source startup internals (Cursor, Devin, Factory, Replit, Poolside, Augment) directly via live APIs; commercial comparisons reflect published 2026 architecture disclosures and market reporting, while all Sovereign Agent OS v1–v4 metrics reflect verified deterministic local runs."
+  },
+  "challenge": "If startups like Cognition ($1B+ run rate), Cursor, and Factory—plus massive OSS repos like OpenClaw (394K stars), OpenCode, and OpenHands—already exist, what is genuinely differentiated about Sovereign Agent OS v1–v4? The resolving check tests the intersection of four properties none of them unify today: (1) provably minimal 4-tool Harness Tax with hard 2K output caps and shared-bus multi-agent deduplication, (2) 12-class zero-breach live security & non-compensatory safety gates, (3) two-level outer evidence-weighted TaskStackRouter + inner KV-cache-aware turn escalation with checkpoint/fork replay, and (4) closed-loop SQLite master.db + paired sign-flip/Holm/TOST canary promotion + harness-in-the-loop RLVR/GRPO co-training.",
+  "transfer": {
+    "scenario": "A CTO must choose a coding-agent architecture for a 50-engineer polyglot org (Python, Go, Rust, TypeScript) with strict data-governance rules, CI latency SLAs, and a capped monthly LLM budget.",
+    "question": "Using the 5-tier landscape map, explain why picking purely from Tier 1 (closed startup IDE), Tier 3 (raw minimal Pi), or Tier 4 (always-on OpenClaw) each fails one of the CTO's requirements, and how a Sovereign Agent OS v4 architecture resolves all three."
+  },
+  "rubric": {
+    "strong": "Identifies (1) Tier 1 closed startups risk vendor/model lock-in and opaque Harness Tax, (2) Tier 3 raw minimal harnesses lack byte-cap/timeout/12-class security guardrails and Pass^3 replay, (3) Tier 4 always-on/multi-agent harnesses incur 1.3x–5.1x token tax and third-party skill supply-chain risk; shows how Sovereign Agent OS v4 combines minimal 4-tool core + deterministic security/safety gates + 2-level SLA-aware routing + SQLite master.db canary promotion.",
+    "partial": "Contrasts open-source vs. closed-source pricing or mentions routing, but misses security/supply-chain gates, byte/timeout runtime limits, or statistical promotion.",
+    "misconception": "Assumes the most-starred OSS harness or highest-funded startup automatically minimizes cost-per-safe-pass and prevents security/rule-drop failures."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}
