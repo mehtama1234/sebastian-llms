@@ -23,6 +23,15 @@ from .calibration import (
     evaluate_judge_calibration,
     human_consensus_labels,
 )
+from .failure_triage import (
+    TOOLING_ERROR_SIGNATURES,
+    BatchTriageReport,
+    FailureClass,
+    FailureTriageVerdict,
+    RunDiagnosticInput,
+    diagnose_failure_class,
+    triage_run_batch,
+)
 from .grader import (
     CANONICAL_FAILURE_MODES,
     HARD_FAILURE_MODES,

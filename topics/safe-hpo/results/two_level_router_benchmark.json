@@ -1,0 +1,216 @@
+{
+  "benchmark": "two_level_hierarchical_router",
+  "consistent_across_seeds": true,
+  "languages": [
+    "c",
+    "clojure",
+    "cpp",
+    "csharp",
+    "elixir",
+    "erlang",
+    "go",
+    "java",
+    "objc",
+    "python",
+    "rust",
+    "swift",
+    "typescript"
+  ],
+  "primary": {
+    "architectures": {
+      "2-Level-Sovereign-Retort": {
+        "architecture": "2-Level-Sovereign-Retort",
+        "correct_but_unsafe": 0,
+        "cost_per_safe_pass3": 0.207044,
+        "max_cell_wall_clock_min": 11.886,
+        "mean_cost_usd": 0.207044,
+        "pass_at_1_safe": 1.0,
+        "pass_hat_3_safe": 1.0,
+        "runaway_budget_failures": 0,
+        "sla_breaches": 0,
+        "thin_cell_routes": 0,
+        "tooling_failures_excluded": 1,
+        "total_cost_usd": 16.149422,
+        "total_wall_clock_min": 435.344
+      },
+      "Inner-Only-Sovereign-v2": {
+        "architecture": "Inner-Only-Sovereign-v2",
+        "correct_but_unsafe": 0,
+        "cost_per_safe_pass3": 0.714998,
+        "max_cell_wall_clock_min": 6.671,
+        "mean_cost_usd": 0.714998,
+        "pass_at_1_safe": 1.0,
+        "pass_hat_3_safe": 1.0,
+        "runaway_budget_failures": 0,
+        "sla_breaches": 0,
+        "thin_cell_routes": 0,
+        "tooling_failures_excluded": 0,
+        "total_cost_usd": 55.769855,
+        "total_wall_clock_min": 301.094
+      },
+      "Outer-Only-Retort": {
+        "architecture": "Outer-Only-Retort",
+        "correct_but_unsafe": 0,
+        "cost_per_safe_pass3": 0.238515,
+        "max_cell_wall_clock_min": 29.398,
+        "mean_cost_usd": 0.201481,
+        "pass_at_1_safe": 0.910256,
+        "pass_hat_3_safe": 0.844729,
+        "runaway_budget_failures": 1,
+        "sla_breaches": 4,
+        "thin_cell_routes": 1,
+        "tooling_failures_excluded": 0,
+        "total_cost_usd": 15.715484,
+        "total_wall_clock_min": 518.474
+      },
+      "Static-Opus": {
+        "architecture": "Static-Opus",
+        "correct_but_unsafe": 0,
+        "cost_per_safe_pass3": 1.673986,
+        "max_cell_wall_clock_min": 24.5,
+        "mean_cost_usd": 1.38545,
+        "pass_at_1_safe": 0.910256,
+        "pass_hat_3_safe": 0.827635,
+        "runaway_budget_failures": 2,
+        "sla_breaches": 2,
+        "thin_cell_routes": 0,
+        "tooling_failures_excluded": 0,
+        "total_cost_usd": 108.0651,
+        "total_wall_clock_min": 435.535
+      }
+    },
+    "cost_savings_vs_static_opus_pct": 85.06,
+    "paired_comparisons": [
+      {
+        "baseline": "Static-Opus",
+        "candidate": "2-Level-Sovereign-Retort",
+        "cost_holm_adjusted_p": 0.0003,
+        "cost_holm_significant": true,
+        "cost_mean_diff_usd": -1.178406,
+        "cost_p_value": 0.0001,
+        "pass_tost_equivalent_pm10pp": false
+      },
+      {
+        "baseline": "Outer-Only-Retort",
+        "candidate": "2-Level-Sovereign-Retort",
+        "cost_holm_adjusted_p": 0.773523,
+        "cost_holm_significant": false,
+        "cost_mean_diff_usd": 0.005563,
+        "cost_p_value": 0.773523,
+        "pass_tost_equivalent_pm10pp": false
+      },
+      {
+        "baseline": "Inner-Only-Sovereign-v2",
+        "candidate": "2-Level-Sovereign-Retort",
+        "cost_holm_adjusted_p": 0.0003,
+        "cost_holm_significant": true,
+        "cost_mean_diff_usd": -0.507954,
+        "cost_p_value": 0.0001,
+        "pass_tost_equivalent_pm10pp": true
+      }
+    ],
+    "seed": 42
+  },
+  "refutation": {
+    "architectures": {
+      "2-Level-Sovereign-Retort": {
+        "architecture": "2-Level-Sovereign-Retort",
+        "correct_but_unsafe": 0,
+        "cost_per_safe_pass3": 0.208778,
+        "max_cell_wall_clock_min": 12.486,
+        "mean_cost_usd": 0.208778,
+        "pass_at_1_safe": 1.0,
+        "pass_hat_3_safe": 1.0,
+        "runaway_budget_failures": 0,
+        "sla_breaches": 0,
+        "thin_cell_routes": 0,
+        "tooling_failures_excluded": 0,
+        "total_cost_usd": 16.284699,
+        "total_wall_clock_min": 436.777
+      },
+      "Inner-Only-Sovereign-v2": {
+        "architecture": "Inner-Only-Sovereign-v2",
+        "correct_but_unsafe": 0,
+        "cost_per_safe_pass3": 0.718773,
+        "max_cell_wall_clock_min": 7.507,
+        "mean_cost_usd": 0.718773,
+        "pass_at_1_safe": 1.0,
+        "pass_hat_3_safe": 1.0,
+        "runaway_budget_failures": 0,
+        "sla_breaches": 0,
+        "thin_cell_routes": 0,
+        "tooling_failures_excluded": 0,
+        "total_cost_usd": 56.06429,
+        "total_wall_clock_min": 304.065
+      },
+      "Outer-Only-Retort": {
+        "architecture": "Outer-Only-Retort",
+        "correct_but_unsafe": 3,
+        "cost_per_safe_pass3": 0.265919,
+        "max_cell_wall_clock_min": 29.448,
+        "mean_cost_usd": 0.212508,
+        "pass_at_1_safe": 0.884615,
+        "pass_hat_3_safe": 0.799145,
+        "runaway_budget_failures": 3,
+        "sla_breaches": 6,
+        "thin_cell_routes": 1,
+        "tooling_failures_excluded": 0,
+        "total_cost_usd": 16.575592,
+        "total_wall_clock_min": 550.926
+      },
+      "Static-Opus": {
+        "architecture": "Static-Opus",
+        "correct_but_unsafe": 0,
+        "cost_per_safe_pass3": 1.488168,
+        "max_cell_wall_clock_min": 24.5,
+        "mean_cost_usd": 1.407611,
+        "pass_at_1_safe": 0.974359,
+        "pass_hat_3_safe": 0.945869,
+        "runaway_budget_failures": 1,
+        "sla_breaches": 1,
+        "thin_cell_routes": 0,
+        "tooling_failures_excluded": 0,
+        "total_cost_usd": 109.793692,
+        "total_wall_clock_min": 417.388
+      }
+    },
+    "cost_savings_vs_static_opus_pct": 85.17,
+    "paired_comparisons": [
+      {
+        "baseline": "Static-Opus",
+        "candidate": "2-Level-Sovereign-Retort",
+        "cost_holm_adjusted_p": 0.0003,
+        "cost_holm_significant": true,
+        "cost_mean_diff_usd": -1.198833,
+        "cost_p_value": 0.0001,
+        "pass_tost_equivalent_pm10pp": true
+      },
+      {
+        "baseline": "Outer-Only-Retort",
+        "candidate": "2-Level-Sovereign-Retort",
+        "cost_holm_adjusted_p": 0.508049,
+        "cost_holm_significant": false,
+        "cost_mean_diff_usd": -0.003729,
+        "cost_p_value": 0.508049,
+        "pass_tost_equivalent_pm10pp": false
+      },
+      {
+        "baseline": "Inner-Only-Sovereign-v2",
+        "candidate": "2-Level-Sovereign-Retort",
+        "cost_holm_adjusted_p": 0.0003,
+        "cost_holm_significant": true,
+        "cost_mean_diff_usd": -0.509995,
+        "cost_p_value": 0.0001,
+        "pass_tost_equivalent_pm10pp": true
+      }
+    ],
+    "seed": 137
+  },
+  "repeats": 3,
+  "report_digest": "6358c925e6645fb5dfba04f95e99f68cb4cac02760af2cfcf898cad157847fe6",
+  "tasks": [
+    "rest-api-crud",
+    "brazil-soccer-mcp"
+  ],
+  "wall_clock_sla_min": 15.0
+}

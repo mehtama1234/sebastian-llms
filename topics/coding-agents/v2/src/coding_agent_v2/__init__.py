@@ -108,6 +108,16 @@ from .router import (
     TurnRoutingContext,
     TurnRoutingDecision,
 )
+from .task_router import (
+    CandidateEvaluation,
+    StackMeasurement,
+    TaskRouteReceipt,
+    TaskRouterPolicy,
+    TaskStackRouter,
+    compute_feed_sha256,
+    merge_measurement_feeds,
+    wilson_lower_bound,
+)
 from .sandbox import (
     DockerSandbox,
     SandboxConfig,
