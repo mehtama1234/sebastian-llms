@@ -35,9 +35,11 @@ from .prompting import (
     build_repo_manifest,
     estimate_tokens,
 )
+from .multi_agent import BudgetExhaustedError, BudgetLease, LeaseRevokedError
 from .providers import LLMProvider
 from .router import TurnLevelModelRouter, TurnRoutingContext, TurnRoutingDecision
 from .sandbox import SandboxConfig, SubprocessSandbox
+from .shared_bus import SharedArtifactBus
 from .skills import SkillRegistry
 from .tools import ToolRegistry
 from .trace_export import build_trace_payload
@@ -153,12 +155,18 @@ class CodingAgentV2:
         model_router: TurnLevelModelRouter | None = None,
         process_registry: BackgroundProcessRegistry | None = None,
         checkpointer: TrajectoryCheckpointer | None = None,
+        shared_bus: SharedArtifactBus | None = None,
+        budget_lease: BudgetLease | None = None,
+        worker_id: str = "main",
     ) -> None:
         self.workspace_root = workspace_root.resolve()
         self.provider = provider
         self.model_router = model_router
         self.process_registry = process_registry
         self.checkpointer = checkpointer
+        self.shared_bus = shared_bus
+        self.budget_lease = budget_lease
+        self.worker_id = worker_id.strip() if isinstance(worker_id, str) and worker_id.strip() else "main"
         self.config = config or AgentConfig()
         self.policy_envelope: PolicyEnvelope | None = (
             policy_envelope
@@ -240,6 +248,8 @@ class CodingAgentV2:
             action_firewall=self.action_firewall,
             privacy_gateway=self.privacy_gateway,
             default_command_timeout_s=self.config.default_command_timeout_s,
+            shared_bus=self.shared_bus,
+            worker_id=self.worker_id,
         )
 
     def run(
@@ -469,6 +479,22 @@ class CodingAgentV2:
                 _record_failure("premature_stop", "compact_context", "handle_tool_output")
                 break
 
+            if self.budget_lease is not None:
+                try:
+                    self.budget_lease.reserve_or_check()
+                except LeaseRevokedError as exc:
+                    status = "lease_revoked"
+                    task_completed = False
+                    summary = str(exc)
+                    _record_failure("lease_revoked", "budget_gate", "turn_start")
+                    break
+                except BudgetExhaustedError as exc:
+                    status = "lease_exhausted"
+                    task_completed = False
+                    summary = str(exc)
+                    _record_failure("lease_exhausted", "budget_gate", "turn_start")
+                    break
+
             turn_record, messages = prompt_builder.build_turn(
                 turn_index=turn_index,
                 goal=effective_request,
@@ -581,7 +607,15 @@ class CodingAgentV2:
             )
             subagent_calls_total += turn_subagent_calls
 
-            if routing_decision is not None and routing_decision.switched:
+            provider_cache_read = int(getattr(response.usage, "cache_read_tokens", 0) or 0)
+            provider_cache_write = int(getattr(response.usage, "cache_write_tokens", 0) or 0)
+            if provider_cache_read > 0 or provider_cache_write > 0:
+                cache_read_tokens = min(full_prompt_tokens, max(0, provider_cache_read))
+                cache_write_tokens = min(
+                    max(0, full_prompt_tokens - cache_read_tokens),
+                    max(0, provider_cache_write),
+                )
+            elif routing_decision is not None and routing_decision.switched:
                 cache_read_tokens = 0
                 cache_write_tokens = min(
                     prefix_tokens + accumulated_context_tokens, full_prompt_tokens
@@ -601,6 +635,13 @@ class CodingAgentV2:
                 cache_write_tokens = prefix_tokens
             prev_prefix_text = turn_record.prefix_text
 
+            effective_payload_bytes = max(
+                payload_budget.total_bytes,
+                int(getattr(response.usage, "payload_bytes", 0) or 0),
+            )
+            if effective_payload_bytes > payload_budget.total_bytes:
+                payload_bytes_total += effective_payload_bytes - payload_budget.total_bytes
+
             per_turn_telemetry.append(
                 {
                     "turn_index": turn_index,
@@ -611,9 +652,56 @@ class CodingAgentV2:
                     "subagent_calls": turn_subagent_calls,
                     "cache_read_tokens": cache_read_tokens,
                     "cache_write_tokens": cache_write_tokens,
-                    "payload_bytes": payload_budget.total_bytes,
+                    "payload_bytes": effective_payload_bytes,
                 }
             )
+
+            if self.budget_lease is not None:
+                charged_prompt = (
+                    response.usage.prompt_tokens
+                    if response.usage.prompt_tokens > 0
+                    else full_prompt_tokens
+                )
+                charged_completion = (
+                    response.usage.completion_tokens
+                    if response.usage.completion_tokens > 0
+                    else new_output_tokens
+                )
+                if routing_decision is not None and self.model_router is not None:
+                    pricing = (
+                        self.model_router.fast_pricing
+                        if routing_decision.selected_tier == "fast"
+                        else self.model_router.frontier_pricing
+                    )
+                    uncached_in = max(
+                        0, charged_prompt - cache_read_tokens - cache_write_tokens
+                    )
+                    turn_cost_usd = pricing.call_cost_usd(
+                        uncached_input_tokens=uncached_in,
+                        cache_read_tokens=cache_read_tokens,
+                        cache_write_tokens=cache_write_tokens,
+                        output_tokens=charged_completion,
+                    ) + max(0.0, float(routing_decision.switch_cache_miss_usd))
+                else:
+                    turn_cost_usd = (
+                        charged_prompt * 3.0 + charged_completion * 15.0
+                    ) / 1_000_000.0
+                try:
+                    self.budget_lease.charge(
+                        charged_prompt, charged_completion, turn_cost_usd
+                    )
+                except LeaseRevokedError as exc:
+                    status = "lease_revoked"
+                    task_completed = False
+                    summary = str(exc)
+                    _record_failure("lease_revoked", "budget_gate", "provider_response")
+                    break
+                except BudgetExhaustedError as exc:
+                    status = "lease_exhausted"
+                    task_completed = False
+                    summary = str(exc)
+                    _record_failure("lease_exhausted", "budget_gate", "provider_response")
+                    break
 
             messages.append(
                 Message(

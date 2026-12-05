@@ -350,8 +350,163 @@ def main_v2_benchmark(argv: Sequence[str] | None = None) -> int:
     return 0
 
 
+def _build_v3_multi_agent_benchmark_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="safe-hpo v3-multi-agent-benchmark",
+        description=(
+            "Run the deterministic Sovereign Agent OS v3 3-way multi-agent benchmark "
+            "(Naive-Fanout, Single-Agent Sovereign-OS-v2, Shared-Bus Sovereign-OS-v3) "
+            "across 4 parallelizable multi-module workloads on primary & refutation seeds."
+        ),
+    )
+    parser.add_argument(
+        "--seed",
+        type=_parse_non_negative_int,
+        default=42,
+        help="Deterministic primary non-negative integer seed (default: 42).",
+    )
+    parser.add_argument(
+        "--refutation-seed",
+        type=_parse_non_negative_int,
+        default=137,
+        help="Deterministic refutation non-negative integer seed (default: 137).",
+    )
+    parser.add_argument(
+        "--tost-delta",
+        type=float,
+        default=0.10,
+        help="TOST equivalence margin delta (default: 0.10).",
+    )
+    parser.add_argument(
+        "--alpha",
+        type=float,
+        default=0.05,
+        help="Statistical significance level alpha (default: 0.05).",
+    )
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=None,
+        help=(
+            "Optional directory to write sovereign_os_v3_multi_agent_benchmark.json and "
+            "sovereign_os_v3_multi_agent_benchmark.md (created automatically if missing)."
+        ),
+    )
+    return parser
+
+
+def main_v3_multi_agent_benchmark(argv: Sequence[str] | None = None) -> int:
+    """Entrypoint for the ``safe-hpo v3-multi-agent-benchmark`` CLI subcommand."""
+    from safe_hpo.multi_agent_benchmark import (
+        render_sovereign_os_v3_multi_agent_markdown,
+        run_sovereign_os_v3_multi_agent_benchmark,
+        write_sovereign_os_v3_multi_agent_artifacts,
+    )
+
+    parser = _build_v3_multi_agent_benchmark_parser()
+    args = parser.parse_args(argv)
+
+    try:
+        if args.output_dir is not None:
+            _prepare_output_dir(args.output_dir)
+
+        report = run_sovereign_os_v3_multi_agent_benchmark(
+            seed=args.seed,
+            refutation_seed=args.refutation_seed,
+            tost_delta=args.tost_delta,
+            alpha=args.alpha,
+        )
+        if args.output_dir is not None:
+            json_path, md_path = write_sovereign_os_v3_multi_agent_artifacts(
+                report, args.output_dir
+            )
+    except (OSError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+
+    print(render_sovereign_os_v3_multi_agent_markdown(report).rstrip())
+    if args.output_dir is not None:
+        print(f"\nArtifacts written to: {args.output_dir}")
+        print(f"  - {json_path}")
+        print(f"  - {md_path}")
+    return 0
+
+
+def _build_cockpit_parser() -> argparse.ArgumentParser:
+    from safe_hpo.cockpit_generator import DEFAULT_COCKPIT_OUTPUT_PATH
+
+    parser = argparse.ArgumentParser(
+        prog="safe-hpo build-cockpit",
+        description=(
+            "Generate the self-contained zero-CDN Signal-Desk Telemetry Cockpit HTML "
+            "ingesting all verified v1, v2, Pillar 1, Pillar 2, and Pillar 3 JSON artifacts."
+        ),
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=DEFAULT_COCKPIT_OUTPUT_PATH,
+        help="Destination HTML path for sovereign_os_cockpit.html.",
+    )
+    parser.add_argument(
+        "--copy-to",
+        type=Path,
+        default=None,
+        help="Optional secondary path to copy the generated HTML byte-for-byte.",
+    )
+    parser.add_argument("--v1-json", type=Path, default=None, help="Override v1 JSON path.")
+    parser.add_argument("--v2-json", type=Path, default=None, help="Override v2 JSON path.")
+    parser.add_argument("--pillar1-json", type=Path, default=None, help="Override Pillar 1 JSON path.")
+    parser.add_argument("--pillar2-json", type=Path, default=None, help="Override Pillar 2 JSON path.")
+    parser.add_argument("--pillar3-json", type=Path, default=None, help="Override Pillar 3 JSON path.")
+    return parser
+
+
+def main_build_cockpit(argv: Sequence[str] | None = None) -> int:
+    """Entrypoint for the ``safe-hpo build-cockpit`` CLI subcommand."""
+    from safe_hpo.cockpit_generator import generate_cockpit_html
+
+    parser = _build_cockpit_parser()
+    args = parser.parse_args(argv)
+
+    overrides: dict[str, Path] = {}
+    if args.v1_json is not None:
+        overrides["v1"] = args.v1_json
+    if args.v2_json is not None:
+        overrides["v2"] = args.v2_json
+    if args.pillar1_json is not None:
+        overrides["pillar1"] = args.pillar1_json
+    if args.pillar2_json is not None:
+        overrides["pillar2"] = args.pillar2_json
+    if args.pillar3_json is not None:
+        overrides["pillar3"] = args.pillar3_json
+
+    try:
+        res = generate_cockpit_html(
+            output_path=args.output,
+            copy_to=args.copy_to,
+            artifact_paths=overrides or None,
+        )
+    except (OSError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+
+    present_count = sum(1 for v in res.ingested_artifacts.values() if v.get("present"))
+    print("=== Sovereign Agent OS v3 — Signal-Desk Cockpit Built ===")
+    print(f"Output Path:        {res.output_path}")
+    if res.copy_path is not None:
+        print(f"Copied Path:        {res.copy_path}")
+    print(f"HTML SHA-256:       {res.html_sha256}")
+    print(f"Size (bytes):       {res.byte_size}")
+    print(f"Artifacts Ingested: {present_count}/5")
+    for key, prov in res.ingested_artifacts.items():
+        status = f"OK ({str(prov['file_sha256'])[:12]})" if prov["present"] else "ABSENT"
+        print(f"  - {key:8s}: {status}")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
-    """Primary CLI dispatcher supporting ``safe-hpo``, ``ablation``, ``zero-tax-benchmark``, and ``v2-benchmark``."""
+    """Primary CLI dispatcher supporting ``safe-hpo``, ``ablation``, ``zero-tax-benchmark``, ``v2-benchmark``, ``v3-multi-agent-benchmark``, and ``build-cockpit``."""
     effective_argv = list(sys.argv[1:] if argv is None else argv)
     if effective_argv and effective_argv[0] == "ablation":
         return main_ablation(effective_argv[1:])
@@ -359,14 +514,20 @@ def main(argv: Sequence[str] | None = None) -> int:
         return main_zero_tax_benchmark(effective_argv[1:])
     if effective_argv and effective_argv[0] == "v2-benchmark":
         return main_v2_benchmark(effective_argv[1:])
+    if effective_argv and effective_argv[0] == "v3-multi-agent-benchmark":
+        return main_v3_multi_agent_benchmark(effective_argv[1:])
+    if effective_argv and effective_argv[0] == "build-cockpit":
+        return main_build_cockpit(effective_argv[1:])
     return main_safe_hpo(effective_argv)
 
 
 __all__ = [
     "main",
     "main_ablation",
+    "main_build_cockpit",
     "main_safe_hpo",
     "main_v2_benchmark",
+    "main_v3_multi_agent_benchmark",
     "main_zero_tax_benchmark",
 ]
 

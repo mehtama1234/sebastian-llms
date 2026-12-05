@@ -23,6 +23,9 @@ DEFAULT_SYSTEM_PROMPT = (
 class TokenUsage:
     prompt_tokens: int = 0
     completion_tokens: int = 0
+    cache_read_tokens: int = 0
+    cache_write_tokens: int = 0
+    payload_bytes: int = 0
 
     @property
     def total_tokens(self) -> int:
@@ -33,6 +36,9 @@ class TokenUsage:
             "prompt_tokens": self.prompt_tokens,
             "completion_tokens": self.completion_tokens,
             "total_tokens": self.total_tokens,
+            "cache_read_tokens": self.cache_read_tokens,
+            "cache_write_tokens": self.cache_write_tokens,
+            "payload_bytes": self.payload_bytes,
         }
 
 

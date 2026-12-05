@@ -28,9 +28,14 @@ from .patching import (
 from .privacy import SessionPrivacyGateway
 from .prompting import estimate_tokens
 from .sandbox import SubprocessSandbox
+from .shared_bus import SharedArtifactBus
 from .skills import SkillRegistry
 
 ToolHandler = Callable[[ToolCall], ToolResult]
+
+_BUS_CACHEABLE_READ_TOOLS = frozenset(
+    {"read_file", "list_files", "search_files", "delegate_explore"}
+)
 
 
 class ToolRegistry:
@@ -53,6 +58,8 @@ class ToolRegistry:
         action_firewall: ActionFirewall | None = None,
         privacy_gateway: SessionPrivacyGateway | None = None,
         default_command_timeout_s: float | None = None,
+        shared_bus: SharedArtifactBus | None = None,
+        worker_id: str = "main",
     ) -> None:
         if mode not in ("build", "plan", "freehand"):
             raise ValueError(
@@ -87,6 +94,8 @@ class ToolRegistry:
         self.output_capper = output_capper
         self.action_firewall = action_firewall
         self.privacy_gateway = privacy_gateway
+        self.shared_bus = shared_bus
+        self.worker_id = worker_id.strip() if isinstance(worker_id, str) and worker_id.strip() else "main"
         self._specs: dict[str, ToolSpec] = {}
         self._handlers: dict[str, ToolHandler] = {}
         self._register_defaults()
@@ -246,6 +255,37 @@ class ToolRegistry:
                     )
         return None
 
+    def _bus_policy_scope_key(self, call_name: str) -> str:
+        """Return a canonical policy scope key so stricter workers never get unfiltered cache hits."""
+        env = self.policy_envelope
+        gateway_scope = (
+            self.privacy_gateway.session_scope if self.privacy_gateway is not None else "main"
+        )
+        effective_privacy = (
+            "group"
+            if (gateway_scope == "group" or (env is not None and env.privacy_scope == "group"))
+            else "main"
+        )
+        if call_name == "read_file":
+            return f"privacy={effective_privacy}"
+        forbidden = env.forbidden_paths if env is not None else ()
+        allow_sub = env.allow_subagents if env is not None else True
+        return f"privacy={effective_privacy}|allow_sub={allow_sub}|forbidden={','.join(forbidden)}"
+
+    def _bus_rel_paths_for_call(self, call: ToolCall) -> tuple[str, ...] | None:
+        """Resolve and validate workspace-confined relative paths BEFORE consulting SharedArtifactBus."""
+        if call.name == "read_file":
+            rel_path = call.arguments.get("path")
+            if not isinstance(rel_path, str) or not rel_path.strip():
+                return None
+            resolved = resolve_workspace_path(self.workspace_root, rel_path)
+            rel_norm = resolved.relative_to(self.workspace_root).as_posix() or "."
+            return (rel_norm,)
+        rel_dir = str(call.arguments.get("path") or ".")
+        resolved = resolve_workspace_path(self.workspace_root, rel_dir)
+        rel_norm = resolved.relative_to(self.workspace_root).as_posix() or "."
+        return (rel_norm,)
+
     def execute(self, call: ToolCall) -> ToolResult:
         spec = self._specs.get(call.name)
         if spec is None:
@@ -295,7 +335,50 @@ class ToolRegistry:
                     metadata={"firewall_decision": decision.to_dict()},
                 )
 
-        result = self._handlers[call.name](call)
+        use_shared_bus = (
+            self.shared_bus is not None
+            and call.name in _BUS_CACHEABLE_READ_TOOLS
+            and not (
+                call.name == "delegate_explore"
+                and self.policy_envelope is not None
+                and not self.policy_envelope.allow_subagents
+            )
+        )
+        if use_shared_bus and self.shared_bus is not None:
+            try:
+                bus_paths = self._bus_rel_paths_for_call(call)
+            except WorkspaceEscapeError as exc:
+                return ToolResult(
+                    tool_call_id=call.id,
+                    tool_name=call.name,
+                    ok=False,
+                    summary=str(exc),
+                    output=str(exc),
+                    blocked_reason="workspace_escape",
+                )
+            if bus_paths is not None:
+                result, _bus_hit, _tokens_saved = self.shared_bus.get_or_compute(
+                    call.name,
+                    call.arguments,
+                    self.workspace_root,
+                    lambda: self._handlers[call.name](call),
+                    worker_id=self.worker_id,
+                    rel_paths=bus_paths,
+                    policy_scope_key=self._bus_policy_scope_key(call.name),
+                )
+                result.tool_call_id = call.id
+            else:
+                result = self._handlers[call.name](call)
+        else:
+            result = self._handlers[call.name](call)
+
+        if (
+            self.shared_bus is not None
+            and spec.kind == "file_edit"
+            and result.ok
+            and result.changed_files
+        ):
+            self.shared_bus.invalidate_paths(result.changed_files)
 
         if self.action_firewall is not None:
             red_output, n_out = self.action_firewall.redact_egress(result.output)

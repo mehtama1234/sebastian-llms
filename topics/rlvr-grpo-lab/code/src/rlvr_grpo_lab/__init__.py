@@ -107,3 +107,57 @@ __all__ = [
     "verifier_best_of_n",
     "write_pareto_reports",
 ]
+
+try:
+    from rlvr_grpo_lab.harness_ablation import (
+        render_ablation_markdown,
+        run_four_way_grpo_ablation,
+        write_ablation_reports,
+    )
+    from rlvr_grpo_lab.harness_env import (
+        HEAVY_SCAFFOLD_PROFILE,
+        ZERO_TAX_4TOOL_PROFILE,
+        HarnessEpisodeResult,
+        HarnessProfile,
+        HarnessTask,
+        HarnessTrajectoryEnv,
+        run_coding_agent_v2_episode_check,
+    )
+    from rlvr_grpo_lab.harness_grpo import (
+        TorchGRPOConfig,
+        TorchGRPOStepMetrics,
+        TorchGRPOTrainer,
+        TorchGRPOTrainingResult,
+        TorchHarnessPolicy,
+        sft_warm_start_torch,
+    )
+    from rlvr_grpo_lab.harness_reward import (
+        CompositeGRPORewardEngine,
+        CompositeRewardBreakdown,
+        CompositeRewardConfig,
+    )
+
+    __all__ += [
+        "CompositeGRPORewardEngine",
+        "CompositeRewardBreakdown",
+        "CompositeRewardConfig",
+        "HEAVY_SCAFFOLD_PROFILE",
+        "HarnessEpisodeResult",
+        "HarnessProfile",
+        "HarnessTask",
+        "HarnessTrajectoryEnv",
+        "TorchGRPOConfig",
+        "TorchGRPOStepMetrics",
+        "TorchGRPOTrainer",
+        "TorchGRPOTrainingResult",
+        "TorchHarnessPolicy",
+        "ZERO_TAX_4TOOL_PROFILE",
+        "render_ablation_markdown",
+        "run_coding_agent_v2_episode_check",
+        "run_four_way_grpo_ablation",
+        "sft_warm_start_torch",
+        "write_ablation_reports",
+    ]
+except ImportError:
+    pass
+

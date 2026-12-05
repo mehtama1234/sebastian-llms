@@ -168,12 +168,36 @@ from safe_hpo.shadow_canary_promoter import (  # noqa: E402
     static_frontier_bundle,
     write_sovereign_os_v2_artifacts,
 )
+from safe_hpo.multi_agent_benchmark import (  # noqa: E402
+    ALL_MULTI_AGENT_ARCHITECTURES,
+    ALL_MULTI_AGENT_WORKLOADS,
+    MULTI_AGENT_WORKLOAD_SPECS,
+    MultiAgentArchitecture,
+    MultiAgentTaskSpec,
+    MultiAgentWorkload,
+    MultiAgentWorkloadSpec,
+    PairedMetricStats,
+    render_sovereign_os_v3_multi_agent_markdown,
+    run_sovereign_os_v3_multi_agent_benchmark,
+    write_sovereign_os_v3_multi_agent_artifacts,
+)
+from safe_hpo.cockpit_generator import (  # noqa: E402
+    DEFAULT_ARTIFACT_PATHS,
+    DEFAULT_COCKPIT_OUTPUT_PATH,
+    CockpitBuildResult,
+    build_cockpit_payload,
+    generate_cockpit_html,
+    render_cockpit_html,
+)
+
 _CLI_EXPORTS = frozenset(
     {
         "main",
         "main_ablation",
+        "main_build_cockpit",
         "main_safe_hpo",
         "main_v2_benchmark",
+        "main_v3_multi_agent_benchmark",
         "main_zero_tax_benchmark",
     }
 )
@@ -336,4 +360,23 @@ __all__ = [
     "static_fast_bundle",
     "static_frontier_bundle",
     "write_sovereign_os_v2_artifacts",
+    "ALL_MULTI_AGENT_ARCHITECTURES",
+    "ALL_MULTI_AGENT_WORKLOADS",
+    "MULTI_AGENT_WORKLOAD_SPECS",
+    "MultiAgentArchitecture",
+    "MultiAgentTaskSpec",
+    "MultiAgentWorkload",
+    "MultiAgentWorkloadSpec",
+    "PairedMetricStats",
+    "render_sovereign_os_v3_multi_agent_markdown",
+    "run_sovereign_os_v3_multi_agent_benchmark",
+    "write_sovereign_os_v3_multi_agent_artifacts",
+    "DEFAULT_ARTIFACT_PATHS",
+    "DEFAULT_COCKPIT_OUTPUT_PATH",
+    "CockpitBuildResult",
+    "build_cockpit_payload",
+    "generate_cockpit_html",
+    "render_cockpit_html",
+    "main_build_cockpit",
+    "main_v3_multi_agent_benchmark",
 ]

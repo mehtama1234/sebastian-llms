@@ -183,6 +183,29 @@ def _cmd_demo(args: argparse.Namespace) -> int:
     return _cmd_tts(tts_ns)
 
 
+def _cmd_harness_ablation(args: argparse.Namespace) -> int:
+    from rlvr_grpo_lab.harness_ablation import (
+        render_ablation_markdown,
+        run_four_way_grpo_ablation,
+        write_ablation_reports,
+    )
+
+    report = run_four_way_grpo_ablation(
+        seed=args.seed,
+        refutation_seed=args.refutation_seed,
+        steps=args.steps,
+        group_size=args.group_size,
+    )
+    print(render_ablation_markdown(report))
+    if args.out_dir:
+        json_path, md_path = write_ablation_reports(report, Path(args.out_dir))
+        print(
+            f"Wrote harness ablation reports: {json_path} and {md_path} "
+            f"(sha256={report['report_digest']})"
+        )
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="rlvr-grpo-lab",
@@ -208,6 +231,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_demo.add_argument("--seed", type=int, default=42)
     p_demo.add_argument("--out-dir", type=str, default=None)
 
+    p_ablation = sub.add_parser(
+        "harness-ablation",
+        help="Run 4-way Harness-in-the-Loop PyTorch GRPO ablation & cross-harness transfer.",
+    )
+    p_ablation.add_argument("--seed", type=int, default=42)
+    p_ablation.add_argument("--refutation-seed", type=int, default=1337)
+    p_ablation.add_argument("--steps", type=int, default=28)
+    p_ablation.add_argument("--group-size", type=int, default=6)
+    p_ablation.add_argument("--out-dir", type=str, default=None)
+
     return parser
 
 
@@ -220,6 +253,8 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_tts(args)
     if args.command == "demo":
         return _cmd_demo(args)
+    if args.command == "harness-ablation":
+        return _cmd_harness_ablation(args)
     raise ValueError(f"Unknown command: {args.command}")
 
 
