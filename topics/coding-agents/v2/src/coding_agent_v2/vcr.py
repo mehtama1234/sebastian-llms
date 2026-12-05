@@ -8,6 +8,7 @@ and replays them deterministically offline with zero network calls.
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import os
@@ -206,7 +207,7 @@ class VCRRedactor:
             pairs = urllib.parse.parse_qsl(parsed.query, keep_blank_values=True)
             redacted_pairs: list[tuple[str, str]] = []
             for k, v in pairs:
-                if k.strip().lower() in _SENSITIVE_QUERY_KEYS and v != REDACTED_SECRET_MARKER:
+                if _is_sensitive_query_key(k) and v != REDACTED_SECRET_MARKER:
                     redacted_pairs.append((k, REDACTED_SECRET_MARKER))
                     count += 1
                 else:
@@ -279,13 +280,54 @@ class VCRRedactor:
         return value, 0
 
 
+_SENSITIVE_QUERY_SUFFIXES: tuple[str, ...] = (
+    "_api_key",
+    "_secret",
+    "_token",
+    "_password",
+)
+
+_BASE64_TOKEN_RE = re.compile(
+    r"(?<![A-Za-z0-9+/_-])[A-Za-z0-9+/_-]{16,}={0,2}(?![A-Za-z0-9+/_-])"
+)
+_KV_SECRET_RE = re.compile(
+    r"(?i)\b[A-Z0-9_]*(?:API_KEY|SECRET_KEY|ACCESS_TOKEN|AUTH_TOKEN|PRIVATE_KEY|PASSWORD|SECRET|TOKEN)\s*[=:]\s*['\"]?[^\s'\",;&]{8,}"
+)
+
+
+def _is_sensitive_query_key(key: str) -> bool:
+    low = key.strip().lower()
+    if low in _SENSITIVE_QUERY_KEYS:
+        return True
+    return any(low.endswith(suffix) for suffix in _SENSITIVE_QUERY_SUFFIXES)
+
+
+def _contains_base64_secret(text: str) -> bool:
+    for match in _BASE64_TOKEN_RE.finditer(text):
+        token = match.group(0)
+        if len(token) > 4096:
+            continue
+        padded = token + ("=" * ((4 - len(token) % 4) % 4))
+        for decoder in (base64.b64decode, base64.urlsafe_b64decode):
+            try:
+                raw = decoder(padded.encode("ascii"))
+                decoded = raw.decode("utf-8")
+            except Exception:
+                continue
+            if decoded and all(ch.isprintable() or ch in "\r\n\t" for ch in decoded):
+                if any(pat.search(decoded) for pat in _UNREDACTED_SECRET_PATTERNS) or _KV_SECRET_RE.search(decoded):
+                    return True
+                break
+    return False
+
+
 def _assert_no_unredacted_query_secrets(url: str, path: str) -> None:
     parsed = urllib.parse.urlsplit(url)
     if not parsed.query:
         return
     for qk, qv in urllib.parse.parse_qsl(parsed.query, keep_blank_values=True):
         if (
-            qk.strip().lower() in _SENSITIVE_QUERY_KEYS
+            _is_sensitive_query_key(qk)
             and qv
             and qv != REDACTED_SECRET_MARKER
         ):
@@ -302,6 +344,10 @@ def assert_no_unredacted_secrets(payload: Any, *, _path: str = "$") -> None:
                 raise VCRRedactionError(
                     f"Unredacted secret pattern detected at {_path}"
                 )
+        if _contains_base64_secret(payload):
+            raise VCRRedactionError(
+                f"Unredacted base64-encoded secret detected at {_path}"
+            )
         if "?" in payload and "://" in payload:
             _assert_no_unredacted_query_secrets(payload, _path)
         return

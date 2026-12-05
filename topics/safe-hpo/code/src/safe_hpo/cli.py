@@ -459,6 +459,10 @@ def _build_cockpit_parser() -> argparse.ArgumentParser:
     parser.add_argument("--pillar1-json", type=Path, default=None, help="Override Pillar 1 JSON path.")
     parser.add_argument("--pillar2-json", type=Path, default=None, help="Override Pillar 2 JSON path.")
     parser.add_argument("--pillar3-json", type=Path, default=None, help="Override Pillar 3 JSON path.")
+    parser.add_argument("--two-level-json", type=Path, default=None, help="Override 2-Level Router JSON path.")
+    parser.add_argument("--polyglot-json", type=Path, default=None, help="Override Polyglot Runtime JSON path.")
+    parser.add_argument("--agentsec-json", type=Path, default=None, help="Override AgentSec-Bench JSON path.")
+    parser.add_argument("--ledger-db", type=Path, default=None, help="Optional SQLite master.db ledger path.")
     return parser
 
 
@@ -480,33 +484,48 @@ def main_build_cockpit(argv: Sequence[str] | None = None) -> int:
         overrides["pillar2"] = args.pillar2_json
     if args.pillar3_json is not None:
         overrides["pillar3"] = args.pillar3_json
+    if args.two_level_json is not None:
+        overrides["two_level_router"] = args.two_level_json
+    if args.polyglot_json is not None:
+        overrides["polyglot_runtime"] = args.polyglot_json
+    if args.agentsec_json is not None:
+        overrides["agentsec_bench"] = args.agentsec_json
 
     try:
         res = generate_cockpit_html(
             output_path=args.output,
             copy_to=args.copy_to,
             artifact_paths=overrides or None,
+            ledger_db=args.ledger_db,
         )
     except (OSError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
 
     present_count = sum(1 for v in res.ingested_artifacts.values() if v.get("present"))
-    print("=== Sovereign Agent OS v3 — Signal-Desk Cockpit Built ===")
+    total_count = len(res.ingested_artifacts)
+    print("=== Sovereign Agent OS v4 — Signal-Desk Cockpit v2 Built ===")
     print(f"Output Path:        {res.output_path}")
     if res.copy_path is not None:
         print(f"Copied Path:        {res.copy_path}")
     print(f"HTML SHA-256:       {res.html_sha256}")
     print(f"Size (bytes):       {res.byte_size}")
-    print(f"Artifacts Ingested: {present_count}/5")
+    print(f"Artifacts Ingested: {present_count}/{total_count}")
     for key, prov in res.ingested_artifacts.items():
         status = f"OK ({str(prov['file_sha256'])[:12]})" if prov["present"] else "ABSENT"
-        print(f"  - {key:8s}: {status}")
+        print(f"  - {key:16s}: {status}")
     return 0
 
 
+def main_control_plane(argv: Sequence[str] | None = None) -> int:
+    """Entrypoint for the ``safe-hpo control-plane ...`` CLI subcommand."""
+    from safe_hpo.sovereign_control_plane import main as cp_main
+
+    return cp_main(argv)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
-    """Primary CLI dispatcher supporting ``safe-hpo``, ``ablation``, ``zero-tax-benchmark``, ``v2-benchmark``, ``v3-multi-agent-benchmark``, and ``build-cockpit``."""
+    """Primary CLI dispatcher supporting ``safe-hpo``, ``ablation``, ``zero-tax-benchmark``, ``v2-benchmark``, ``v3-multi-agent-benchmark``, ``build-cockpit``, and ``control-plane``."""
     effective_argv = list(sys.argv[1:] if argv is None else argv)
     if effective_argv and effective_argv[0] == "ablation":
         return main_ablation(effective_argv[1:])
@@ -518,6 +537,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return main_v3_multi_agent_benchmark(effective_argv[1:])
     if effective_argv and effective_argv[0] == "build-cockpit":
         return main_build_cockpit(effective_argv[1:])
+    if effective_argv and effective_argv[0] == "control-plane":
+        return main_control_plane(effective_argv[1:])
     return main_safe_hpo(effective_argv)
 
 
@@ -525,6 +546,7 @@ __all__ = [
     "main",
     "main_ablation",
     "main_build_cockpit",
+    "main_control_plane",
     "main_safe_hpo",
     "main_v2_benchmark",
     "main_v3_multi_agent_benchmark",

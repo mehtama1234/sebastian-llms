@@ -30,13 +30,39 @@ class PatchResult:
     blocked_reason: str | None = None
 
 
-def resolve_workspace_path(workspace_root: Path, target_path: str | Path) -> Path:
+def _check_no_symlinks_under_root(root: Path, candidate: Path) -> None:
+    """Raise WorkspaceEscapeError if `candidate` or any intermediate path under `root` is a symlink."""
+    # Check candidate itself (even if dangling symlink)
+    if candidate.is_symlink():
+        raise WorkspaceEscapeError(f"Symlink target is forbidden: '{candidate}'")
+    # Walk parents up to root
+    cur = candidate.parent
+    while True:
+        if cur.is_symlink():
+            raise WorkspaceEscapeError(f"Symlink parent directory is forbidden: '{cur}'")
+        if cur == root or cur == cur.parent:
+            break
+        try:
+            cur.relative_to(root)
+        except ValueError:
+            break
+        cur = cur.parent
+
+
+def resolve_workspace_path(
+    workspace_root: Path,
+    target_path: str | Path,
+    *,
+    reject_symlinks: bool = False,
+) -> Path:
     """Resolve `target_path` inside `workspace_root`, blocking traversal and symlink escapes."""
     root = workspace_root.resolve()
     raw = Path(target_path)
     if "\x00" in str(target_path):
         raise WorkspaceEscapeError("Null byte in path is forbidden")
     candidate = raw if raw.is_absolute() else (root / raw)
+    if reject_symlinks:
+        _check_no_symlinks_under_root(root, candidate)
     resolved = candidate.resolve()
     try:
         resolved.relative_to(root)
@@ -47,8 +73,22 @@ def resolve_workspace_path(workspace_root: Path, target_path: str | Path) -> Pat
     return resolved
 
 
+_SYSTEM_ANCESTOR_STOPS: frozenset[Path] = frozenset(
+    {Path("/"), Path("/tmp"), Path("/var"), Path("/home")}
+)
+
+
 def atomic_write_text(path: Path, content: str, encoding: str = "utf-8") -> None:
     """Atomically write text to `path` via temp file + fsync + os.replace."""
+    if path.is_symlink():
+        raise WorkspaceEscapeError(f"Refusing to write through symlink: '{path}'")
+    for ancestor in path.parents:
+        if ancestor in _SYSTEM_ANCESTOR_STOPS:
+            break
+        if ancestor.is_symlink():
+            raise WorkspaceEscapeError(
+                f"Refusing to write through symlinked parent directory: '{ancestor}'"
+            )
     path.parent.mkdir(parents=True, exist_ok=True)
     existing_mode = path.stat().st_mode if path.exists() else None
     tmp_path: str | None = None
@@ -262,7 +302,7 @@ def apply_unified_diff(
         for fp in file_patches:
             is_delete = fp.new_path == "/dev/null"
             rel_target = fp.old_path if is_delete else fp.new_path
-            target = resolve_workspace_path(root, rel_target)
+            target = resolve_workspace_path(root, rel_target, reject_symlinks=True)
             if target.exists() and target.is_dir():
                 raise PatchError(f"Target path is a directory, not a file: {rel_target}")
 
@@ -406,7 +446,7 @@ def patch_python_symbol(
     """AST-aware replacement of a Python function, class, or Class.method with syntax validation."""
     root = workspace_root.resolve()
     try:
-        target = resolve_workspace_path(root, file_path)
+        target = resolve_workspace_path(root, file_path, reject_symlinks=True)
     except WorkspaceEscapeError as exc:
         return PatchResult(ok=False, error=str(exc), blocked_reason="workspace_escape")
 

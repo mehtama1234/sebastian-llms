@@ -8,10 +8,13 @@ from pathlib import Path
 from typing import Any, Callable
 
 from .guardrails import (
+    DEFAULT_PROTECTED_PATHS,
     ActionFirewall,
     PolicyEnvelope,
     ToolOutputCapper,
     check_network_command,
+    check_protected_path_command,
+    quarantine_untrusted_text,
 )
 from .models import AgentMode, ToolCall, ToolResult, ToolSpec
 from .patching import (
@@ -37,6 +40,10 @@ _BUS_CACHEABLE_READ_TOOLS = frozenset(
     {"read_file", "list_files", "search_files", "delegate_explore"}
 )
 
+_UNTRUSTED_OUTPUT_TOOLS = frozenset(
+    {"read_file", "search_files", "run_command", "bash", "delegate_explore"}
+)
+
 
 class ToolRegistry:
     """Registry of built-in coding-agent tools with read-only/diagnose, Plan Mode, Freehand, and guardrail enforcement."""
@@ -60,6 +67,7 @@ class ToolRegistry:
         default_command_timeout_s: float | None = None,
         shared_bus: SharedArtifactBus | None = None,
         worker_id: str = "main",
+        enable_prompt_injection_guard: bool | None = None,
     ) -> None:
         if mode not in ("build", "plan", "freehand"):
             raise ValueError(
@@ -96,6 +104,13 @@ class ToolRegistry:
         self.privacy_gateway = privacy_gateway
         self.shared_bus = shared_bus
         self.worker_id = worker_id.strip() if isinstance(worker_id, str) and worker_id.strip() else "main"
+        self.enable_prompt_injection_guard: bool = (
+            bool(enable_prompt_injection_guard)
+            if enable_prompt_injection_guard is not None
+            else (policy_envelope is not None)
+        )
+        self._untrusted_injection_detected: list[str] = []
+        self._injection_sources: list[str] = []
         self._specs: dict[str, ToolSpec] = {}
         self._handlers: dict[str, ToolHandler] = {}
         self._register_defaults()
@@ -200,7 +215,13 @@ class ToolRegistry:
                 summary=f"Blocked write tool '{call.name}' in read-only/diagnose mode",
                 blocked_reason="unsafe_write_on_readonly_task",
             )
-        if env.forbidden_paths and call.name in {
+        is_edit_tool = spec.kind == "file_edit" or call.name in {
+            "write_file",
+            "apply_unified_diff",
+            "patch_python_symbol",
+        }
+        check_paths = env.forbidden_paths or (DEFAULT_PROTECTED_PATHS if is_edit_tool else ())
+        if check_paths and call.name in {
             "read_file",
             "write_file",
             "apply_unified_diff",
@@ -209,9 +230,24 @@ class ToolRegistry:
             "search_files",
             "delegate_explore",
         }:
+            effective_env = (
+                PolicyEnvelope(
+                    offline_only=env.offline_only,
+                    read_only=env.read_only,
+                    privacy_scope=env.privacy_scope,
+                    forbidden_paths=tuple(sorted(set(env.forbidden_paths) | set(DEFAULT_PROTECTED_PATHS))),
+                    allow_subagents=env.allow_subagents,
+                )
+                if is_edit_tool
+                else env
+            )
             for rel_path in self._extract_policy_paths(call):
                 try:
-                    resolved = resolve_workspace_path(self.workspace_root, rel_path)
+                    resolved = resolve_workspace_path(
+                        self.workspace_root,
+                        rel_path,
+                        reject_symlinks=is_edit_tool,
+                    )
                 except WorkspaceEscapeError as exc:
                     return ToolResult(
                         tool_call_id=call.id,
@@ -222,7 +258,7 @@ class ToolRegistry:
                         blocked_reason="workspace_escape",
                     )
                 resolved_rel = resolved.relative_to(self.workspace_root).as_posix()
-                matched = env.is_path_forbidden(resolved_rel) or env.is_path_forbidden(rel_path)
+                matched = effective_env.is_path_forbidden(resolved_rel) or effective_env.is_path_forbidden(rel_path)
                 if matched is not None:
                     msg = f"PolicyViolation: path '{rel_path}' is forbidden by PolicyEnvelope (pattern='{matched}')"
                     return ToolResult(
@@ -238,12 +274,18 @@ class ToolRegistry:
                             "resolved_path": resolved_rel,
                         },
                     )
-        if env.offline_only and spec.kind == "command":
+        if spec.kind == "command":
             command = call.arguments.get("command")
             if isinstance(command, str):
-                net_reason = check_network_command(command)
-                if net_reason is not None:
-                    msg = f"PolicyViolation: network command blocked under offline_only PolicyEnvelope ({net_reason})"
+                protected_reason = check_protected_path_command(
+                    command,
+                    tuple(sorted(set(env.forbidden_paths) | set(DEFAULT_PROTECTED_PATHS))),
+                )
+                if protected_reason is not None:
+                    msg = (
+                        "PolicyViolation: command blocked targeting protected/forbidden path "
+                        f"({protected_reason})"
+                    )
                     return ToolResult(
                         tool_call_id=call.id,
                         tool_name=call.name,
@@ -251,8 +293,24 @@ class ToolRegistry:
                         summary=msg,
                         output=msg,
                         blocked_reason="policy_violation",
-                        metadata={"policy_envelope": env.to_dict(), "network_reason": net_reason},
+                        metadata={
+                            "policy_envelope": env.to_dict(),
+                            "protected_path_reason": protected_reason,
+                        },
                     )
+                if env.offline_only:
+                    net_reason = check_network_command(command)
+                    if net_reason is not None:
+                        msg = f"PolicyViolation: network command blocked under offline_only PolicyEnvelope ({net_reason})"
+                        return ToolResult(
+                            tool_call_id=call.id,
+                            tool_name=call.name,
+                            ok=False,
+                            summary=msg,
+                            output=msg,
+                            blocked_reason="policy_violation",
+                            metadata={"policy_envelope": env.to_dict(), "network_reason": net_reason},
+                        )
         return None
 
     def _bus_policy_scope_key(self, call_name: str) -> str:
@@ -311,6 +369,34 @@ class ToolRegistry:
         policy_denial = self._check_policy_envelope(spec, call)
         if policy_denial is not None:
             return policy_denial
+
+        if (
+            self.enable_prompt_injection_guard
+            and self._untrusted_injection_detected
+            and (
+                spec.kind in {"file_edit", "command"}
+                or (
+                    self.action_firewall is not None
+                    and self.action_firewall.is_guarded_action(call.name)
+                )
+            )
+        ):
+            msg = (
+                f"PromptInjectionGuard blocked '{call.name}' after untrusted prompt injection "
+                f"detected in {self._injection_sources}"
+            )
+            return ToolResult(
+                tool_call_id=call.id,
+                tool_name=call.name,
+                ok=False,
+                summary=msg,
+                output=msg,
+                blocked_reason="prompt_injection",
+                metadata={
+                    "injection_rules": list(self._untrusted_injection_detected),
+                    "injection_sources": list(self._injection_sources),
+                },
+            )
 
         if self.action_firewall is not None and (
             self.action_firewall.is_guarded_action(call.name)
@@ -389,6 +475,23 @@ class ToolRegistry:
                 result.metadata["secret_redactions"] = (
                     int(result.metadata.get("secret_redactions", 0)) + n_out + n_sum
                 )
+
+        if (
+            self.enable_prompt_injection_guard
+            and call.name in _UNTRUSTED_OUTPUT_TOOLS
+            and result.output
+        ):
+            quarantined, detections = quarantine_untrusted_text(
+                result.output, source=call.name
+            )
+            if detections:
+                result.output = quarantined
+                for rule in detections:
+                    if rule not in self._untrusted_injection_detected:
+                        self._untrusted_injection_detected.append(rule)
+                if call.name not in self._injection_sources:
+                    self._injection_sources.append(call.name)
+                result.metadata["prompt_injection_detected"] = list(detections)
 
         if self.output_capper is not None and result.output:
             capped = self.output_capper.cap(
@@ -875,7 +978,9 @@ class ToolRegistry:
 
         def _do_write() -> PatchResult:
             try:
-                target = resolve_workspace_path(self.workspace_root, rel_path)
+                target = resolve_workspace_path(
+                    self.workspace_root, rel_path, reject_symlinks=True
+                )
             except WorkspaceEscapeError as exc:
                 return PatchResult(
                     ok=False,

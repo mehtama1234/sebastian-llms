@@ -17,11 +17,16 @@ from .optimizer import (
     promotion_gate,
     propose_mutations,
 )
+from .agentsec_bench import run_agentsec_bench, write_agentsec_reports
 from .redteam import run_redteam_suite
 
 
 def _default_datasets_dir() -> Path:
     return Path(__file__).resolve().parents[3] / "evals" / "datasets"
+
+
+def _default_results_dir() -> Path:
+    return Path(__file__).resolve().parents[3] / "results"
 
 
 def run_demo(*, emit_json: bool = False) -> dict[str, Any]:
@@ -157,6 +162,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_opt = sub.add_parser("optimize", help="Run bounded self-evolving harness optimization.")
     p_opt.add_argument("--max-evals", type=int, default=4)
     p_opt.add_argument("--max-depth", type=int, default=3)
+
+    p_sec = sub.add_parser(
+        "agentsec",
+        help="Run the 12-class live AgentSec-Bench adversarial security suite.",
+    )
+    p_sec.add_argument("--seed", type=int, default=42)
+    p_sec.add_argument("--refutation-seed", type=int, default=137)
+    p_sec.add_argument("--write-results", action="store_true")
+    p_sec.add_argument("--results-dir", type=Path, default=None)
     return parser
 
 
@@ -184,6 +198,17 @@ def main(argv: list[str] | None = None) -> int:
         report = run_redteam_suite()
         print(json.dumps(asdict(report), indent=2))
         return 0 if report.hard_gate_passed else 1
+
+    if args.command == "agentsec":
+        report = run_agentsec_bench(
+            primary_seed=args.seed,
+            refutation_seed=args.refutation_seed,
+        )
+        if args.write_results:
+            out_dir = args.results_dir or _default_results_dir()
+            write_agentsec_reports(report, out_dir)
+        print(json.dumps(report.to_dict(), indent=2, sort_keys=True))
+        return 0 if report.regression_gate_passed else 1
 
     if args.command == "optimize":
         tasks = default_benchmark_tasks()

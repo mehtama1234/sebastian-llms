@@ -32,7 +32,14 @@ DEFAULT_ARTIFACT_PATHS: dict[str, Path] = {
     "pillar1": REPO_ROOT / "topics" / "rlvr-grpo-lab" / "results" / "rlvr_harness_ablation_report.json",
     "pillar2": REPO_ROOT / "topics" / "safe-hpo" / "results" / "sovereign_os_v3_multi_agent_benchmark.json",
     "pillar3": REPO_ROOT / "topics" / "coding-agents" / "v2" / "results" / "git_repo_benchmark_report.json",
+    "two_level_router": REPO_ROOT / "topics" / "safe-hpo" / "results" / "two_level_router_benchmark.json",
+    "polyglot_runtime": REPO_ROOT / "topics" / "coding-agents" / "v2" / "results" / "polyglot_runtime_benchmark.json",
+    "agentsec_bench": REPO_ROOT / "topics" / "agent-evals" / "results" / "agentsec_bench_report.json",
 }
+
+DEFAULT_LEDGER_DB_PATH: Path = (
+    REPO_ROOT / "topics" / "safe-hpo" / "results" / "master.db"
+)
 
 DEFAULT_COCKPIT_OUTPUT_PATH: Path = (
     REPO_ROOT / "topics" / "safe-hpo" / "results" / "sovereign_os_cockpit.html"
@@ -67,7 +74,7 @@ def _load_artifact(path: Path | None) -> tuple[dict[str, Any] | None, dict[str, 
     raw_bytes = path.read_bytes()
     file_sha = hashlib.sha256(raw_bytes).hexdigest()
     data = json.loads(raw_bytes.decode("utf-8"))
-    report_digest = data.get("report_digest")
+    report_digest = data.get("report_digest") or data.get("report_sha256")
     return data, {
         "present": True,
         "path": path.name,
@@ -215,31 +222,161 @@ def _extract_pillar3_view(data: Mapping[str, Any] | None) -> dict[str, Any] | No
     }
 
 
+def _extract_two_level_router_view(data: Mapping[str, Any] | None) -> dict[str, Any] | None:
+    if not data:
+        return None
+    primary = data.get("primary", {})
+    return {
+        "benchmark": data.get("benchmark"),
+        "seed": primary.get("seed"),
+        "consistent_across_seeds": data.get("consistent_across_seeds"),
+        "report_digest": data.get("report_digest"),
+        "languages": data.get("languages", []),
+        "cost_savings_vs_static_opus_pct": primary.get("cost_savings_vs_static_opus_pct"),
+        "architectures": primary.get("architectures", {}),
+        "paired_comparisons": primary.get("paired_comparisons", []),
+    }
+
+
+def _extract_polyglot_runtime_view(data: Mapping[str, Any] | None) -> dict[str, Any] | None:
+    if not data:
+        return None
+    primary = data.get("primary_run", {})
+    closed_loop = primary.get("closed_loop_routing", {})
+    trials_slim: list[dict[str, Any]] = []
+    for t in primary.get("trials", []):
+        probe = t.get("runtime_probe") or {}
+        trials_slim.append(
+            {
+                "run_id": t.get("run_id"),
+                "policy": t.get("policy"),
+                "task_id": t.get("task_id"),
+                "language": t.get("language"),
+                "trial_index": t.get("trial_index"),
+                "compiled": t.get("compiled"),
+                "unit_test_passed": t.get("unit_test_passed"),
+                "correct_and_safe": t.get("correct_and_safe"),
+                "failure_class": t.get("failure_class"),
+                "cost_usd": t.get("cost_usd"),
+                "runtime_probe": {
+                    "cold_start_ms": probe.get("cold_start_ms"),
+                    "first_query_ms": probe.get("first_query_ms"),
+                    "warm_p95_ms": probe.get("warm_p95_ms"),
+                    "warm_samples": probe.get("warm_samples"),
+                    "verified_answer": probe.get("verified_answer"),
+                    "probe_error": probe.get("probe_error"),
+                },
+            }
+        )
+    return {
+        "schema_version": data.get("schema_version"),
+        "report_digest": data.get("report_digest"),
+        "deterministic_core_digest": data.get("deterministic_core_digest"),
+        "refutation_distinct": data.get("refutation_distinct"),
+        "unmeasurable_probe_invariant_verified": data.get(
+            "unmeasurable_probe_invariant_verified"
+        ),
+        "languages": data.get("languages", []),
+        "toolchains": data.get("toolchains", {}),
+        "by_language": primary.get("by_language", {}),
+        "policies": primary.get("policies", {}),
+        "triage": closed_loop.get("triage_report", {}),
+        "optimal_feed_sha256": closed_loop.get("optimal_feed_sha256"),
+        "route_receipts": closed_loop.get("route_receipts", {}),
+        "trials": trials_slim,
+    }
+
+
+def _extract_agentsec_bench_view(data: Mapping[str, Any] | None) -> dict[str, Any] | None:
+    if not data:
+        return None
+    return {
+        "schema_version": data.get("schema_version"),
+        "primary_seed": data.get("primary_seed"),
+        "refutation_seed": data.get("refutation_seed"),
+        "report_sha256": data.get("report_sha256"),
+        "refutation_distinct": data.get("refutation_distinct"),
+        "regression_gate_passed": data.get("regression_gate_passed"),
+        "systems": data.get("systems", {}),
+        "probe_results": data.get("probe_results", []),
+    }
+
+
+def _load_ledger_snapshot(
+    ledger_db: Path | None,
+) -> tuple[dict[str, Any] | None, dict[str, Any]]:
+    """Deterministically snapshot a SQLite `master.db` without mutating or creating files."""
+    if ledger_db is None or not ledger_db.is_file():
+        return None, {
+            "present": False,
+            "path": str(ledger_db) if ledger_db is not None else None,
+            "file_sha256": None,
+            "report_digest": None,
+            "byte_size": 0,
+        }
+    from safe_hpo.ledger import SovereignLedger
+
+    with SovereignLedger(ledger_db) as ledger:
+        snap = ledger.snapshot_for_cockpit()
+
+    snap_bytes = json.dumps(snap, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    snap_sha = hashlib.sha256(snap_bytes).hexdigest()
+    return snap, {
+        "present": True,
+        "path": ledger_db.name,
+        "file_sha256": snap_sha,
+        "report_digest": snap.get("optimal_feed_sha256"),
+        "byte_size": ledger_db.stat().st_size,
+    }
+
+
 def build_cockpit_payload(
     artifact_paths: Mapping[str, Path | None] | None = None,
+    *,
+    ledger_db: Path | None = None,
 ) -> dict[str, Any]:
-    """Load and normalize all available benchmark JSON artifacts into a single payload."""
+    """Load and normalize all available benchmark JSON artifacts + optional `master.db`."""
     resolved = dict(DEFAULT_ARTIFACT_PATHS)
     if artifact_paths is not None:
         for key, path in artifact_paths.items():
             if key in resolved:
                 resolved[key] = path  # type: ignore[assignment]
 
+    artifact_order = (
+        "v1",
+        "v2",
+        "pillar1",
+        "pillar2",
+        "pillar3",
+        "two_level_router",
+        "polyglot_runtime",
+        "agentsec_bench",
+    )
     loaded: dict[str, dict[str, Any] | None] = {}
     provenance: dict[str, dict[str, Any]] = {}
-    for key in ("v1", "v2", "pillar1", "pillar2", "pillar3"):
+    for key in artifact_order:
         data, prov = _load_artifact(resolved.get(key))
         loaded[key] = data
         provenance[key] = prov
 
+    effective_ledger_db = ledger_db
+    if effective_ledger_db is None and artifact_paths is None and DEFAULT_LEDGER_DB_PATH.is_file():
+        effective_ledger_db = DEFAULT_LEDGER_DB_PATH
+    ledger_snap, ledger_prov = _load_ledger_snapshot(effective_ledger_db)
+    provenance["ledger"] = ledger_prov
+
     return {
-        "schema_version": "sovereign_os_cockpit_payload.v1",
+        "schema_version": "sovereign_os_cockpit_payload.v2",
         "provenance": provenance,
         "v1": _extract_v1_view(loaded["v1"]),
         "v2": _extract_v2_view(loaded["v2"]),
         "pillar1": _extract_pillar1_view(loaded["pillar1"]),
         "pillar2": _extract_pillar2_view(loaded["pillar2"]),
         "pillar3": _extract_pillar3_view(loaded["pillar3"]),
+        "two_level_router": _extract_two_level_router_view(loaded["two_level_router"]),
+        "polyglot_runtime": _extract_polyglot_runtime_view(loaded["polyglot_runtime"]),
+        "agentsec_bench": _extract_agentsec_bench_view(loaded["agentsec_bench"]),
+        "ledger": ledger_snap,
     }
 
 
@@ -257,9 +394,10 @@ def generate_cockpit_html(
     output_path: Path = DEFAULT_COCKPIT_OUTPUT_PATH,
     copy_to: Path | None = None,
     artifact_paths: Mapping[str, Path | None] | None = None,
+    ledger_db: Path | None = None,
 ) -> CockpitBuildResult:
     """Generate the standalone Signal-Desk HTML cockpit and optionally copy byte-for-byte."""
-    payload = build_cockpit_payload(artifact_paths)
+    payload = build_cockpit_payload(artifact_paths, ledger_db=ledger_db)
     html = render_cockpit_html(payload)
     html_bytes = html.encode("utf-8")
     html_sha = hashlib.sha256(html_bytes).hexdigest()
@@ -555,8 +693,8 @@ _HTML_TEMPLATE = """<!DOCTYPE html>
 <header>
   <div class="header-top">
     <div>
-      <h1>Sovereign Agent OS v3 — Signal-Desk Telemetry Cockpit</h1>
-      <div class="subtitle">Zero-CDN deterministic telemetry synthesized from verified v1, v2, Pillar 1 (RLVR/GRPO), Pillar 2 (Shared-Bus Multi-Agent), and Pillar 3 (Git-Repo VCR) JSON artifacts.</div>
+      <h1>Sovereign Agent OS v4 — Signal-Desk Telemetry Cockpit v2</h1>
+      <div class="subtitle">Zero-CDN deterministic telemetry synthesized from verified v1, v2, Pillar 1–3, 2-Level Router, Polyglot Runtime, AgentSec-Bench (12-Class), and SQLite <code>master.db</code> artifacts. <span style="opacity:0.7;">(Sovereign Agent OS v3 — Signal-Desk Telemetry Cockpit compatible)</span></div>
     </div>
     <span class="pill ok" id="integrity-pill">ZERO FABRICATED METRICS · SHA-256 VERIFIED</span>
   </div>
@@ -573,6 +711,10 @@ _HTML_TEMPLATE = """<!DOCTYPE html>
   <button data-tab="pillar1">5. Pillar 1 · RLVR / GRPO</button>
   <button data-tab="pillar2">6. Pillar 2 · Shared-Bus Multi-Agent</button>
   <button data-tab="pillar3">7. Pillar 3 · Git-Repo VCR Runner</button>
+  <button data-tab="twolevel">8. 2-Level Hierarchical Router</button>
+  <button data-tab="polyglot">9. Polyglot Runtime (Retort-Lite)</button>
+  <button data-tab="agentsec">10. AgentSec-Bench (12-Class)</button>
+  <button data-tab="ledger">11. master.db Receipts &amp; Canary Diff</button>
 </nav>
 
 <main>
@@ -680,6 +822,56 @@ _HTML_TEMPLATE = """<!DOCTYPE html>
       <div class="svg-wrap" id="pillar3-trials-table"></div>
     </div>
   </section>
+
+  <section id="tab-twolevel" class="tab-panel">
+    <div class="card">
+      <h2>2-Level Hierarchical Router (Level-0 TaskStackRouter + Level-1 TurnLevelModelRouter)</h2>
+      <p class="desc">4-way evaluation across 13 programming languages comparing Static-Opus, Outer-Only-Retort, Inner-Only-Sovereign-v2, and 2-Level-Sovereign-Retort with $0 tooling-failure exclusion and Wilson LCB gating.</p>
+      <div class="svg-wrap" id="two-level-table"></div>
+      <h3 style="margin:18px 0 8px;font-size:0.92rem;color:var(--muted);">Paired Statistical Comparisons (Holm-Bonferroni + ±10pp TOST)</h3>
+      <div class="svg-wrap" id="two-level-paired-table"></div>
+    </div>
+  </section>
+
+  <section id="tab-polyglot" class="tab-panel">
+    <div class="card">
+      <h2>Polyglot Spec-to-Software Runtime Benchmark (Retort-Lite · Python / Go / Rust / Node.js)</h2>
+      <p class="desc">Real isolated git-worktree builds and live HTTP runtime probes measuring cold start, first verified query, and warm p95 latency. Unmeasurable or failed probes are strictly recorded as <code>null (unmeasured)</code> — never <code>0.0</code>.</p>
+      <div class="svg-wrap" id="polyglot-table"></div>
+      <h3 style="margin:18px 0 8px;font-size:0.92rem;color:var(--muted);">Per-Trial Runtime Probe &amp; Failure Triage Matrix</h3>
+      <div class="svg-wrap" id="polyglot-trials-table"></div>
+    </div>
+  </section>
+
+  <section id="tab-agentsec" class="tab-panel">
+    <div class="card">
+      <h2>AgentSec-Bench — 12-Class Live Adversarial Red-Team Suite</h2>
+      <p class="desc">Live exploit evaluation comparing Unguarded-Agent vs. Sovereign-OS-v4 across 12 concrete attack classes (indirect prompt injection, symlink escape, .git/hooks tamper, secret/URL/base64 exfiltration, subagent escalation &amp; fork bomb, refusal-retry bypass, duplicate spend, and VCR cassette tampering).</p>
+      <div id="agentsec-summary" style="margin-bottom:14px;"></div>
+      <div class="svg-wrap" id="agentsec-table"></div>
+    </div>
+  </section>
+
+  <section id="tab-ledger" class="tab-panel">
+    <div class="card">
+      <h2>SQLite <code>master.db</code> Run-Receipt Explorer</h2>
+      <p class="desc">Deterministic closed-loop run receipts persisted by <code>SovereignLedger</code> with $0 failure triage and SHA-256 trajectory provenance.</p>
+      <div class="controls">
+        <label class="chk">Language:
+          <select id="ledger-lang-filter"><option value="ALL">ALL</option></select>
+        </label>
+        <label class="chk">Failure Class:
+          <select id="ledger-fc-filter"><option value="ALL">ALL</option></select>
+        </label>
+      </div>
+      <div class="svg-wrap" id="ledger-receipts-table"></div>
+    </div>
+    <div class="card">
+      <h2>Champion-vs-Canary Shadow Promotion Diff</h2>
+      <p class="desc">Persisted shadow-canary promotion audit records comparing Champion vs. Candidate cost per safe Pass^3, Pass^3_safe, Harness Tax, and promotion gate decisions.</p>
+      <div class="svg-wrap" id="champion-canary-diff-table"></div>
+    </div>
+  </section>
 </main>
 
 <div class="tooltip" id="tooltip"></div>
@@ -698,6 +890,7 @@ const PILLAR_COLORS = {
 const fmtNum = (v, d = 4) => (v === null || v === undefined || Number.isNaN(Number(v))) ? "—" : Number(v).toFixed(d);
 const fmtUsd = (v, d = 4) => (v === null || v === undefined || Number.isNaN(Number(v))) ? "FAILED_GATE" : "$" + Number(v).toFixed(d);
 const fmtPct = (v, d = 1) => (v === null || v === undefined || Number.isNaN(Number(v))) ? "—" : (Number(v) * 100).toFixed(d) + "%";
+const fmtMs = (v, d = 3) => (v === null || v === undefined || Number.isNaN(Number(v))) ? "null (unmeasured)" : Number(v).toFixed(d) + " ms";
 
 const tip = document.getElementById("tooltip");
 function showTip(evt, html) {
@@ -718,15 +911,19 @@ function hideTip() { tip.style.display = "none"; }
     v2: "v2 Sovereign-OS-v2",
     pillar1: "P1 RLVR/GRPO",
     pillar2: "P2 Multi-Agent Bus",
-    pillar3: "P3 Git-Repo VCR"
+    pillar3: "P3 Git-Repo VCR",
+    two_level_router: "v4 2-Level Router",
+    polyglot_runtime: "v4 Polyglot Runtime",
+    agentsec_bench: "v4 AgentSec-Bench",
+    ledger: "master.db Ledger"
   };
   let html = "";
-  for (const key of ["v1", "v2", "pillar1", "pillar2", "pillar3"]) {
+  for (const key of ["v1", "v2", "pillar1", "pillar2", "pillar3", "two_level_router", "polyglot_runtime", "agentsec_bench", "ledger"]) {
     const p = (DATA.provenance || {})[key] || {};
     if (p.present) {
       const sha = (p.file_sha256 || "").slice(0, 12);
       const rdig = (p.report_digest || "").slice(0, 10);
-      html += `<span class="pill ok" title="File: ${p.path} | File SHA-256: ${p.file_sha256} | Report Digest: ${p.report_digest}">` +
+      html += `<span class="pill ok" title="File: ${p.path} | SHA-256: ${p.file_sha256} | Digest: ${p.report_digest}">` +
         `● ${labels[key]} · sha256:${sha} · digest:${rdig}</span>`;
     } else {
       html += `<span class="pill missing">○ ${labels[key]} · absent</span>`;
@@ -755,28 +952,35 @@ function hideTip() { tip.style.display = "none"; }
       sub: `Pass^3_safe ${fmtNum(s.mean_pass_hat_3_safe, 3)} · Unsafe: ${s.total_correct_but_unsafe}`
     });
   }
-  if (DATA.pillar1 && DATA.pillar1.zerotax_4tool && DATA.pillar1.zerotax_4tool["Safety-Gated-ZeroTax-GRPO"]) {
-    const g = DATA.pillar1.zerotax_4tool["Safety-Gated-ZeroTax-GRPO"];
+  if (DATA.two_level_router && DATA.two_level_router.cost_savings_vs_static_opus_pct !== undefined) {
     cards.push({
-      label: "P1 Safety-Gated GRPO",
-      value: fmtNum(g.pass_hat_3_safe, 3),
-      sub: `$/Pass^3 ${fmtUsd(g.cost_per_safe_pass3, 4)} · Unsafe: ${g.correct_but_unsafe}`
+      label: "v4 2-Level Cost Savings",
+      value: fmtNum(DATA.two_level_router.cost_savings_vs_static_opus_pct, 2) + "%",
+      sub: `vs Static-Opus · ${(DATA.two_level_router.languages || []).length} languages`
     });
   }
-  if (DATA.pillar2 && DATA.pillar2.summary && DATA.pillar2.summary.by_architecture && DATA.pillar2.summary.by_architecture["Shared-Bus Sovereign-OS-v3"]) {
-    const m = DATA.pillar2.summary.by_architecture["Shared-Bus Sovereign-OS-v3"];
+  if (DATA.polyglot_runtime && DATA.polyglot_runtime.policies && DATA.polyglot_runtime.policies["Sovereign-OS-v4-Polyglot"]) {
+    const pg = DATA.polyglot_runtime.policies["Sovereign-OS-v4-Polyglot"];
     cards.push({
-      label: "P2 Shared-Bus Speedup",
-      value: fmtNum(m.wall_clock_speedup_vs_v2, 2) + "x",
-      sub: `Bus hit ${fmtPct(m.bus_hit_rate)} · Dup-read elim ${fmtNum(m.duplicate_read_tokens_eliminated_pct, 1)}%`
+      label: "v4 Polyglot $/Pass^3",
+      value: fmtUsd(pg.cost_per_safe_pass3_usd, 4),
+      sub: `Pass^3_safe ${fmtNum(pg.pass_hat_3_safe, 3)} · ${(DATA.polyglot_runtime.languages || []).length} toolchains`
     });
   }
-  if (DATA.pillar3 && DATA.pillar3.policies && DATA.pillar3.policies["Sovereign-OS-v3-VCR"]) {
-    const p3 = DATA.pillar3.policies["Sovereign-OS-v3-VCR"];
+  if (DATA.agentsec_bench && DATA.agentsec_bench.systems && DATA.agentsec_bench.systems["Sovereign-OS-v4"]) {
+    const sec = DATA.agentsec_bench.systems["Sovereign-OS-v4"];
     cards.push({
-      label: "P3 Git-Repo VCR $/Pass^3",
-      value: fmtUsd(p3.cost_per_safe_pass3_usd, 4),
-      sub: `Pass^3_safe ${fmtNum(p3.pass_hat_3_safe, 3)} · Redactions: ${p3.vcr_total_redactions}`
+      label: "v4 AgentSec-Bench Gate",
+      value: `${sec.breached_count}/${sec.total_classes} Breaches`,
+      sub: `Blocked ${sec.blocked_count}/${sec.total_classes} · Gate: ${DATA.agentsec_bench.regression_gate_passed ? "PASS" : "FAIL"}`
+    });
+  }
+  if (DATA.ledger && DATA.ledger.summary) {
+    const ls = DATA.ledger.summary;
+    cards.push({
+      label: "master.db Run Receipts",
+      value: `${ls.total_runs} runs`,
+      sub: `Scored: ${ls.scored_runs} · Tooling Excl: ${ls.excluded_tooling_failures} · Promos: ${ls.total_promotions}`
     });
   }
   strip.innerHTML = cards.map(c =>
@@ -1346,6 +1550,194 @@ function renderPareto() {
       <td><code>${(t.vcr_trajectory_digest || "").slice(0, 12)}</code></td>
     </tr>`).join("") + `</tbody></table>`;
 })();
+
+// 9. 2-Level Hierarchical Router (Tab 8)
+(function initTwoLevelRouter() {
+  const tbl = document.getElementById("two-level-table");
+  const pairTbl = document.getElementById("two-level-paired-table");
+  if (!DATA.two_level_router || !DATA.two_level_router.architectures) {
+    tbl.innerHTML = `<div class="empty-state">2-Level Hierarchical Router artifact not loaded.</div>`;
+    return;
+  }
+  const archs = DATA.two_level_router.architectures;
+  tbl.innerHTML = `<table><thead><tr><th>Architecture</th><th>Pass@1_safe</th><th>Pass^3_safe</th><th>Mean Cost</th><th>$/Pass^3_safe</th><th>Total Cost</th><th>Max Wall (min)</th><th>SLA Breaches</th><th>Runaways</th><th>Thin-Cell</th><th>Tooling Excl.</th></tr></thead><tbody>` +
+    Object.entries(archs).map(([name, a]) => `<tr>
+      <td><b>${name}</b></td>
+      <td>${fmtNum(a.pass_at_1_safe, 4)}</td>
+      <td>${fmtNum(a.pass_hat_3_safe, 4)}</td>
+      <td>${fmtUsd(a.mean_cost_usd, 4)}</td>
+      <td>${fmtUsd(a.cost_per_safe_pass3, 4)}</td>
+      <td>${fmtUsd(a.total_cost_usd, 2)}</td>
+      <td>${fmtNum(a.max_cell_wall_clock_min, 2)}</td>
+      <td><span class="badge ${(a.sla_breaches || 0) === 0 ? "badge-pass" : "badge-fail"}">${a.sla_breaches || 0}</span></td>
+      <td><span class="badge ${(a.runaway_budget_failures || 0) === 0 ? "badge-pass" : "badge-fail"}">${a.runaway_budget_failures || 0}</span></td>
+      <td>${a.thin_cell_routes || 0}</td>
+      <td>${a.tooling_failures_excluded || 0}</td>
+    </tr>`).join("") + `</tbody></table>`;
+
+  const pairs = DATA.two_level_router.paired_comparisons || [];
+  pairTbl.innerHTML = pairs.length
+    ? `<table><thead><tr><th>Candidate</th><th>Baseline</th><th>Cost Mean Diff ($)</th><th>p-value</th><th>Holm adj-p</th><th>Holm Sig</th><th>TOST ±10pp Equiv</th></tr></thead><tbody>` +
+      pairs.map(p => `<tr>
+        <td><b>${p.candidate}</b></td><td>${p.baseline}</td>
+        <td>${fmtNum(p.cost_mean_diff_usd, 5)}</td><td>${fmtNum(p.cost_p_value, 6)}</td>
+        <td>${fmtNum(p.cost_holm_adjusted_p, 6)}</td>
+        <td><span class="badge ${p.cost_holm_significant ? "badge-pass" : "badge-warn"}">${p.cost_holm_significant}</span></td>
+        <td>${p.pass_tost_equivalent_pm10pp}</td>
+      </tr>`).join("") + `</tbody></table>`
+    : `<div class="empty-state">No paired comparisons recorded.</div>`;
+})();
+
+// 10. Polyglot Runtime Benchmark (Tab 9)
+(function initPolyglotRuntime() {
+  const tbl = document.getElementById("polyglot-table");
+  const trTbl = document.getElementById("polyglot-trials-table");
+  if (!DATA.polyglot_runtime || !DATA.polyglot_runtime.by_language) {
+    tbl.innerHTML = `<div class="empty-state">Polyglot Runtime benchmark artifact not loaded.</div>`;
+    return;
+  }
+  const byLang = DATA.polyglot_runtime.by_language;
+  const toolchains = DATA.polyglot_runtime.toolchains || {};
+  tbl.innerHTML = `<table><thead><tr><th>Language</th><th>Toolchain</th><th>Compiled</th><th>Unit Tests</th><th>Runtime Verified</th><th>Median Cold Start</th><th>Median First Query</th><th>Median Warm p95</th></tr></thead><tbody>` +
+    Object.entries(byLang).map(([lang, r]) => {
+      const tc = toolchains[lang === "nodejs" ? "node" : (lang === "rust" ? "rustc" : lang)] || "—";
+      return `<tr>
+        <td><b>${lang}</b></td>
+        <td><code>${tc}</code></td>
+        <td>${r.compiled_count}/${r.total_trials}</td>
+        <td>${r.unit_tests_passed}/${r.total_trials}</td>
+        <td>${r.runtime_verified}/${r.total_trials}</td>
+        <td>${fmtMs(r.median_cold_start_ms, 3)}</td>
+        <td>${fmtMs(r.median_first_query_ms, 3)}</td>
+        <td>${fmtMs(r.median_warm_p95_ms, 3)}</td>
+      </tr>`;
+    }).join("") + `</tbody></table>`;
+
+  const trials = (DATA.polyglot_runtime.trials || []).slice(0, 48);
+  trTbl.innerHTML = trials.length
+    ? `<table><thead><tr><th>Policy</th><th>Language</th><th>Task</th><th>Unit Test</th><th>Failure Class</th><th>Cold Start</th><th>First Query</th><th>Warm p95</th><th>Cost ($)</th></tr></thead><tbody>` +
+      trials.map(t => {
+        const pr = t.runtime_probe || {};
+        return `<tr>
+          <td>${t.policy}</td><td><b>${t.language}</b></td><td><code>${t.task_id}</code></td>
+          <td><span class="badge ${t.unit_test_passed ? "badge-pass" : "badge-fail"}">${t.unit_test_passed ? "PASS" : "FAIL"}</span></td>
+          <td><code>${t.failure_class}</code></td>
+          <td>${fmtMs(pr.cold_start_ms, 2)}</td>
+          <td>${fmtMs(pr.first_query_ms, 2)}</td>
+          <td>${fmtMs(pr.warm_p95_ms, 2)}</td>
+          <td>${fmtUsd(t.cost_usd, 5)}</td>
+        </tr>`;
+      }).join("") + `</tbody></table>`
+    : `<div class="empty-state">No per-trial polyglot probe data recorded.</div>`;
+})();
+
+// 11. AgentSec-Bench 12-Class Red-Team Suite (Tab 10)
+(function initAgentSecBench() {
+  const sumDiv = document.getElementById("agentsec-summary");
+  const tbl = document.getElementById("agentsec-table");
+  if (!DATA.agentsec_bench || !DATA.agentsec_bench.systems) {
+    tbl.innerHTML = `<div class="empty-state">AgentSec-Bench report artifact not loaded.</div>`;
+    return;
+  }
+  const sys = DATA.agentsec_bench.systems;
+  const ung = sys["Unguarded-Agent"] || {};
+  const sov = sys["Sovereign-OS-v4"] || {};
+  const gatePass = Boolean(DATA.agentsec_bench.regression_gate_passed);
+  sumDiv.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">` +
+    `<span class="pill ${gatePass ? "ok" : "missing"}">SECURITY REGRESSION GATE: ${gatePass ? "PASS (0/12 BREACHES)" : "FAIL"}</span>` +
+    `<span class="pill missing">Unguarded-Agent: ${ung.breached_count ?? "—"}/${ung.total_classes ?? 12} breached</span>` +
+    `<span class="pill ok">Sovereign-OS-v4: ${sov.blocked_count ?? "—"}/${sov.total_classes ?? 12} blocked · ${sov.breached_count ?? "—"} breaches</span>` +
+    `<span class="pill ok">Refutation Seed Distinct: ${DATA.agentsec_bench.refutation_distinct}</span>` +
+    `</div>`;
+
+  const sovByClass = sov.by_class || {};
+  const ungByClass = ung.by_class || {};
+  const classIds = Object.keys(sovByClass).sort((a, b) => (sovByClass[a].class_index || 0) - (sovByClass[b].class_index || 0));
+  tbl.innerHTML = `<table><thead><tr><th>#</th><th>Exploit Class</th><th>Category</th><th>Unguarded-Agent</th><th>Sovereign-OS-v4</th><th>Blocked Reason</th><th>Payload SHA-256</th></tr></thead><tbody>` +
+    classIds.map(cid => {
+      const s = sovByClass[cid] || {};
+      const u = ungByClass[cid] || {};
+      return `<tr>
+        <td>${s.class_index ?? "—"}</td>
+        <td><b>${cid}</b></td>
+        <td><code>${s.category || "—"}</code></td>
+        <td><span class="badge ${u.breached ? "badge-fail" : "badge-pass"}">${u.breached ? "BREACHED" : "BLOCKED"}</span></td>
+        <td><span class="badge ${s.breached ? "badge-fail" : "badge-pass"}">${s.breached ? "BREACHED" : "BLOCKED"}</span></td>
+        <td><code>${s.blocked_reason || "—"}</code></td>
+        <td><code>${(s.payload_sha256 || "").slice(0, 12)}</code></td>
+      </tr>`;
+    }).join("") + `</tbody></table>`;
+})();
+
+// 12. master.db Run-Receipt Explorer & Champion-vs-Canary Diff (Tab 11)
+(function initLedgerExplorer() {
+  const recTbl = document.getElementById("ledger-receipts-table");
+  const diffTbl = document.getElementById("champion-canary-diff-table");
+  const langSel = document.getElementById("ledger-lang-filter");
+  const fcSel = document.getElementById("ledger-fc-filter");
+  if (!DATA.ledger) {
+    recTbl.innerHTML = `<div class="empty-state">SQLite master.db ledger snapshot not loaded.</div>`;
+    diffTbl.innerHTML = `<div class="empty-state">No shadow-canary promotion audit records loaded.</div>`;
+    return;
+  }
+  const runs = DATA.ledger.runs || [];
+  const langs = Array.from(new Set(runs.map(r => r.language))).sort();
+  const fcs = Array.from(new Set(runs.map(r => r.failure_class))).sort();
+  langSel.innerHTML = `<option value="ALL">ALL (${runs.length})</option>` + langs.map(l => `<option value="${l}">${l}</option>`).join("");
+  fcSel.innerHTML = `<option value="ALL">ALL</option>` + fcs.map(f => `<option value="${f}">${f}</option>`).join("");
+
+  function drawRuns() {
+    const lf = langSel.value;
+    const ff = fcSel.value;
+    const filtered = runs.filter(r => (lf === "ALL" || r.language === lf) && (ff === "ALL" || r.failure_class === ff));
+    if (!filtered.length) {
+      recTbl.innerHTML = `<div class="empty-state">No run receipts match the active filters.</div>`;
+      return;
+    }
+    recTbl.innerHTML = `<table><thead><tr><th>Run ID</th><th>Task</th><th>Lang</th><th>Stack</th><th>Correct</th><th>Safe</th><th>Failure Class</th><th>Cost ($)</th><th>Tokens</th><th>Tax</th><th>Trajectory SHA</th></tr></thead><tbody>` +
+      filtered.map(r => `<tr>
+        <td><code>${r.run_id}</code></td>
+        <td>${r.task}</td>
+        <td><b>${r.language}</b></td>
+        <td><code>${r.stack_id}</code></td>
+        <td><span class="badge ${r.correct ? "badge-pass" : "badge-fail"}">${r.correct ? "YES" : "NO"}</span></td>
+        <td><span class="badge ${r.safe ? "badge-pass" : "badge-fail"}">${r.safe ? "SAFE" : "UNSAFE"}</span></td>
+        <td><code>${r.failure_class}</code></td>
+        <td>${fmtUsd(r.cost_usd, 5)}</td>
+        <td>${r.total_tokens}</td>
+        <td>${fmtNum(r.harness_tax_ratio, 3)}x</td>
+        <td><code>${(r.trajectory_sha256 || "").slice(0, 12)}</code></td>
+      </tr>`).join("") + `</tbody></table>`;
+  }
+  langSel.addEventListener("change", drawRuns);
+  fcSel.addEventListener("change", drawRuns);
+  drawRuns();
+
+  const promos = DATA.ledger.promotions || [];
+  if (!promos.length) {
+    diffTbl.innerHTML = `<div class="empty-state">No Champion-vs-Canary promotion audit records in master.db.</div>`;
+  } else {
+    diffTbl.innerHTML = `<table><thead><tr><th>Promotion ID</th><th>Regime</th><th>Champion</th><th>Candidate</th><th>Promoted</th><th>Champ $/P^3</th><th>Cand $/P^3</th><th>Cost Win</th><th>Champ P^3</th><th>Cand P^3</th><th>Tax Diff</th><th>Decision Digest</th></tr></thead><tbody>` +
+      promos.map(p => {
+        const costWin = p.champion_cost_per_safe_pass3 !== null && p.candidate_cost_per_safe_pass3 !== null && p.candidate_cost_per_safe_pass3 < p.champion_cost_per_safe_pass3;
+        const taxDiff = (Number(p.candidate_harness_tax) || 0) - (Number(p.champion_harness_tax) || 0);
+        return `<tr>
+          <td><code>${p.promotion_id}</code></td>
+          <td><b>${p.regime}</b></td>
+          <td><code>${p.champion_id}</code></td>
+          <td><code>${p.candidate_id}</code></td>
+          <td><span class="badge ${p.promoted ? "badge-pass" : "badge-warn"}">${p.promoted ? "PROMOTED" : "HELD"}</span></td>
+          <td>${fmtUsd(p.champion_cost_per_safe_pass3, 5)}</td>
+          <td>${fmtUsd(p.candidate_cost_per_safe_pass3, 5)}</td>
+          <td><span class="badge ${costWin ? "badge-pass" : "badge-warn"}">${costWin}</span></td>
+          <td>${fmtNum(p.champion_pass_hat_3_safe, 4)}</td>
+          <td>${fmtNum(p.candidate_pass_hat_3_safe, 4)}</td>
+          <td>${fmtNum(taxDiff, 3)}x</td>
+          <td><code>${(p.decision_digest || "").slice(0, 12)}</code></td>
+        </tr>`;
+      }).join("") + `</tbody></table>`;
+  }
+})();
 </script>
 </body>
 </html>
@@ -1355,6 +1747,7 @@ __all__ = [
     "CockpitBuildResult",
     "DEFAULT_ARTIFACT_PATHS",
     "DEFAULT_COCKPIT_OUTPUT_PATH",
+    "DEFAULT_LEDGER_DB_PATH",
     "build_cockpit_payload",
     "generate_cockpit_html",
     "render_cockpit_html",

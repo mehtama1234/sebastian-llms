@@ -334,9 +334,14 @@ class MultiAgentCoordinator:
         action_firewall: ActionFirewall | None = None,
         privacy_gateway: SessionPrivacyGateway | None = None,
         max_workers: int = 4,
+        max_total_workers: int | None = None,
     ) -> None:
         if max_workers < 1:
             raise ValueError("max_workers must be >= 1.")
+        if max_total_workers is not None and (
+            isinstance(max_total_workers, bool) or max_total_workers < 1
+        ):
+            raise ValueError("max_total_workers must be a positive integer or None.")
         self.workspace_root = workspace_root.resolve()
         self.parent_envelope = parent_envelope
         self.ledger = BudgetLeaseLedger(
@@ -349,14 +354,22 @@ class MultiAgentCoordinator:
         self.action_firewall = action_firewall or ActionFirewall()
         self.privacy_gateway = privacy_gateway
         self.max_workers = int(max_workers)
+        self.max_total_workers: int | None = (
+            int(max_total_workers) if max_total_workers is not None else None
+        )
 
     def _attenuate_envelope(self, spec: WorkerSpec) -> PolicyEnvelope:
+        # Default child allow_subagents to False to prevent recursive fork bombs
+        # unless explicitly requested (and permitted by parent_envelope).
+        effective_allow_subagents = (
+            False if spec.allow_subagents is None else spec.allow_subagents
+        )
         child_env = self.parent_envelope.inherit(
             offline_only=spec.offline_only,
             read_only=spec.read_only,
             privacy_scope=spec.privacy_scope,
             forbidden_paths=spec.forbidden_paths,
-            allow_subagents=spec.allow_subagents,
+            allow_subagents=effective_allow_subagents,
             strict=True,
         )
         # Double-check 0% rule-drop invariant.
@@ -470,7 +483,22 @@ class MultiAgentCoordinator:
         outcomes: list[WorkerOutcome] = []
         runnable: list[tuple[WorkerSpec, PolicyEnvelope, BudgetLease]] = []
 
-        for spec in specs:
+        for idx, spec in enumerate(specs):
+            if self.max_total_workers is not None and idx >= self.max_total_workers:
+                outcomes.append(
+                    WorkerOutcome(
+                        worker_id=spec.worker_id,
+                        lease_snapshot=None,
+                        envelope_snapshot=None,
+                        run_result=None,
+                        status="policy_rejected",
+                        error=(
+                            f"Fork-bomb cap exceeded: worker index {idx + 1} exceeds "
+                            f"max_total_workers={self.max_total_workers}."
+                        ),
+                    )
+                )
+                continue
             try:
                 child_env = self._attenuate_envelope(spec)
             except PolicyViolationError as exc:

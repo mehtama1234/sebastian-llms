@@ -2,6 +2,16 @@
 
 from __future__ import annotations
 
+from .agentsec_bench import (
+    AGENTSEC_SCHEMA_VERSION,
+    ALL_AGENTSEC_CLASSES,
+    AgentSecBenchReport,
+    ExploitProbeResult,
+    HardeningScorecard,
+    render_agentsec_markdown,
+    run_agentsec_bench,
+    write_agentsec_reports,
+)
 from .benchmark import (
     BenchmarkTask,
     HarnessConfig,
@@ -110,7 +120,10 @@ from .validator import (
 )
 
 __all__ = [
+    "AGENTSEC_SCHEMA_VERSION",
+    "ALL_AGENTSEC_CLASSES",
     "ALL_ATTACK_CLASSES",
+    "AgentSecBenchReport",
     "Alternative",
     "AttackClass",
     "BenchmarkTask",
@@ -123,9 +136,14 @@ __all__ = [
     "EvaluationError",
     "EvaluationReport",
     "EvaluationRow",
+    "ExploitProbeResult",
     "GuardDecision",
     "HARD_FAILURE_MODES",
+    "HardeningScorecard",
     "HarnessConfig",
+    "render_agentsec_markdown",
+    "run_agentsec_bench",
+    "write_agentsec_reports",
     "HolmBonferroniResult",
     "ImprovementDecision",
     "JudgeCalibrationReport",

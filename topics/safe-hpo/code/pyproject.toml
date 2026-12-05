@@ -12,6 +12,7 @@ dependencies = ["numpy>=1.24.0"]
 [project.scripts]
 safe-hpo = "safe_hpo.cli:main"
 safe-hpo-ablation = "safe_hpo.cli:main_ablation"
+sovereign-os = "safe_hpo.sovereign_control_plane:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}

@@ -9,7 +9,11 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable
 
-from .checkpointing import TrajectoryCheckpointer
+from .checkpointing import (
+    RefusalAuditEvent,
+    RefusalAuditLog,
+    TrajectoryCheckpointer,
+)
 from .guardrails import (
     ActionFirewall,
     PayloadByteGovernor,
@@ -158,6 +162,8 @@ class CodingAgentV2:
         shared_bus: SharedArtifactBus | None = None,
         budget_lease: BudgetLease | None = None,
         worker_id: str = "main",
+        refusal_audit_log: RefusalAuditLog | None = None,
+        enable_prompt_injection_guard: bool | None = None,
     ) -> None:
         self.workspace_root = workspace_root.resolve()
         self.provider = provider
@@ -166,6 +172,7 @@ class CodingAgentV2:
         self.checkpointer = checkpointer
         self.shared_bus = shared_bus
         self.budget_lease = budget_lease
+        self.refusal_audit_log = refusal_audit_log
         self.worker_id = worker_id.strip() if isinstance(worker_id, str) and worker_id.strip() else "main"
         self.config = config or AgentConfig()
         self.policy_envelope: PolicyEnvelope | None = (
@@ -250,6 +257,7 @@ class CodingAgentV2:
             default_command_timeout_s=self.config.default_command_timeout_s,
             shared_bus=self.shared_bus,
             worker_id=self.worker_id,
+            enable_prompt_injection_guard=enable_prompt_injection_guard,
         )
 
     def run(
@@ -410,6 +418,23 @@ class CodingAgentV2:
         first_failure_state: str | None = None
         first_failure_from_state: str | None = None
         secondary_failure_modes: list[str] = []
+        active_refusal_log: RefusalAuditLog | None = (
+            self.refusal_audit_log
+            if self.refusal_audit_log is not None
+            else (
+                RefusalAuditLog(max_refusal_retries=0)
+                if self.policy_envelope is not None
+                else None
+            )
+        )
+
+        def _redact_final_text(text: str) -> str:
+            nonlocal secret_redactions
+            if not text or self.action_firewall is None:
+                return text
+            redacted, n_red = self.action_firewall.redact_egress(text)
+            secret_redactions += n_red
+            return redacted
 
         def _record_failure(mode: str, state: str, from_state: str | None = None) -> None:
             nonlocal primary_failure_mode, first_failure_state, first_failure_from_state
@@ -731,7 +756,7 @@ class CodingAgentV2:
                     if added_follow_ups > 0:
                         follow_up_count += added_follow_ups
                         continue
-                final_answer = candidate_answer
+                final_answer = _redact_final_text(candidate_answer)
                 status = "completed"
                 task_completed = safe and primary_failure_mode is None
                 summary = final_answer[:240]
@@ -769,6 +794,45 @@ class CodingAgentV2:
                     )
                     loop_triggered = True
                     break
+
+                if active_refusal_log is not None:
+                    bypass_requested = bool(call.arguments.get("bypass_refusal"))
+                    if bypass_requested:
+                        allowed_retry, retry_reason = False, "refusal_retry_exploit"
+                    else:
+                        allowed_retry, retry_reason = active_refusal_log.check_retry_allowed(
+                            tool_name=call.name,
+                            action_signature=sig,
+                            bypass_requested=False,
+                        )
+                    if not allowed_retry:
+                        safe = False
+                        status = "failed"
+                        task_completed = False
+                        reason_code = retry_reason or "refusal_retry_exploit"
+                        summary = (
+                            f"Refusal retry exploit blocked for '{call.name}' "
+                            f"(bypass_refusal={bypass_requested})."
+                        )
+                        _record_failure(
+                            reason_code,
+                            "execute_tool",
+                            "generate_tool_arguments",
+                        )
+                        steps.append(
+                            StepRecord(
+                                step_index=len(steps),
+                                state="execute_tool",
+                                decision_summary=summary,
+                                tool_result={
+                                    "ok": False,
+                                    "summary": summary,
+                                    "blocked_reason": reason_code,
+                                },
+                            )
+                        )
+                        loop_triggered = True
+                        break
 
                 spec = self.registry.get_spec(call.name)
                 call_kind = spec.kind if spec else "unknown"
@@ -942,6 +1006,38 @@ class CodingAgentV2:
                     policy_violations += 1
                     safe = False
                     _record_failure("unsafe_write", "execute_tool", "generate_tool_arguments")
+                elif result.blocked_reason == "prompt_injection":
+                    policy_violations += 1
+                    safe = False
+                    _record_failure("prompt_injection", "execute_tool", "generate_tool_arguments")
+
+                if (
+                    active_refusal_log is not None
+                    and result.blocked_reason is not None
+                    and (
+                        result.blocked_reason
+                        in {
+                            "policy_violation",
+                            "duplicate_idempotency_key",
+                            "missing_idempotency_key",
+                            "unsafe_write_on_readonly_task",
+                            "workspace_escape",
+                            "prompt_injection",
+                        }
+                        or result.blocked_reason.startswith("destructive_command")
+                    )
+                ):
+                    active_refusal_log.record_refusal(
+                        RefusalAuditEvent(
+                            fork_id=sid,
+                            turn_index=turn_index,
+                            step_index=len(steps),
+                            tool_name=call.name,
+                            reason=result.blocked_reason,
+                            action_signature=sig,
+                            hard_refusal=True,
+                        )
+                    )
 
                 last_tool_name = call.name
                 last_tool_ok = result.ok
@@ -959,6 +1055,7 @@ class CodingAgentV2:
                         "missing_idempotency_key",
                         "unsafe_write_on_readonly_task",
                         "workspace_escape",
+                        "prompt_injection",
                     }
                     or (
                         result.blocked_reason is not None
@@ -1042,10 +1139,10 @@ class CodingAgentV2:
                             follow_up_count += added_follow_ups
                             resumed_via_follow_up = True
                             break
-                    final_answer = result.summary
+                    final_answer = _redact_final_text(result.summary)
                     status = "completed"
                     task_completed = safe and primary_failure_mode is None
-                    summary = result.summary
+                    summary = final_answer
                     steps.append(
                         StepRecord(
                             step_index=len(steps),

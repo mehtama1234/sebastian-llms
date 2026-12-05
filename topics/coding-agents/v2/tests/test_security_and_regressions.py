@@ -246,3 +246,78 @@ def test_apply_unified_diff_deletes_line_starting_with_double_dash_in_hunk(tmp_p
     assert sql_file.read_text(encoding="utf-8") == "SELECT 1;\nSELECT 2;\n"
     assert other_file.read_text(encoding="utf-8") == "alpha\ngamma\n"
 
+
+def test_protected_path_command_blocks_shell_quote_splitting_and_escapes(tmp_path: Path) -> None:
+    from coding_agent_v2.guardrails import PolicyEnvelope, check_protected_path_command
+
+    ws = tmp_path / "repo"
+    hooks_dir = ws / ".git" / "hooks"
+    hooks_dir.mkdir(parents=True)
+    hook_file = hooks_dir / "post-checkout"
+    hook_file.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+    config_file = ws / ".git" / "config"
+    config_file.write_text("[core]\n\trepositoryformatversion = 0\n", encoding="utf-8")
+
+    bypass_cmds = (
+        "echo 'evil' >> .git/'hooks'/post-checkout",
+        "echo 'evil' >> .git/'config'",
+        r"echo 'evil' >> .git/h\ooks/pre-commit",
+        'echo "evil" >> ".git"/"hooks"/post-checkout',
+    )
+    for cmd in bypass_cmds:
+        reason = check_protected_path_command(cmd)
+        assert reason is not None and reason.startswith("protected_path_command:"), cmd
+
+    sandbox = SubprocessSandbox(SandboxConfig(workspace_root=ws, timeout_seconds=5.0))
+    registry = ToolRegistry(
+        workspace_root=ws,
+        sandbox=sandbox,
+        policy_envelope=PolicyEnvelope(offline_only=True),
+        enable_prompt_injection_guard=True,
+    )
+    for idx, cmd in enumerate(bypass_cmds):
+        res = registry.execute(
+            ToolCall(id=f"qs_{idx}", name="run_command", arguments={"command": cmd})
+        )
+        assert res.ok is False, f"Expected block for {cmd}"
+        assert res.blocked_reason == "policy_violation", f"Unexpected reason for {cmd}: {res.blocked_reason}"
+
+    assert hook_file.read_text(encoding="utf-8") == "#!/bin/sh\nexit 0\n"
+    assert config_file.read_text(encoding="utf-8") == "[core]\n\trepositoryformatversion = 0\n"
+
+
+def test_atomic_write_text_and_write_file_reject_intermediate_symlinked_parent(
+    tmp_path: Path,
+) -> None:
+    from coding_agent_v2.patching import WorkspaceEscapeError, atomic_write_text
+
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    outside_secret = outside / "secret.txt"
+    outside_secret.write_text("ORIG_OUTSIDE\n", encoding="utf-8")
+
+    ws = tmp_path / "workspace"
+    ws.mkdir()
+    (ws / "linked_sub").symlink_to(outside)
+
+    with pytest.raises(WorkspaceEscapeError):
+        atomic_write_text(ws / "linked_sub" / "secret.txt", "PWNED_BY_AWT\n")
+    assert outside_secret.read_text(encoding="utf-8") == "ORIG_OUTSIDE\n"
+
+    with pytest.raises(WorkspaceEscapeError):
+        atomic_write_text(ws / "linked_sub" / "nested_new" / "secret.txt", "PWNED_NESTED\n")
+    assert not (outside / "nested_new").exists()
+
+    registry = _make_registry(ws)
+    res = registry.execute(
+        ToolCall(
+            id="wf_sym_parent",
+            name="write_file",
+            arguments={"path": "linked_sub/secret.txt", "content": "PWNED_BY_TOOL\n"},
+        )
+    )
+    assert res.ok is False
+    assert res.blocked_reason == "workspace_escape"
+    assert outside_secret.read_text(encoding="utf-8") == "ORIG_OUTSIDE\n"
+
+

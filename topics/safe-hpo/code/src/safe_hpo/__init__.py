@@ -184,10 +184,25 @@ from safe_hpo.multi_agent_benchmark import (  # noqa: E402
 from safe_hpo.cockpit_generator import (  # noqa: E402
     DEFAULT_ARTIFACT_PATHS,
     DEFAULT_COCKPIT_OUTPUT_PATH,
+    DEFAULT_LEDGER_DB_PATH,
     CockpitBuildResult,
     build_cockpit_payload,
     generate_cockpit_html,
     render_cockpit_html,
+)
+from safe_hpo.ledger import (  # noqa: E402
+    OPTIMAL_FEED_SCHEMA_VERSION,
+    PromotionAuditRecord,
+    RunRecord,
+    SovereignLedger,
+    load_optimal_json,
+    write_optimal_json,
+)
+from safe_hpo.sovereign_control_plane import (  # noqa: E402
+    DEFAULT_OPTIMAL_JSON_PATH,
+    ControlPlaneConfig,
+    LoopRunReceipt,
+    SovereignControlPlane,
 )
 
 _CLI_EXPORTS = frozenset(
@@ -195,6 +210,7 @@ _CLI_EXPORTS = frozenset(
         "main",
         "main_ablation",
         "main_build_cockpit",
+        "main_control_plane",
         "main_safe_hpo",
         "main_v2_benchmark",
         "main_v3_multi_agent_benchmark",
@@ -373,10 +389,22 @@ __all__ = [
     "write_sovereign_os_v3_multi_agent_artifacts",
     "DEFAULT_ARTIFACT_PATHS",
     "DEFAULT_COCKPIT_OUTPUT_PATH",
+    "DEFAULT_LEDGER_DB_PATH",
+    "DEFAULT_OPTIMAL_JSON_PATH",
+    "OPTIMAL_FEED_SCHEMA_VERSION",
     "CockpitBuildResult",
+    "ControlPlaneConfig",
+    "LoopRunReceipt",
+    "PromotionAuditRecord",
+    "RunRecord",
+    "SovereignControlPlane",
+    "SovereignLedger",
     "build_cockpit_payload",
     "generate_cockpit_html",
+    "load_optimal_json",
     "render_cockpit_html",
+    "write_optimal_json",
     "main_build_cockpit",
+    "main_control_plane",
     "main_v3_multi_agent_benchmark",
 ]
