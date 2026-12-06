@@ -427,6 +427,7 @@ class SovereignWorkbench:
         self._harness_tax_ratio: float = 1.0
         self._active_checkpoint_id: str | None = None
         self._messages: list[Message] = []
+        self._run_results: list[RunResult] = []
 
         existing = self.checkpointer.list_checkpoints()
         if existing:
@@ -737,6 +738,7 @@ class SovereignWorkbench:
         if "get_steering_messages" not in run_kwargs:
             run_kwargs["get_steering_messages"] = self.make_steering_hook()
         result = self.agent.run(request, **run_kwargs)
+        self._run_results.append(result)
         self._turn_counter += max(1, len(result.steps))
         self._harness_tax_ratio = _compute_harness_tax_ratio_from_run(result)
         ckpts = self.checkpointer.list_checkpoints()
@@ -970,6 +972,54 @@ class SovereignWorkbench:
                 json.dumps(payload, indent=2, sort_keys=True) + "\n",
             )
         return payload
+
+    # ------------------------------------------------------------------
+    # Sovereign Agent OS v6 — Human Sense-Making Report
+    # ------------------------------------------------------------------
+
+    def build_sensemaking_report(
+        self,
+        *,
+        run_result: RunResult | None = None,
+        routing_decisions: Sequence[Any] = (),
+        fork_attempts: Sequence[Any] = (),
+        refusal_events: Sequence[Any] = (),
+        code_graph: Any | None = None,
+        verifiers: Sequence[Any] = (),
+        baseline_cost_usd: float | None = None,
+    ) -> Any:
+        """Compile a deterministic v6 ``SensemakingReport`` from workbench state."""
+        from .sensemaking import CausalStorylineCompiler
+
+        effective_run = run_result
+        if effective_run is None and self._run_results:
+            effective_run = self._run_results[-1]
+
+        effective_routing: Sequence[Any] = routing_decisions
+        if not effective_routing and self.model_router is not None:
+            effective_routing = self.model_router.decisions
+
+        compiler = CausalStorylineCompiler()
+        report = compiler.compile(
+            run_result=effective_run,
+            routing_decisions=effective_routing,
+            fork_attempts=fork_attempts,
+            refusal_events=refusal_events,
+            hunks=self._hunks,
+            code_graph=code_graph,
+            policy_envelope=self.policy_envelope,
+            verifiers=verifiers,
+            baseline_cost_usd=baseline_cost_usd,
+            session_id=self.session_id,
+        )
+        self._log_event(
+            "build_sensemaking_report",
+            report_sha256=report.report_sha256,
+            ranked_hunk_count=len(report.ranked_hunks),
+            inflection_count=report.swimlane.inflection_count,
+            passes_readability_guard=report.brief.passes_readability_guard,
+        )
+        return report
 
     # ------------------------------------------------------------------
     # Pure-Stdlib ANSI TUI Renderer & Headless Interactive Loop

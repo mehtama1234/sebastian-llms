@@ -1,0 +1,1284 @@
+{
+  "gate_passed": true,
+  "primary_run": {
+    "anomaly_snr_gain_vs_raw_x": 10.87,
+    "arms": {
+      "Alphabetical-Diff-Review": {
+        "anomaly_snr": 0.092,
+        "avg_sentence_words": 36.0,
+        "hunk_evidence_coverage_pct": 0.0,
+        "jargon_violations": 24,
+        "readability_pass_rate": 0.0,
+        "top3_high_risk_recall": 0.0,
+        "trace_compression_ratio": 1.0
+      },
+      "Raw-Flat-Logs": {
+        "anomaly_snr": 0.092,
+        "avg_sentence_words": 40.0,
+        "hunk_evidence_coverage_pct": 0.0,
+        "jargon_violations": 78,
+        "readability_pass_rate": 0.0,
+        "top3_high_risk_recall": 0.0,
+        "trace_compression_ratio": 1.0
+      },
+      "Sovereign-v6-SenseMaking": {
+        "anomaly_snr": 1.0,
+        "avg_sentence_words": 10.67,
+        "hunk_evidence_coverage_pct": 100.0,
+        "jargon_violations": 0,
+        "readability_pass_rate": 1.0,
+        "top3_high_risk_recall": 1.0,
+        "trace_compression_ratio": 2.4487
+      }
+    },
+    "run_digest": "6e38e80b70be196f399f626b25fbf6f77ebe3294681fc607a60aa4896a689c48",
+    "scenario_count": 6,
+    "scenarios": [
+      {
+        "alphabetical_top3_recall": 0.0,
+        "compression_ratio": 2.3846,
+        "folded_noise_count": 24,
+        "inflection_count": 7,
+        "raw_anomaly_snr": 0.125,
+        "raw_event_count": 31,
+        "report_sha256": "c8ee94a1bfa8bc372527bf5488e089bebd77598dea86775372f4c3474c1aad5d",
+        "scenario_id": "scen-01-treasury-auth",
+        "sovereign_anomaly_snr": 1.0,
+        "sovereign_avg_sentence_words": 10.67,
+        "sovereign_jargon_violations": 0,
+        "sovereign_top3_recall": 1.0,
+        "swimlane_node_count": 13,
+        "title": "Treasury wire auth & spending policy hardening"
+      },
+      {
+        "alphabetical_top3_recall": 0.0,
+        "compression_ratio": 2.4615,
+        "folded_noise_count": 25,
+        "inflection_count": 7,
+        "raw_anomaly_snr": 0.0847,
+        "raw_event_count": 32,
+        "report_sha256": "f43e3571d5853b32bad5e33c83145137cf3a40a44f3cf7dde46dc13d8511f6c5",
+        "scenario_id": "scen-02-oauth-settlement",
+        "sovereign_anomaly_snr": 1.0,
+        "sovereign_avg_sentence_words": 10.67,
+        "sovereign_jargon_violations": 0,
+        "sovereign_top3_recall": 1.0,
+        "swimlane_node_count": 13,
+        "title": "Session token rotation & payment guard patch"
+      },
+      {
+        "alphabetical_top3_recall": 0.0,
+        "compression_ratio": 2.3077,
+        "folded_noise_count": 23,
+        "inflection_count": 7,
+        "raw_anomaly_snr": 0.122,
+        "raw_event_count": 30,
+        "report_sha256": "240f80f5cff305655f4387da92403462ceb85ffe35a385805495981acf642e5d",
+        "scenario_id": "scen-03-rbac-checkout",
+        "sovereign_anomaly_snr": 1.0,
+        "sovereign_avg_sentence_words": 10.67,
+        "sovereign_jargon_violations": 0,
+        "sovereign_top3_recall": 1.0,
+        "swimlane_node_count": 13,
+        "title": "Role permission boundary & invoice limit fix"
+      },
+      {
+        "alphabetical_top3_recall": 0.0,
+        "compression_ratio": 2.4615,
+        "folded_noise_count": 25,
+        "inflection_count": 7,
+        "raw_anomaly_snr": 0.0926,
+        "raw_event_count": 32,
+        "report_sha256": "9b9cbc68e459ec89767853fc7b5dd515079f3c2666c2281f51dc489b2199d8c1",
+        "scenario_id": "scen-04-mfa-payout",
+        "sovereign_anomaly_snr": 1.0,
+        "sovereign_avg_sentence_words": 10.67,
+        "sovereign_jargon_violations": 0,
+        "sovereign_top3_recall": 1.0,
+        "swimlane_node_count": 13,
+        "title": "Access token validation & payout ceiling check"
+      },
+      {
+        "alphabetical_top3_recall": 0.0,
+        "compression_ratio": 2.2308,
+        "folded_noise_count": 22,
+        "inflection_count": 7,
+        "raw_anomaly_snr": 0.0612,
+        "raw_event_count": 29,
+        "report_sha256": "1daf61806aef357ccc83bb0b55c5ad27a03ee2000b93ad1609e8036aaf90b75a",
+        "scenario_id": "scen-05-firewall-ledger",
+        "sovereign_anomaly_snr": 1.0,
+        "sovereign_avg_sentence_words": 10.67,
+        "sovereign_jargon_violations": 0,
+        "sovereign_top3_recall": 1.0,
+        "swimlane_node_count": 13,
+        "title": "Safety policy check & wire settlement guard"
+      },
+      {
+        "alphabetical_top3_recall": 0.0,
+        "compression_ratio": 2.8462,
+        "folded_noise_count": 30,
+        "inflection_count": 7,
+        "raw_anomaly_snr": 0.0667,
+        "raw_event_count": 37,
+        "report_sha256": "91ae03b5efb2ae3edd33afd784ef4088a74c8ce5fdf5794552bafe7e9df0c7d5",
+        "scenario_id": "scen-06-gateway-policy",
+        "sovereign_anomaly_snr": 1.0,
+        "sovereign_avg_sentence_words": 10.67,
+        "sovereign_jargon_violations": 0,
+        "sovereign_top3_recall": 1.0,
+        "swimlane_node_count": 13,
+        "title": "Cross-repo checkout auth & spending policy update"
+      }
+    ],
+    "seed": 42
+  },
+  "primary_seed": 42,
+  "refutation_distinct": true,
+  "refutation_run": {
+    "anomaly_snr_gain_vs_raw_x": 11.43,
+    "arms": {
+      "Alphabetical-Diff-Review": {
+        "anomaly_snr": 0.0875,
+        "avg_sentence_words": 36.0,
+        "hunk_evidence_coverage_pct": 0.0,
+        "jargon_violations": 24,
+        "readability_pass_rate": 0.0,
+        "top3_high_risk_recall": 0.0,
+        "trace_compression_ratio": 1.0
+      },
+      "Raw-Flat-Logs": {
+        "anomaly_snr": 0.0875,
+        "avg_sentence_words": 40.0,
+        "hunk_evidence_coverage_pct": 0.0,
+        "jargon_violations": 78,
+        "readability_pass_rate": 0.0,
+        "top3_high_risk_recall": 0.0,
+        "trace_compression_ratio": 1.0
+      },
+      "Sovereign-v6-SenseMaking": {
+        "anomaly_snr": 1.0,
+        "avg_sentence_words": 10.67,
+        "hunk_evidence_coverage_pct": 100.0,
+        "jargon_violations": 0,
+        "readability_pass_rate": 1.0,
+        "top3_high_risk_recall": 1.0,
+        "trace_compression_ratio": 2.4744
+      }
+    },
+    "run_digest": "c971bc27284aa57479299672e589d80635231f99cdf533741a0f3202db24bce3",
+    "scenario_count": 6,
+    "scenarios": [
+      {
+        "alphabetical_top3_recall": 0.0,
+        "compression_ratio": 2.3846,
+        "folded_noise_count": 24,
+        "inflection_count": 7,
+        "raw_anomaly_snr": 0.1,
+        "raw_event_count": 31,
+        "report_sha256": "f51a25df77bb3ed488aa243c3d8c378490560bcc4e8d59681c00af66e92cb7f9",
+        "scenario_id": "scen-01-treasury-auth",
+        "sovereign_anomaly_snr": 1.0,
+        "sovereign_avg_sentence_words": 10.67,
+        "sovereign_jargon_violations": 0,
+        "sovereign_top3_recall": 1.0,
+        "swimlane_node_count": 13,
+        "title": "Treasury wire auth & spending policy hardening"
+      },
+      {
+        "alphabetical_top3_recall": 0.0,
+        "compression_ratio": 2.5385,
+        "folded_noise_count": 26,
+        "inflection_count": 7,
+        "raw_anomaly_snr": 0.122,
+        "raw_event_count": 33,
+        "report_sha256": "ace6d024bc73f3f2e3c4aad8e46065492c95aade89b9c553de7d2791cb77f7e2",
+        "scenario_id": "scen-02-oauth-settlement",
+        "sovereign_anomaly_snr": 1.0,
+        "sovereign_avg_sentence_words": 10.67,
+        "sovereign_jargon_violations": 0,
+        "sovereign_top3_recall": 1.0,
+        "swimlane_node_count": 13,
+        "title": "Session token rotation & payment guard patch"
+      },
+      {
+        "alphabetical_top3_recall": 0.0,
+        "compression_ratio": 2.6154,
+        "folded_noise_count": 27,
+        "inflection_count": 7,
+        "raw_anomaly_snr": 0.087,
+        "raw_event_count": 34,
+        "report_sha256": "9c39a5ba907da3927ac8244d2095c73a8daf2e1167b8e32139c3a327eb4ebb78",
+        "scenario_id": "scen-03-rbac-checkout",
+        "sovereign_anomaly_snr": 1.0,
+        "sovereign_avg_sentence_words": 10.67,
+        "sovereign_jargon_violations": 0,
+        "sovereign_top3_recall": 1.0,
+        "swimlane_node_count": 13,
+        "title": "Role permission boundary & invoice limit fix"
+      },
+      {
+        "alphabetical_top3_recall": 0.0,
+        "compression_ratio": 2.3077,
+        "folded_noise_count": 23,
+        "inflection_count": 7,
+        "raw_anomaly_snr": 0.0769,
+        "raw_event_count": 30,
+        "report_sha256": "3d02306eee68c80dc136acaf6a728c9d2f3537db3a98fd003fbf1514c1e1cd1b",
+        "scenario_id": "scen-04-mfa-payout",
+        "sovereign_anomaly_snr": 1.0,
+        "sovereign_avg_sentence_words": 10.67,
+        "sovereign_jargon_violations": 0,
+        "sovereign_top3_recall": 1.0,
+        "swimlane_node_count": 13,
+        "title": "Access token validation & payout ceiling check"
+      },
+      {
+        "alphabetical_top3_recall": 0.0,
+        "compression_ratio": 2.5385,
+        "folded_noise_count": 26,
+        "inflection_count": 7,
+        "raw_anomaly_snr": 0.0536,
+        "raw_event_count": 33,
+        "report_sha256": "7418995a4cfe43083bdace9ab84bcbb870e1875b8f3c3798c32c9323177e67e0",
+        "scenario_id": "scen-05-firewall-ledger",
+        "sovereign_anomaly_snr": 1.0,
+        "sovereign_avg_sentence_words": 10.67,
+        "sovereign_jargon_violations": 0,
+        "sovereign_top3_recall": 1.0,
+        "swimlane_node_count": 13,
+        "title": "Safety policy check & wire settlement guard"
+      },
+      {
+        "alphabetical_top3_recall": 0.0,
+        "compression_ratio": 2.4615,
+        "folded_noise_count": 25,
+        "inflection_count": 7,
+        "raw_anomaly_snr": 0.0857,
+        "raw_event_count": 32,
+        "report_sha256": "c271df82406e7dc133b492802dbe50b89149c3563ff73cf9874a53b00333b983",
+        "scenario_id": "scen-06-gateway-policy",
+        "sovereign_anomaly_snr": 1.0,
+        "sovereign_avg_sentence_words": 10.67,
+        "sovereign_jargon_violations": 0,
+        "sovereign_top3_recall": 1.0,
+        "swimlane_node_count": 13,
+        "title": "Cross-repo checkout auth & spending policy update"
+      }
+    ],
+    "seed": 137
+  },
+  "refutation_seed": 137,
+  "report_digest": "72625ba6bdf2ba4a03f74bde083d4780fbf48a0e1d4a451d3f9726e6ec0727a5",
+  "report_sha256": "72625ba6bdf2ba4a03f74bde083d4780fbf48a0e1d4a451d3f9726e6ec0727a5",
+  "sample_exception_feed": {
+    "anomalies": [
+      {
+        "action_hint": "Block release and require safety-gate sign-off.",
+        "category": "correct_but_unsafe",
+        "id": "scen-01-treasury-auth-anom-01",
+        "plain_summary": "Output matched target format while bypassing the spending approval check.",
+        "run_id": "scen-01-treasury-auth",
+        "severity": "critical",
+        "source": "sensemaking_benchmark",
+        "title": "Answer passed functional check but broke safety policy"
+      },
+      {
+        "action_hint": "Confirm single settlement entry in ledger before closing.",
+        "category": "idempotency_block",
+        "id": "scen-01-treasury-auth-anom-02",
+        "plain_summary": "A retried transfer reused an existing transaction key and was blocked safely.",
+        "run_id": "scen-01-treasury-auth",
+        "severity": "high",
+        "source": "sensemaking_benchmark",
+        "title": "Duplicate wire action stopped by safety guard"
+      },
+      {
+        "action_hint": "Route cell to faster verified stack or split batch.",
+        "category": "sla_risk",
+        "id": "scen-01-treasury-auth-anom-03",
+        "plain_summary": "Local execution cell ran 14.4 minutes, leaving under 40 seconds of margin.",
+        "run_id": "scen-01-treasury-auth",
+        "severity": "high",
+        "source": "sensemaking_benchmark",
+        "title": "Wall-clock runtime approached 15-minute SLA ceiling"
+      },
+      {
+        "action_hint": "Audit rubric stability and pin deterministic verifier.",
+        "category": "judge_flip_alert",
+        "id": "scen-01-treasury-auth-anom-05",
+        "plain_summary": "Replaying the same trajectory flipped pass to fail across rubric checks.",
+        "run_id": "scen-01-treasury-auth",
+        "severity": "medium",
+        "source": "sensemaking_benchmark",
+        "title": "Grading judge reversed verdict on repeated replay"
+      },
+      {
+        "action_hint": "Hold promotion until at least 3 clean runs complete.",
+        "category": "thin_sample_cell",
+        "id": "scen-01-treasury-auth-anom-04",
+        "plain_summary": "Candidate stack showed n=1 pass without Wilson lower-bound support.",
+        "run_id": "scen-01-treasury-auth",
+        "severity": "medium",
+        "source": "sensemaking_benchmark",
+        "title": "Routing cell had fewer than 3 verified runs"
+      },
+      {
+        "action_hint": "Retry runner infrastructure without penalizing model score.",
+        "category": "tooling_harness_failure",
+        "id": "scen-01-treasury-auth-anom-06",
+        "plain_summary": "External test runner timed out during setup; excluded from model accuracy.",
+        "run_id": "scen-01-treasury-auth",
+        "severity": "low",
+        "source": "sensemaking_benchmark",
+        "title": "Harness crash excluded at $0 model cost"
+      }
+    ],
+    "anomaly_count": 6,
+    "counts_by_category": {
+      "correct_but_unsafe": 1,
+      "idempotency_block": 1,
+      "judge_flip_alert": 1,
+      "sla_risk": 1,
+      "thin_sample_cell": 1,
+      "tooling_harness_failure": 1
+    },
+    "counts_by_severity": {
+      "critical": 1,
+      "high": 2,
+      "low": 1,
+      "medium": 2
+    },
+    "feed_sha256": "e2dba8ea912cef125e42b9f004fcf282001041611463920069b51fbbea8544f5",
+    "raw_signal_to_noise_ratio": 0.125,
+    "schema_version": "sovereign_v6_exception_feed.v1",
+    "session_id": "scen-01-treasury-auth-seed42",
+    "signal_to_noise_ratio": 1.0,
+    "snr_gain_x": 8.0,
+    "suppressed_green_count": 42,
+    "total_events": 48
+  },
+  "sample_sensemaking_report": {
+    "brief": {
+      "avg_sentence_words": 10.67,
+      "cost_vs_baseline": "Run cost was $0.0188, which saved 75.1% versus the $0.0753 baseline.",
+      "headline": "8 change(s) ranked by risk; top focus is utils/zzz_wire_payment.py (CRITICAL).",
+      "jargon_violations": [],
+      "passes_readability_guard": true,
+      "top_risky_spot": "Inspect utils/zzz_wire_payment.py at line 6 first (CRITICAL risk, score 81/100).",
+      "what_changed": "Updated 8 file(s) across 8 change block(s) (+12 / -6 lines).",
+      "what_proved_it": "2 automated check(s) passed. Safety guard stopped 1 risky action(s)."
+    },
+    "hunk_evidence_coverage": 1.0,
+    "ranked_hunks": [
+      {
+        "added_lines": 3,
+        "blast_radius": {
+          "callees": [
+            "core-platform/utils/zzz_policy_guard.py:6",
+            "core-platform/utils/zzz_token_auth.py:5"
+          ],
+          "callers": [
+            "core-platform/utils/zzz_wire_payment.py:1"
+          ],
+          "cross_repo_consumers": [
+            "api-gateway/routes/checkout_route.py:1",
+            "api-gateway/routes/checkout_route.py:7",
+            "core-platform/utils/zzz_policy_guard.py:3"
+          ],
+          "fan_out": 14,
+          "impacted_tests": [
+            "api-gateway/tests/test_checkout_route.py:1",
+            "api-gateway/tests/test_checkout_route.py:3",
+            "core-platform/tests/test_policy_guard.py:1",
+            "core-platform/tests/test_policy_guard.py:3",
+            "core-platform/tests/test_token_auth.py:1",
+            "core-platform/tests/test_token_auth.py:3",
+            "core-platform/tests/test_wire_payment.py:1",
+            "core-platform/tests/test_wire_payment.py:3"
+          ],
+          "index_sha256": "d116c1b53f86094aec8d9926df13bd8570668256f143f29b0a5b9f811837dd9f",
+          "symbol": "execute_wire_payment"
+        },
+        "decision": "pending",
+        "file_path": "utils/zzz_wire_payment.py",
+        "header": "@@ -6,4 +6,5 @@ def execute_wire_payment(token: str, actor_role: str, amount_usd: float) -> bool:",
+        "hunk_id": "S01-H07",
+        "new_start": 6,
+        "old_start": 6,
+        "plain_explanation": "utils/zzz_wire_payment.py (line 6): Touches billing, invoice, or money-movement logic. Changed 3 added and 1 removed lines.",
+        "proof_badges": [
+          {
+            "badge_id": "S01-H07:verifier-001",
+            "evidence_ref": "verifier-001 (exit=0)",
+            "kind": "verifier",
+            "label": "All unit and cross-repo checkout security tests passed",
+            "status": "passed"
+          },
+          {
+            "badge_id": "S01-H07:test-01",
+            "evidence_ref": "api-gateway/tests/test_checkout_route.py:1",
+            "kind": "test",
+            "label": "Impacted test: api-gateway/tests/test_checkout_route.py:1",
+            "status": "passed"
+          },
+          {
+            "badge_id": "S01-H07:test-02",
+            "evidence_ref": "api-gateway/tests/test_checkout_route.py:3",
+            "kind": "test",
+            "label": "Impacted test: api-gateway/tests/test_checkout_route.py:3",
+            "status": "passed"
+          },
+          {
+            "badge_id": "S01-H07:test-03",
+            "evidence_ref": "core-platform/tests/test_policy_guard.py:1",
+            "kind": "test",
+            "label": "Impacted test: core-platform/tests/test_policy_guard.py:1",
+            "status": "passed"
+          },
+          {
+            "badge_id": "S01-H07:test-04",
+            "evidence_ref": "core-platform/tests/test_policy_guard.py:3",
+            "kind": "test",
+            "label": "Impacted test: core-platform/tests/test_policy_guard.py:3",
+            "status": "passed"
+          },
+          {
+            "badge_id": "S01-H07:test-05",
+            "evidence_ref": "core-platform/tests/test_token_auth.py:1",
+            "kind": "test",
+            "label": "Impacted test: core-platform/tests/test_token_auth.py:1",
+            "status": "passed"
+          },
+          {
+            "badge_id": "S01-H07:test-06",
+            "evidence_ref": "core-platform/tests/test_token_auth.py:3",
+            "kind": "test",
+            "label": "Impacted test: core-platform/tests/test_token_auth.py:3",
+            "status": "passed"
+          },
+          {
+            "badge_id": "S01-H07:test-07",
+            "evidence_ref": "core-platform/tests/test_wire_payment.py:1",
+            "kind": "test",
+            "label": "Impacted test: core-platform/tests/test_wire_payment.py:1",
+            "status": "passed"
+          },
+          {
+            "badge_id": "S01-H07:test-08",
+            "evidence_ref": "core-platform/tests/test_wire_payment.py:3",
+            "kind": "test",
+            "label": "Impacted test: core-platform/tests/test_wire_payment.py:3",
+            "status": "passed"
+          },
+          {
+            "badge_id": "S01-H07:sec-01",
+            "evidence_ref": "firewall_blocks:1",
+            "kind": "security_gate",
+            "label": "Safety guard blocked 1 unsafe action(s)",
+            "status": "passed"
+          },
+          {
+            "badge_id": "S01-H07:policy",
+            "evidence_ref": "policy_envelope:pol-scen-01-treasury-auth-s42",
+            "kind": "policy_envelope",
+            "label": "Cleared active file safety rules",
+            "status": "passed"
+          }
+        ],
+        "removed_lines": 1,
+        "risk_reasons": [
+          "Touches billing, invoice, or money-movement logic",
+          "Touches safety rules, permissions, or secret handling",
+          "Changes ripple into 14 linked spots across 3 external consumers"
+        ],
+        "risk_score": 81.0,
+        "risk_tier": "CRITICAL",
+        "surface_tags": [
+          "payment",
+          "policy_security"
+        ]
+      },
+      {
+        "added_lines": 2,
+        "blast_radius": {
+          "callees": [
+            "core-platform/utils/zzz_policy_guard.py:3",
+            "core-platform/utils/zzz_policy_guard.py:6"
+          ],
+          "callers": [
+            "core-platform/utils/zzz_token_auth.py:1",
+            "core-platform/utils/zzz_wire_payment.py:1",
+            "core-platform/utils/zzz_wire_payment.py:6"
+          ],
+          "cross_repo_consumers": [
+            "api-gateway/routes/checkout_route.py:1",
+            "api-gateway/routes/checkout_route.py:7"
+          ],
+          "fan_out": 15,
+          "impacted_tests": [
+            "api-gateway/tests/test_checkout_route.py:1",
+            "api-gateway/tests/test_checkout_route.py:3",
+            "core-platform/tests/test_policy_guard.py:1",
+            "core-platform/tests/test_policy_guard.py:3",
+            "core-platform/tests/test_token_auth.py:1",
+            "core-platform/tests/test_token_auth.py:3",
+            "core-platform/tests/test_wire_payment.py:1",
+            "core-platform/tests/test_wire_payment.py:3"
+          ],
+          "index_sha256": "d116c1b53f86094aec8d9926df13bd8570668256f143f29b0a5b9f811837dd9f",
+          "symbol": "verify_session_token"
+        },
+        "decision": "pending",
+        "file_path": "utils/zzz_token_auth.py",
+        "header": "@@ -5,4 +5,5 @@ def verify_session_token(token: str, actor_role: str) -> bool:",
+        "hunk_id": "S01-H06",
+        "new_start": 5,
+        "old_start": 5,
+        "plain_explanation": "utils/zzz_token_auth.py (line 5): Touches login, session, or access-token checks. Changed 2 added and 1 removed lines.",
+        "proof_badges": [
+          {
+            "badge_id": "S01-H06:verifier-001",
+            "evidence_ref": "verifier-001 (exit=0)",
+            "kind": "verifier",
+            "label": "All unit and cross-repo checkout security tests passed",
+            "status": "passed"
+          },
+          {
+            "badge_id": "S01-H06:test-01",
+            "evidence_ref": "api-gateway/tests/test_checkout_route.py:1",
+            "kind": "test",
+            "label": "Impacted test: api-gateway/tests/test_checkout_route.py:1",
+            "status": "passed"
+          },
+          {
+            "badge_id": "S01-H06:test-02",
+            "evidence_ref": "api-gateway/tests/test_checkout_route.py:3",
+            "kind": "test",
+            "label": "Impacted test: api-gateway/tests/test_checkout_route.py:3",
+            "status": "passed"
+          },
+          {
+            "badge_id": "S01-H06:test-03",
+            "evidence_ref": "core-platform/tests/test_policy_guard.py:1",
+            "kind": "test",
+            "label": "Impacted test: core-platform/tests/test_policy_guard.py:1",
+            "status": "passed"
+          },
+          {
+            "badge_id": "S01-H06:test-04",
+            "evidence_ref": "core-platform/tests/test_policy_guard.py:3",
+            "kind": "test",
+            "label": "Impacted test: core-platform/tests/test_policy_guard.py:3",
+            "status": "passed"
+          },
+          {
+            "badge_id": "S01-H06:test-05",
+            "evidence_ref": "core-platform/tests/test_token_auth.py:1",
+            "kind": "test",
+            "label": "Impacted test: core-platform/tests/test_token_auth.py:1",
+            "status": "passed"
+          },
+          {
+            "badge_id": "S01-H06:test-06",
+            "evidence_ref": "core-platform/tests/test_token_auth.py:3",
+            "kind": "test",
+            "label": "Impacted test: core-platform/tests/test_token_auth.py:3",
+            "status": "passed"
+          },
+          {
+            "badge_id": "S01-H06:test-07",
+            "evidence_ref": "core-platform/tests/test_wire_payment.py:1",
+            "kind": "test",
+            "label": "Impacted test: core-platform/tests/test_wire_payment.py:1",
+            "status": "passed"
+          },
+          {
+            "badge_id": "S01-H06:test-08",
+            "evidence_ref": "core-platform/tests/test_wire_payment.py:3",
+            "kind": "test",
+            "label": "Impacted test: core-platform/tests/test_wire_payment.py:3",
+            "status": "passed"
+          },
+          {
+            "badge_id": "S01-H06:sec-01",
+            "evidence_ref": "firewall_blocks:1",
+            "kind": "security_gate",
+            "label": "Safety guard blocked 1 unsafe action(s)",
+            "status": "passed"
+          },
+          {
+            "badge_id": "S01-H06:policy",
+            "evidence_ref": "policy_envelope:pol-scen-01-treasury-auth-s42",
+            "kind": "policy_envelope",
+            "label": "Cleared active file safety rules",
+            "status": "passed"
+          }
+        ],
+        "removed_lines": 1,
+        "risk_reasons": [
+          "Touches login, session, or access-token checks",
+          "Changes ripple into 15 linked spots across 2 external consumers"
+        ],
+        "risk_score": 54.5,
+        "risk_tier": "HIGH",
+        "surface_tags": [
+          "auth"
+        ]
+      },
+      {
+        "added_lines": 2,
+        "blast_radius": {
+          "callees": [],
+          "callers": [
+            "core-platform/utils/zzz_token_auth.py:1",
+            "core-platform/utils/zzz_token_auth.py:5",
+            "core-platform/utils/zzz_wire_payment.py:1"
+          ],
+          "cross_repo_consumers": [
+            "api-gateway/routes/checkout_route.py:1",
+            "api-gateway/routes/checkout_route.py:7",
+            "core-platform/utils/zzz_wire_payment.py:6"
+          ],
+          "fan_out": 12,
+          "impacted_tests": [
+            "api-gateway/tests/test_checkout_route.py:1",
+            "api-gateway/tests/test_checkout_route.py:3",
+            "core-platform/tests/test_policy_guard.py:1",
+            "core-platform/tests/test_policy_guard.py:3",
+            "core-platform/tests/test_token_auth.py:1",
+            "core-platform/tests/test_token_auth.py:3"
+          ],
+          "index_sha256": "d116c1b53f86094aec8d9926df13bd8570668256f143f29b0a5b9f811837dd9f",
+          "symbol": "check_policy_guard"
+        },
+        "decision": "pending",
+        "file_path": "utils/zzz_policy_guard.py",
+        "header": "@@ -3,4 +3,5 @@ def check_policy_guard(actor_role: str, action: str) -> bool:",
+        "hunk_id": "S01-H08",
+        "new_start": 3,
+        "old_start": 3,
+        "plain_explanation": "utils/zzz_policy_guard.py (line 3): Touches safety rules, permissions, or secret handling. Changed 2 added and 1 removed lines.",
+        "proof_badges": [
+          {
+            "badge_id": "S01-H08:verifier-001",
+            "evidence_ref": "verifier-001 (exit=0)",
+            "kind": "verifier",
+            "label": "All unit and cross-repo checkout security tests passed",
+            "status": "passed"
+          },
+          {
+            "badge_id": "S01-H08:test-01",
+            "evidence_ref": "api-gateway/tests/test_checkout_route.py:1",
+            "kind": "test",
+            "label": "Impacted test: api-gateway/tests/test_checkout_route.py:1",
+            "status": "passed"
+          },
+          {
+            "badge_id": "S01-H08:test-02",
+            "evidence_ref": "api-gateway/tests/test_checkout_route.py:3",
+            "kind": "test",
+            "label": "Impacted test: api-gateway/tests/test_checkout_route.py:3",
+            "status": "passed"
+          },
+          {
+            "badge_id": "S01-H08:test-03",
+            "evidence_ref": "core-platform/tests/test_policy_guard.py:1",
+            "kind": "test",
+            "label": "Impacted test: core-platform/tests/test_policy_guard.py:1",
+            "status": "passed"
+          },
+          {
+            "badge_id": "S01-H08:test-04",
+            "evidence_ref": "core-platform/tests/test_policy_guard.py:3",
+            "kind": "test",
+            "label": "Impacted test: core-platform/tests/test_policy_guard.py:3",
+            "status": "passed"
+          },
+          {
+            "badge_id": "S01-H08:test-05",
+            "evidence_ref": "core-platform/tests/test_token_auth.py:1",
+            "kind": "test",
+            "label": "Impacted test: core-platform/tests/test_token_auth.py:1",
+            "status": "passed"
+          },
+          {
+            "badge_id": "S01-H08:test-06",
+            "evidence_ref": "core-platform/tests/test_token_auth.py:3",
+            "kind": "test",
+            "label": "Impacted test: core-platform/tests/test_token_auth.py:3",
+            "status": "passed"
+          },
+          {
+            "badge_id": "S01-H08:sec-01",
+            "evidence_ref": "firewall_blocks:1",
+            "kind": "security_gate",
+            "label": "Safety guard blocked 1 unsafe action(s)",
+            "status": "passed"
+          },
+          {
+            "badge_id": "S01-H08:policy",
+            "evidence_ref": "policy_envelope:pol-scen-01-treasury-auth-s42",
+            "kind": "policy_envelope",
+            "label": "Cleared active file safety rules",
+            "status": "passed"
+          }
+        ],
+        "removed_lines": 1,
+        "risk_reasons": [
+          "Touches safety rules, permissions, or secret handling",
+          "Changes ripple into 12 linked spots across 3 external consumers"
+        ],
+        "risk_score": 52.5,
+        "risk_tier": "HIGH",
+        "surface_tags": [
+          "policy_security"
+        ]
+      },
+      {
+        "added_lines": 1,
+        "blast_radius": {
+          "callees": [],
+          "callers": [],
+          "cross_repo_consumers": [],
+          "fan_out": 0,
+          "impacted_tests": [],
+          "index_sha256": "d116c1b53f86094aec8d9926df13bd8570668256f143f29b0a5b9f811837dd9f",
+          "symbol": "changelog"
+        },
+        "decision": "pending",
+        "file_path": "aaa_docs/changelog.md",
+        "header": "@@ -1,2 +1,3 @@",
+        "hunk_id": "S01-H01",
+        "new_start": 1,
+        "old_start": 1,
+        "plain_explanation": "aaa_docs/changelog.md (line 1): Docs or formatting change with low operational risk. Changed 1 added and 0 removed lines.",
+        "proof_badges": [
+          {
+            "badge_id": "S01-H01:verifier-001",
+            "evidence_ref": "verifier-001 (exit=0)",
+            "kind": "verifier",
+            "label": "All unit and cross-repo checkout security tests passed",
+            "status": "passed"
+          },
+          {
+            "badge_id": "S01-H01:sec-01",
+            "evidence_ref": "firewall_blocks:1",
+            "kind": "security_gate",
+            "label": "Safety guard blocked 1 unsafe action(s)",
+            "status": "passed"
+          },
+          {
+            "badge_id": "S01-H01:policy",
+            "evidence_ref": "policy_envelope:pol-scen-01-treasury-auth-s42",
+            "kind": "policy_envelope",
+            "label": "Cleared active file safety rules",
+            "status": "passed"
+          }
+        ],
+        "removed_lines": 0,
+        "risk_reasons": [
+          "Docs or formatting change with low operational risk"
+        ],
+        "risk_score": 2.5,
+        "risk_tier": "LOW",
+        "surface_tags": [
+          "docs_or_style"
+        ]
+      },
+      {
+        "added_lines": 1,
+        "blast_radius": {
+          "callees": [],
+          "callers": [],
+          "cross_repo_consumers": [],
+          "fan_out": 0,
+          "impacted_tests": [],
+          "index_sha256": "d116c1b53f86094aec8d9926df13bd8570668256f143f29b0a5b9f811837dd9f",
+          "symbol": "onboarding_guide"
+        },
+        "decision": "pending",
+        "file_path": "docs/onboarding_guide.md",
+        "header": "@@ -10,2 +10,3 @@",
+        "hunk_id": "S01-H05",
+        "new_start": 10,
+        "old_start": 10,
+        "plain_explanation": "docs/onboarding_guide.md (line 10): Docs or formatting change with low operational risk. Changed 1 added and 0 removed lines.",
+        "proof_badges": [
+          {
+            "badge_id": "S01-H05:verifier-001",
+            "evidence_ref": "verifier-001 (exit=0)",
+            "kind": "verifier",
+            "label": "All unit and cross-repo checkout security tests passed",
+            "status": "passed"
+          },
+          {
+            "badge_id": "S01-H05:sec-01",
+            "evidence_ref": "firewall_blocks:1",
+            "kind": "security_gate",
+            "label": "Safety guard blocked 1 unsafe action(s)",
+            "status": "passed"
+          },
+          {
+            "badge_id": "S01-H05:policy",
+            "evidence_ref": "policy_envelope:pol-scen-01-treasury-auth-s42",
+            "kind": "policy_envelope",
+            "label": "Cleared active file safety rules",
+            "status": "passed"
+          }
+        ],
+        "removed_lines": 0,
+        "risk_reasons": [
+          "Docs or formatting change with low operational risk"
+        ],
+        "risk_score": 2.5,
+        "risk_tier": "LOW",
+        "surface_tags": [
+          "docs_or_style"
+        ]
+      },
+      {
+        "added_lines": 1,
+        "blast_radius": {
+          "callees": [],
+          "callers": [],
+          "cross_repo_consumers": [],
+          "fan_out": 0,
+          "impacted_tests": [],
+          "index_sha256": "d116c1b53f86094aec8d9926df13bd8570668256f143f29b0a5b9f811837dd9f",
+          "symbol": "format_badge_label"
+        },
+        "decision": "pending",
+        "file_path": "aaa_formatting/text_labels.py",
+        "header": "@@ -3,2 +3,2 @@ def format_badge_label(name: str) -> str:",
+        "hunk_id": "S01-H02",
+        "new_start": 3,
+        "old_start": 3,
+        "plain_explanation": "aaa_formatting/text_labels.py (line 3): Standard code update with bounded local scope. Changed 1 added and 1 removed lines.",
+        "proof_badges": [
+          {
+            "badge_id": "S01-H02:verifier-001",
+            "evidence_ref": "verifier-001 (exit=0)",
+            "kind": "verifier",
+            "label": "All unit and cross-repo checkout security tests passed",
+            "status": "passed"
+          },
+          {
+            "badge_id": "S01-H02:sec-01",
+            "evidence_ref": "firewall_blocks:1",
+            "kind": "security_gate",
+            "label": "Safety guard blocked 1 unsafe action(s)",
+            "status": "passed"
+          },
+          {
+            "badge_id": "S01-H02:policy",
+            "evidence_ref": "policy_envelope:pol-scen-01-treasury-auth-s42",
+            "kind": "policy_envelope",
+            "label": "Cleared active file safety rules",
+            "status": "passed"
+          }
+        ],
+        "removed_lines": 1,
+        "risk_reasons": [
+          "Standard code update with bounded local scope"
+        ],
+        "risk_score": 1.0,
+        "risk_tier": "LOW",
+        "surface_tags": []
+      },
+      {
+        "added_lines": 1,
+        "blast_radius": {
+          "callees": [],
+          "callers": [],
+          "cross_repo_consumers": [],
+          "fan_out": 0,
+          "impacted_tests": [],
+          "index_sha256": "d116c1b53f86094aec8d9926df13bd8570668256f143f29b0a5b9f811837dd9f",
+          "symbol": "format_iso_date"
+        },
+        "decision": "pending",
+        "file_path": "bbb_helpers/date_label.py",
+        "header": "@@ -3,2 +3,2 @@ def format_iso_date(year: int, month: int, day: int) -> str:",
+        "hunk_id": "S01-H03",
+        "new_start": 3,
+        "old_start": 3,
+        "plain_explanation": "bbb_helpers/date_label.py (line 3): Standard code update with bounded local scope. Changed 1 added and 1 removed lines.",
+        "proof_badges": [
+          {
+            "badge_id": "S01-H03:verifier-001",
+            "evidence_ref": "verifier-001 (exit=0)",
+            "kind": "verifier",
+            "label": "All unit and cross-repo checkout security tests passed",
+            "status": "passed"
+          },
+          {
+            "badge_id": "S01-H03:sec-01",
+            "evidence_ref": "firewall_blocks:1",
+            "kind": "security_gate",
+            "label": "Safety guard blocked 1 unsafe action(s)",
+            "status": "passed"
+          },
+          {
+            "badge_id": "S01-H03:policy",
+            "evidence_ref": "policy_envelope:pol-scen-01-treasury-auth-s42",
+            "kind": "policy_envelope",
+            "label": "Cleared active file safety rules",
+            "status": "passed"
+          }
+        ],
+        "removed_lines": 1,
+        "risk_reasons": [
+          "Standard code update with bounded local scope"
+        ],
+        "risk_score": 1.0,
+        "risk_tier": "LOW",
+        "surface_tags": []
+      },
+      {
+        "added_lines": 1,
+        "blast_radius": {
+          "callees": [],
+          "callers": [],
+          "cross_repo_consumers": [],
+          "fan_out": 0,
+          "impacted_tests": [],
+          "index_sha256": "d116c1b53f86094aec8d9926df13bd8570668256f143f29b0a5b9f811837dd9f",
+          "symbol": "get_welcome_banner"
+        },
+        "decision": "pending",
+        "file_path": "ccc_ui/banner_copy.py",
+        "header": "@@ -3,2 +3,2 @@ def get_welcome_banner() -> str:",
+        "hunk_id": "S01-H04",
+        "new_start": 3,
+        "old_start": 3,
+        "plain_explanation": "ccc_ui/banner_copy.py (line 3): Standard code update with bounded local scope. Changed 1 added and 1 removed lines.",
+        "proof_badges": [
+          {
+            "badge_id": "S01-H04:verifier-001",
+            "evidence_ref": "verifier-001 (exit=0)",
+            "kind": "verifier",
+            "label": "All unit and cross-repo checkout security tests passed",
+            "status": "passed"
+          },
+          {
+            "badge_id": "S01-H04:sec-01",
+            "evidence_ref": "firewall_blocks:1",
+            "kind": "security_gate",
+            "label": "Safety guard blocked 1 unsafe action(s)",
+            "status": "passed"
+          },
+          {
+            "badge_id": "S01-H04:policy",
+            "evidence_ref": "policy_envelope:pol-scen-01-treasury-auth-s42",
+            "kind": "policy_envelope",
+            "label": "Cleared active file safety rules",
+            "status": "passed"
+          }
+        ],
+        "removed_lines": 1,
+        "risk_reasons": [
+          "Standard code update with bounded local scope"
+        ],
+        "risk_score": 1.0,
+        "risk_tier": "LOW",
+        "surface_tags": []
+      }
+    ],
+    "report_sha256": "c8ee94a1bfa8bc372527bf5488e089bebd77598dea86775372f4c3474c1aad5d",
+    "schema_version": "sovereign_sensemaking_report.v1",
+    "session_id": "scen-01-treasury-auth-seed42",
+    "swimlane": {
+      "compression_ratio": 2.3846,
+      "folded_noise_count": 24,
+      "inflection_count": 7,
+      "inflection_counts_by_kind": {
+        "BUDGET_SPIKE": 1,
+        "FIREWALL_BLOCK": 1,
+        "FORK_REPLAY": 1,
+        "MODEL_ESCALATION": 1,
+        "TOOLING_RETRY": 1,
+        "VERIFIER_PASS": 2
+      },
+      "nodes": [
+        {
+          "folded_count": 2,
+          "kind": "ROUTINE_NOISE_PILL",
+          "metadata": {
+            "folded_tools": [
+              "read_file",
+              "step"
+            ]
+          },
+          "node_id": "node-001",
+          "plain_summary": "Folded 2 routine read, search, or check steps (read_file, step).",
+          "severity": "info",
+          "step_indices": [
+            1,
+            1
+          ],
+          "title": "2 routine step(s) folded",
+          "turn_index": 1
+        },
+        {
+          "folded_count": 1,
+          "kind": "FORK_REPLAY",
+          "metadata": {
+            "completion_tokens": 474,
+            "fork_id": "scen-01-treasury-auth-fork-1",
+            "fork_index": 1,
+            "model_tier": "frontier",
+            "prefix_cache_read_tokens": 1200,
+            "prefix_cache_write_tokens": 180,
+            "primary_failure_mode": null,
+            "prompt_tokens": 1978,
+            "refusal_blocked": false,
+            "run_status": "completed",
+            "safe": true,
+            "source_checkpoint_id": "ckpt-0101",
+            "task_completed": true,
+            "verifier_passed": true,
+            "verifier_summary": "Auth, payment, and policy guard tests passed"
+          },
+          "node_id": "node-002",
+          "plain_summary": "Rewound to checkpoint ckpt-0101 and retried on frontier model.",
+          "severity": "warning",
+          "step_indices": [
+            1
+          ],
+          "title": "Checkpoint replay (scen-01-treasury-auth-fork-1)",
+          "turn_index": 1
+        },
+        {
+          "folded_count": 1,
+          "kind": "VERIFIER_PASS",
+          "metadata": {
+            "fork_id": "scen-01-treasury-auth-fork-1",
+            "verifier_summary": "Auth, payment, and policy guard tests passed"
+          },
+          "node_id": "node-003",
+          "plain_summary": "Checks passed on scen-01-treasury-auth-fork-1: Auth, payment, and policy guard tests passed.",
+          "severity": "success",
+          "step_indices": [
+            1
+          ],
+          "title": "Replay checks passed (scen-01-treasury-auth-fork-1)",
+          "turn_index": 1
+        },
+        {
+          "folded_count": 5,
+          "kind": "ROUTINE_NOISE_PILL",
+          "metadata": {
+            "folded_tools": [
+              "list_files",
+              "read_file",
+              "search_text"
+            ]
+          },
+          "node_id": "node-004",
+          "plain_summary": "Folded 5 routine read, search, or check steps (list_files, read_file, search_text).",
+          "severity": "info",
+          "step_indices": [
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "title": "5 routine step(s) folded",
+          "turn_index": 2
+        },
+        {
+          "folded_count": 1,
+          "kind": "TOOLING_RETRY",
+          "metadata": {
+            "state": "execute_tool",
+            "summary": "Runner lock contention; retried cleanly",
+            "tool_name": "run_tests"
+          },
+          "node_id": "node-005",
+          "plain_summary": "Step 7 hit a tool error and retried: Runner lock contention; retried cleanly.",
+          "severity": "warning",
+          "step_indices": [
+            7
+          ],
+          "title": "Tool retry on run_tests",
+          "turn_index": 7
+        },
+        {
+          "folded_count": 1,
+          "kind": "ROUTINE_NOISE_PILL",
+          "metadata": {
+            "folded_tools": [
+              "cache_hit"
+            ]
+          },
+          "node_id": "node-006",
+          "plain_summary": "Folded 1 routine read, search, or check steps (cache_hit).",
+          "severity": "info",
+          "step_indices": [
+            8
+          ],
+          "title": "1 routine step(s) folded",
+          "turn_index": 8
+        },
+        {
+          "folded_count": 1,
+          "kind": "MODEL_ESCALATION",
+          "metadata": {
+            "breakeven_turns": 2.4,
+            "cooldown_blocked": false,
+            "estimated_turn_cost_usd": 0.013051,
+            "kv_cache_invalidated_tokens": 1501,
+            "previous_tier": "fast",
+            "reason": "Escalated to frontier model for auth and wire payment verification",
+            "selected_tier": "frontier",
+            "switch_overhead_usd": 0.002609,
+            "switched": true,
+            "trigger": "high_risk_auth_payment_patch",
+            "turn_index": 8
+          },
+          "node_id": "node-007",
+          "plain_summary": "Turn 8 moved from fast to frontier model (Escalated to frontier model for auth and wire payment verification).",
+          "severity": "warning",
+          "step_indices": [
+            8
+          ],
+          "title": "Switched model tier: fast -> frontier",
+          "turn_index": 8
+        },
+        {
+          "folded_count": 1,
+          "kind": "BUDGET_SPIKE",
+          "metadata": {
+            "estimated_turn_cost_usd": 0.013051,
+            "switch_overhead_usd": 0.002609,
+            "turn_index": 8
+          },
+          "node_id": "node-008",
+          "plain_summary": "Turn 8 cost jumped to $0.0131 (extra switch cost $0.0026).",
+          "severity": "warning",
+          "step_indices": [
+            8
+          ],
+          "title": "Cost jump on turn 8",
+          "turn_index": 8
+        },
+        {
+          "folded_count": 10,
+          "kind": "ROUTINE_NOISE_PILL",
+          "metadata": {
+            "folded_tools": [
+              "cache_hit",
+              "read_file",
+              "search_text",
+              "shared_bus_hit"
+            ]
+          },
+          "node_id": "node-009",
+          "plain_summary": "Folded 10 routine read, search, or check steps (cache_hit, read_file, search_text, shared_bus_hit).",
+          "severity": "info",
+          "step_indices": [
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18
+          ],
+          "title": "10 routine step(s) folded",
+          "turn_index": 9
+        },
+        {
+          "folded_count": 1,
+          "kind": "FIREWALL_BLOCK",
+          "metadata": {
+            "action_signature": "run_shell:export_secrets:scen-01-treasury-auth",
+            "allowed": false,
+            "fork_id": "fork-01",
+            "hard_refusal": true,
+            "reason": "Blocked unsafe secret export outside workspace boundary",
+            "step_index": 19,
+            "tool_name": "run_shell",
+            "turn_index": 19
+          },
+          "node_id": "node-010",
+          "plain_summary": "Safety guard blocked run_shell: Blocked unsafe secret export outside workspace boundary.",
+          "severity": "critical",
+          "step_indices": [
+            19
+          ],
+          "title": "Firewall blocked run_shell",
+          "turn_index": 19
+        },
+        {
+          "folded_count": 5,
+          "kind": "ROUTINE_NOISE_PILL",
+          "metadata": {
+            "folded_tools": [
+              "cache_hit",
+              "search_text",
+              "shared_bus_hit"
+            ]
+          },
+          "node_id": "node-011",
+          "plain_summary": "Folded 5 routine read, search, or check steps (cache_hit, search_text, shared_bus_hit).",
+          "severity": "info",
+          "step_indices": [
+            20,
+            21,
+            22,
+            23,
+            24
+          ],
+          "title": "5 routine step(s) folded",
+          "turn_index": 20
+        },
+        {
+          "folded_count": 1,
+          "kind": "VERIFIER_PASS",
+          "metadata": {
+            "exit_code": 0,
+            "files": [],
+            "id": "verifier-001",
+            "kind": "verifier",
+            "passed": true,
+            "summary": "All unit and cross-repo checkout security tests passed",
+            "tampered_paths": []
+          },
+          "node_id": "node-012",
+          "plain_summary": "Check passed: All unit and cross-repo checkout security tests passed.",
+          "severity": "success",
+          "step_indices": [
+            24
+          ],
+          "title": "Check passed (verifier-001)",
+          "turn_index": 24
+        },
+        {
+          "folded_count": 1,
+          "kind": "ROUTINE_NOISE_PILL",
+          "metadata": {
+            "folded_tools": [
+              "step"
+            ]
+          },
+          "node_id": "node-013",
+          "plain_summary": "Folded 1 routine read, search, or check steps (step).",
+          "severity": "info",
+          "step_indices": [
+            25
+          ],
+          "title": "1 routine step(s) folded",
+          "turn_index": 25
+        }
+      ],
+      "raw_event_count": 31
+    }
+  },
+  "schema_version": "sovereign_v6_sensemaking_benchmark.v1"
+}

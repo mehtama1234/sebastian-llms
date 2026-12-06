@@ -232,6 +232,24 @@ from .workbench import (
     parse_unified_diff_hunks,
     run_demo_workbench_session,
 )
+from .sensemaking import (
+    ALL_INFLECTION_KINDS,
+    PLAIN_LANGUAGE_JARGON_BLACKLIST,
+    SENSEMAKING_SCHEMA_VERSION,
+    AttentionRanker,
+    BlastRadiusSummary,
+    CausalStorylineCompiler,
+    DecisionSwimlane,
+    EvidenceLinkedHunk,
+    ExecutiveBrief,
+    InflectionKind,
+    ProofBadge,
+    RiskTier,
+    SensemakingReport,
+    SwimlaneNode,
+    SwimlaneNodeKind,
+    check_plain_language_readability,
+)
 
 __all__ = [
     "ActionFirewall",
@@ -430,4 +448,21 @@ __all__ = [
     "build_unified_diff_from_hunks",
     "parse_unified_diff_hunks",
     "run_demo_workbench_session",
+    # Sovereign Agent OS v6 (Human Sense-Making)
+    "ALL_INFLECTION_KINDS",
+    "PLAIN_LANGUAGE_JARGON_BLACKLIST",
+    "SENSEMAKING_SCHEMA_VERSION",
+    "AttentionRanker",
+    "BlastRadiusSummary",
+    "CausalStorylineCompiler",
+    "DecisionSwimlane",
+    "EvidenceLinkedHunk",
+    "ExecutiveBrief",
+    "InflectionKind",
+    "ProofBadge",
+    "RiskTier",
+    "SensemakingReport",
+    "SwimlaneNode",
+    "SwimlaneNodeKind",
+    "check_plain_language_readability",
 ]

@@ -5,15 +5,25 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import shutil
 from pathlib import Path
 
 from safe_hpo.cli import main as cli_main
 from safe_hpo.cockpit_generator import (
     DEFAULT_ARTIFACT_PATHS,
+    DEFAULT_LEDGER_DB_PATH,
     build_cockpit_payload,
     generate_cockpit_html,
     render_cockpit_html,
 )
+
+
+def _isolated_ledger_db(tmp_path: Path) -> Path:
+    """Copy tracked master.db into tmp_path so tests never mutate repo SQLite journal mode."""
+    db_copy = tmp_path / "isolated_master.db"
+    if DEFAULT_LEDGER_DB_PATH.is_file():
+        shutil.copyfile(DEFAULT_LEDGER_DB_PATH, db_copy)
+    return db_copy
 
 
 def _assert_zero_external_cdn(html: str) -> None:
@@ -32,7 +42,7 @@ def test_cockpit_handles_missing_optional_artifacts_gracefully(tmp_path: Path) -
         "pillar2": tmp_path / "missing_p2.json",
         "pillar3": tmp_path / "missing_p3.json",
     }
-    payload = build_cockpit_payload(missing_map)
+    payload = build_cockpit_payload(missing_map, ledger_db=tmp_path / "missing_master.db")
     for key in ("v1", "v2", "pillar1", "pillar2", "pillar3"):
         assert payload["provenance"][key]["present"] is False
         assert payload[key] is None
@@ -47,8 +57,9 @@ def test_cockpit_ingests_real_artifacts_and_copies_byte_for_byte(tmp_path: Path)
     """Generate cockpit from real repo artifacts and verify zero-CDN, SHA-256 provenance, and byte-identical copy."""
     out_html = tmp_path / "cockpit_primary.html"
     copy_html = tmp_path / "nested" / "cockpit_copy.html"
+    db_copy = _isolated_ledger_db(tmp_path)
 
-    res = generate_cockpit_html(output_path=out_html, copy_to=copy_html)
+    res = generate_cockpit_html(output_path=out_html, copy_to=copy_html, ledger_db=db_copy)
     assert out_html.is_file()
     assert copy_html.is_file()
 
@@ -88,8 +99,9 @@ def test_cockpit_deterministic_output_across_runs(tmp_path: Path) -> None:
     """Two consecutive generations from identical inputs must produce byte-identical HTML."""
     out1 = tmp_path / "c1.html"
     out2 = tmp_path / "c2.html"
-    r1 = generate_cockpit_html(output_path=out1)
-    r2 = generate_cockpit_html(output_path=out2)
+    db_copy = _isolated_ledger_db(tmp_path)
+    r1 = generate_cockpit_html(output_path=out1, ledger_db=db_copy)
+    r2 = generate_cockpit_html(output_path=out2, ledger_db=db_copy)
     assert r1.html_sha256 == r2.html_sha256
     assert out1.read_bytes() == out2.read_bytes()
 
@@ -97,6 +109,7 @@ def test_cockpit_deterministic_output_across_runs(tmp_path: Path) -> None:
 def test_cli_build_cockpit_subcommand(tmp_path: Path) -> None:
     out_html = tmp_path / "cli_cockpit.html"
     copy_html = tmp_path / "cli_cockpit_copy.html"
+    db_copy = _isolated_ledger_db(tmp_path)
     rc = cli_main(
         [
             "build-cockpit",
@@ -104,6 +117,8 @@ def test_cli_build_cockpit_subcommand(tmp_path: Path) -> None:
             str(out_html),
             "--copy-to",
             str(copy_html),
+            "--ledger-db",
+            str(db_copy),
         ]
     )
     assert rc == 0

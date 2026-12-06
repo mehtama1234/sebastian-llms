@@ -70,6 +70,10 @@ from safe_hpo.cockpit_generator import (  # noqa: E402
     CockpitBuildResult,
     generate_cockpit_html,
 )
+from safe_hpo.mission_control_generator import (
+    DEFAULT_MISSION_CONTROL_OUTPUT_PATH,
+    generate_mission_control_html,
+)
 from safe_hpo.harness_compiler import (  # noqa: E402
     ALL_OPERATIONAL_REGIMES,
     HarnessCompiler,
@@ -705,6 +709,29 @@ def _build_cli_parser() -> argparse.ArgumentParser:
     p_tui.add_argument("--width", type=int, default=100)
     p_tui.add_argument("--export-transcript", type=Path, default=None)
     p_tui.add_argument("--json", action="store_true")
+
+    # 6. mission-control
+    p_mc = sub.add_parser(
+        "mission-control",
+        help="Generate standalone zero-CDN Bird's-Eye Mission Control v6 HTML (read-only master.db).",
+    )
+    p_mc.add_argument("--db", type=Path, default=DEFAULT_LEDGER_DB_PATH)
+    p_mc.add_argument("--output", type=Path, default=DEFAULT_MISSION_CONTROL_OUTPUT_PATH)
+    p_mc.add_argument("--copy-to", type=Path, default=None)
+    p_mc.add_argument("--sensemaking-json", type=Path, default=None)
+    p_mc.add_argument("--finance-audit-json", type=Path, default=None)
+    p_mc.add_argument("--optimal-json", type=Path, default=None)
+    p_mc.add_argument("--v1-json", type=Path, default=None)
+    p_mc.add_argument("--v2-json", type=Path, default=None)
+    p_mc.add_argument("--pillar1-json", type=Path, default=None)
+    p_mc.add_argument("--pillar2-json", type=Path, default=None)
+    p_mc.add_argument("--pillar3-json", type=Path, default=None)
+    p_mc.add_argument("--two-level-json", type=Path, default=None)
+    p_mc.add_argument("--polyglot-json", type=Path, default=None)
+    p_mc.add_argument("--agentsec-json", type=Path, default=None)
+    p_mc.add_argument("--workbench-json", type=Path, default=None)
+    p_mc.add_argument("--sandbox-fleet-json", type=Path, default=None)
+    p_mc.add_argument("--code-graph-json", type=Path, default=None)
     return parser
 
 
@@ -918,6 +945,54 @@ def main(argv: Sequence[str] | None = None) -> int:
                 return _run_tui_in_workspace(args.workspace)
             with tempfile.TemporaryDirectory(prefix="sovereign_os_tui_") as tmp:
                 return _run_tui_in_workspace(Path(tmp))
+
+        if args.command == "mission-control":
+            overrides: dict[str, Path] = {}
+            for key, attr in (
+                ("v1", "v1_json"),
+                ("v2", "v2_json"),
+                ("pillar1", "pillar1_json"),
+                ("pillar2", "pillar2_json"),
+                ("pillar3", "pillar3_json"),
+                ("two_level_router", "two_level_json"),
+                ("polyglot_runtime", "polyglot_json"),
+                ("agentsec_bench", "agentsec_json"),
+                ("workbench_session", "workbench_json"),
+                ("sandbox_fleet", "sandbox_fleet_json"),
+                ("code_graph", "code_graph_json"),
+                ("optimal", "optimal_json"),
+                ("sensemaking", "sensemaking_json"),
+            ):
+                val = getattr(args, attr)
+                if val is not None:
+                    overrides[key] = val
+            res = generate_mission_control_html(
+                output_path=args.output,
+                copy_to=args.copy_to,
+                artifact_paths=overrides or None,
+                ledger_db=args.db,
+                finance_audit_json=args.finance_audit_json,
+            )
+            print(
+                json.dumps(
+                    {
+                        "command": "mission-control",
+                        "output_path": str(res.output_path),
+                        "copy_path": str(res.copy_path) if res.copy_path else None,
+                        "html_sha256": res.html_sha256,
+                        "copy_sha256": res.copy_sha256,
+                        "byte_identical": res.byte_identical,
+                        "byte_size": res.byte_size,
+                        "ingested_artifacts": {
+                            k: bool(v.get("present"))
+                            for k, v in res.ingested_artifacts.items()
+                        },
+                    },
+                    indent=2,
+                    sort_keys=True,
+                )
+            )
+            return 0
     except (OSError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

@@ -5,15 +5,25 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import shutil
 from pathlib import Path
 
 from safe_hpo.cockpit_generator import (
     DEFAULT_ARTIFACT_PATHS,
+    DEFAULT_LEDGER_DB_PATH,
     build_cockpit_payload,
     generate_cockpit_html,
     render_cockpit_html,
 )
 from safe_hpo.sovereign_control_plane import main as control_plane_main
+
+
+def _isolated_ledger_db(tmp_path: Path) -> Path:
+    """Copy tracked master.db into tmp_path so tests never mutate repo SQLite journal mode."""
+    db_copy = tmp_path / "isolated_master.db"
+    if DEFAULT_LEDGER_DB_PATH.is_file():
+        shutil.copyfile(DEFAULT_LEDGER_DB_PATH, db_copy)
+    return db_copy
 
 
 def _assert_zero_external_cdn(html: str) -> None:
@@ -77,10 +87,12 @@ def test_cockpit_v3_ingests_pillars_1_2_3_and_preserves_legacy_contract(
 
     out_html = tmp_path / "cockpit_v3.html"
     copy_html = tmp_path / "copy" / "cockpit_v3.html"
+    db_copy = _isolated_ledger_db(tmp_path)
     res = generate_cockpit_html(
         output_path=out_html,
         copy_to=copy_html,
         artifact_paths={"workbench_session": wb_json},
+        ledger_db=db_copy,
     )
     assert out_html.is_file()
     assert copy_html.is_file()
@@ -159,7 +171,8 @@ def test_cockpit_v3_cli_flags_and_missing_v5_graceful_fallback(
             "workbench_session": tmp_path / "missing_wb.json",
             "sandbox_fleet": tmp_path / "missing_sf.json",
             "code_graph": tmp_path / "missing_cg.json",
-        }
+        },
+        ledger_db=tmp_path / "missing_master.db",
     )
     assert missing_payload["schema_version"] == "sovereign_os_cockpit_payload.v3"
     assert missing_payload["workbench_session"] is None
@@ -172,9 +185,12 @@ def test_cockpit_v3_cli_flags_and_missing_v5_graceful_fallback(
     # Verify CLI `cockpit` subcommand accepts --workbench-json, --sandbox-fleet-json, --code-graph-json
     out_html = tmp_path / "cli_v3.html"
     copy_html = tmp_path / "cli_v3_copy.html"
+    db_copy = _isolated_ledger_db(tmp_path)
     rc = control_plane_main(
         [
             "cockpit",
+            "--db",
+            str(db_copy),
             "--output",
             str(out_html),
             "--copy-to",
