@@ -1,0 +1,110 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "research_paper:harnessmm-recursive-efficiency-2610-32813v3",
+  "kind": "research_paper",
+  "domain_id": "agent-harness-design",
+  "title": "When should an agent harness skip calling the LLM altogether—and how do you prove a fast path actually saved tokens?",
+  "question_and_purpose": "In HarnessMinusMinus (arXiv:2610.32813v3), how do Executable Decision Graphs (EDGs), Guarded Decision Reuse (GDR), Certified Callback Substitution (CCS), and offline Recursive Self-Improvement (RSI) cut coding-agent token use—and what does the MBPP ablation prove versus the confounded 87.93% headline?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "plan",
+    "step",
+    "check",
+    "receipt",
+    "skip",
+    "proof"
+  ],
+  "layer_1_plain_answer": "Most agent loops ask the big model what to do after every single tool step, even when the next step was already decided and only waited for a tool check to pass. This paper saves a small plan of exact steps with clear checks. When a tool returns a matching receipt, the harness runs the next step directly and skips the model call, logging proof of the skipped call. That cleanly cuts token use by about a fifth to a quarter on its own, while bigger headline savings also include offline prompt and context edits.",
+  "why_ladder": {
+    "what_changed": "Jiang et al. (Tsinghua and Microsoft Research Asia) introduced HarnessMinusMinus (HarnessMM), a controller at the model-tool boundary that stores episode-specific actions with literal arguments and causal guards in Executable Decision Graphs (EDGs), activates eligible nodes from observed tool receipts via Guarded Decision Reuse (GDR), replaces redundant slow LLM callbacks with native execution plus omission certificates via Certified Callback Substitution (CCS), and tunes companion prompt/context/adapter rules offline via Recursive Self-Improvement (RSI) with frozen model weights.",
+    "why_it_helps": "Separating semantic uncertainty (needs the LLM) from execution uncertainty (resolved action waiting on a public receipt) removes redundant reasoning round-trips while keeping complete-task token accounting honest (charging authorship, selectors, fallbacks, retries, and failures). On the clean MBPP-sanitized ablation (257 tasks, Qwen3.5-4B), persistent GDR+CCS executes 407 certified substitutions (~1.58/task) and cuts tokens by 26.91% vs. single-use graphs (18.03k -> 13.17k, 98.33% CI 4.01%–45.57%) and 19.52% vs. retained callbacks (16.37k -> 13.17k) at 93.77% vs. 93.00%–93.39% success.",
+    "why_that_matters": "Calling a language model after every deterministic tool receipt wastes compute and latency re-deriving decisions whose semantics never changed, yet naive fast-path caches can silently add overhead unless they satisfy the Substitution Paradox: naming the exact slow callback removed and proving net complete-task token reduction.",
+    "fundamental_limit": "waiting_or_movement",
+    "simple_picture": "Imagine a chef who already wrote down a three-step recipe card with checkboxes. Instead of phoning the head chef after every single timer beep just to ask what step two is, the kitchen checks the receipt on the card, runs step two directly, and stamps the card to prove a phone call was skipped—calling the head chef back only if something unexpected happens.",
+    "disproof_test": "On held-out coding benchmarks with identical prompt/context/finalization settings and complete-task token accounting (including graph authorship and selector overhead), if enabling GDR+CCS fails to produce net complete-task token savings or degrades paired task success (two-sided McNemar / paired sign-flip) relative to retaining the slow callbacks, then guarded decision reuse is falsified."
+  },
+  "familiar_situation": {
+    "example": "A warehouse dispatch script that already has a signed shipping checklist: once the barcode scanner returns a valid 'packed' receipt, the conveyor prints the label automatically instead of paging a human manager to re-approve the same order.",
+    "what_analogy_does_not_preserve": "Unlike a static warehouse SOP reused across months, HarnessMM's EDGs are episode-specific literal action commitments authored on the fly; furthermore, integrated system gains (like DeepSeek Harness's 87.93% token drop) confound EDG reuse with offline RSI prompt, context, and finalization edits."
+  },
+  "concepts": [
+    {
+      "word": "plan",
+      "meaning": "An Executable Decision Graph (EDG) storing exact episode-specific tool actions, literal arguments, dependencies, and public guards."
+    },
+    {
+      "word": "step",
+      "meaning": "A single node in the graph representing a resolved native tool call waiting for its prerequisite receipt."
+    },
+    {
+      "word": "check",
+      "meaning": "A Guarded Decision Reuse (GDR) predicate evaluated strictly against observed public receipts (never predicted outcomes)."
+    },
+    {
+      "word": "receipt",
+      "meaning": "The actual tool execution output and status that unlocks dependent nodes or triggers fallback to the slow LLM."
+    },
+    {
+      "word": "skip",
+      "meaning": "Certified Callback Substitution (CCS), which executes the native tool directly and omits the redundant LLM callback."
+    },
+    {
+      "word": "proof",
+      "meaning": "A receipt-bound omission certificate linking graph hash, decision ID, arguments, tool receipt, and bypassed slow callback ID."
+    }
+  ],
+  "relationships": [
+    "Semantic uncertainty (unknown next decision) returns control to the slow LLM, whereas execution uncertainty (resolved action awaiting a receipt) is handled deterministically by GDR+CCS.",
+    "The clean MBPP-sanitized ablation (257 tasks) isolates GDR+CCS at -26.91% tokens vs. single-use graphs and -19.52% vs. retained callbacks (407 substitutions), whereas the 87.93% DeepSeek HumanEval saving confounds EDG reuse with RSI prompt/context/finalization edits.",
+    "On HumanEval Codex (98 tasks), HarnessMM saves 29.54% tokens (66.72k -> 47.02k) at 90.82% success with 5 paired improvements and 5 regressions, showing quality-preservation claims need paired statistical intervals.",
+    "Complete-task accounting (charging authorship, selector calls, fallbacks, retries, and failed runs) enforces the Substitution Paradox across every fast-path or router layer."
+  ],
+  "mechanism": [
+    "Step 1 — Slow LLM authors an acyclic Executable Decision Graph (EDG) of literal tool actions, causal prerequisites, and public state guards.",
+    "Step 2 — After each tool execution, Guarded Decision Reuse (GDR) checks observed public receipts to find eligible closed-argument nodes (abstaining to the slow LLM if none qualify).",
+    "Step 3 — Certified Callback Substitution (CCS) dispatches the eligible native tool call directly and writes a receipt-bound omission certificate proving N_slow decreased by >= 1.",
+    "Step 4 — Offline Recursive Self-Improvement (RSI) searches prompt, context, and graph-edit rules on TRAIN splits, freezes winners on VALIDATION, and evaluates complete-task tokens and pass rate on TEST."
+  ],
+  "boundary": "Direct arXiv HTML/abs browse was blocked by network access limits, so evidence is pinned to arXiv v1/v3 indexed excerpts, Microsoft's official HarnessMinusMinus GitHub README, and independent XSci and community audits. Headline integrated gains (e.g., 87.93% on DeepSeek HumanEval) bundle RSI prompt/context tuning with EDG reuse; 17 audited GAIA2 launches lacked recorded PYTHONHASHSEED, and one-run-per-task evaluations do not establish Pass^3 consistency.",
+  "precise_terms": [
+    {
+      "term": "Executable Decision Graph (EDG)",
+      "plain_anchor": "episode-specific acyclic graph of literal tool actions, causal prerequisite edges, and public receipt guards"
+    },
+    {
+      "term": "Guarded Decision Reuse (GDR) & Certified Callback Substitution (CCS)",
+      "plain_anchor": "evaluating guards on observed receipts to execute native tools directly and emit a receipt-bound certificate proving a slow LLM callback was omitted"
+    },
+    {
+      "term": "Substitution Paradox (Complete-Task Accounting)",
+      "plain_anchor": "a fast path only saves work if it names the omitted slow callback and reduces total task tokens including authorship, selector, fallback, and failed-run costs"
+    },
+    {
+      "term": "Confounded Integrated Gain vs. Clean MBPP Ablation",
+      "plain_anchor": "87.93% DeepSeek HumanEval saving mixes RSI prompt/context edits with EDG reuse, whereas MBPP isolates GDR+CCS at -26.91% vs. single-use and -19.52% vs. retained callbacks"
+    }
+  ],
+  "evidence": {
+    "source": "https://arxiv.org/abs/2610.32813v3",
+    "companion_repo": "https://github.com/microsoft/HarnessMinusMinus",
+    "authors": "Yuhua Jiang, Chang Xu, Feifei Gao, Li Zhao (Tsinghua University & Microsoft Research Asia)",
+    "published_date": "2026-10-23",
+    "inspection_scope": "indexed_excerpts_and_official_repo_plus_independent_audits",
+    "what_proof_does_not_establish": "Direct full-PDF download was blocked; claims are strictly restricted to verbatim abstract/section excerpts from arXiv 2610.32813v1/v3, microsoft/HarnessMinusMinus README, and XSci / community reviews. Does not prove that 87.93% comes from decision caching alone or that single-run evaluations preserve Pass^3 safety."
+  },
+  "challenge": "If HarnessMM reports an 87.93% token reduction on DeepSeek HumanEval, why shouldn't we attribute 87.93% to decision caching alone? The resolving check inspects both the MBPP-sanitized isolation ablation (-26.91% vs. single-use graphs, -19.52% vs. retained callbacks across 407 substitutions) and the paper's own attribution note that DeepSeek HumanEval combines literal-bank reuse with RSI prompt, context compaction, and finalization edits—proving you must isolate mechanism-level savings with paired statistical intervals.",
+  "transfer": {
+    "scenario": "An engineering team adds a semantic cache and fast-path tool executor to their coding agent and claims 40% token savings by only counting cache-hit turns while ignoring the extra prompt tokens used to author plans and retry cache misses.",
+    "question": "Using HarnessMM's Substitution Paradox and CCS contract, what two accounting rules and one runtime certificate must they add before shipping?"
+  },
+  "rubric": {
+    "strong": "Requires (1) complete-task token accounting charging plan authorship, selector calls, fallbacks, retries, and failed runs (including cached input), (2) isolated ablation against a retained-callback control with paired statistical intervals, and (3) receipt-bound Callback Omission Certificates linking graph hash, observed predecessor receipt, exact tool arguments, and bypassed slow callback ID.",
+    "partial": "Mentions measuring total tokens or logging cache hits, but misses isolated retained-callback ablation or receipt-bound omission certificates.",
+    "misconception": "Assumes counting cache-hit turns alone proves net end-to-end token savings."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

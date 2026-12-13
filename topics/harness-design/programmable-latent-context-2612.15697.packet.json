@@ -1,0 +1,110 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "research_paper:programmable-latent-context-2612-15697v1",
+  "kind": "research_paper",
+  "domain_id": "agent-harness-design",
+  "title": "Why is flattening agent state into text tokens a bottleneck—and what happens when a harness writes directly into a frozen model's latent context?",
+  "question_and_purpose": "In MIT CSAIL's 'Harness/Model Co-Design at the Architectural Level via Programmable Latent Context' (arXiv:2612.15697v1), how do Activation Contexts replace lossy text summaries, truncated retrieval snippets, and final-answer-only subagent handoffs while keeping base LLM weights completely frozen?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "channel",
+    "notes",
+    "frozen",
+    "memory",
+    "helper",
+    "speed"
+  ],
+  "layer_1_plain_answer": "Today's agent harnesses talk to a model through a narrow text channel. Long notes get cut into short summaries, and helper agents return only final answers. This paper lets the harness run small encoders that write rich notes straight into a frozen model's memory. That keeps full details using ten to nineteen times fewer tokens. It also compacts long runs over five times faster and helps a main agent pick the right helper answer far more often.",
+  "why_ladder": {
+    "what_changed": "Amadou Latyr Ngom and Tim Kraska (MIT CSAIL, Dec 9, 2026) proposed Activation Contexts: architectural-level harness/model co-design where the harness dynamically programs specialized sub-models that compile arbitrary context into latent values written directly into a frozen base LLM as input-layer embeddings, hidden-layer residuals, or directly ingested key-value (KV) pairs.",
+    "why_it_helps": "Across four workloads with base LLM weights completely frozen (only input/sub-model encoders trained), Activation Contexts eliminate lossy text bottlenecks: (1) Retrieval QA matches or exceeds full-text accuracy with 9x–19x fewer tokens; (2) LongHealth corpus compression matches 79.5% full-text accuracy with 10x fewer tokens and reaches 81.5% with further training (vs. Cartridges at 69% despite ~100x more training tokens); (3) compacted agent trajectory resumption preserves full-context detail, needs fewer continuation tokens on the hardest tasks, and compacts 5.6x faster than text summarization; (4) multi-agent synthesis on DeepMath-103K lets a main agent read subagents' latent trajectories to pick a correct run 86.6% of the time vs. 76.5%–77.2% for text-based synthesis.",
+    "why_that_matters": "Forcing every retrieved document, long trajectory, and subagent trace through a narrow discrete text-token channel causes severe information loss and repeated prefill cost; writing compact latent states directly into the model's KV/residual space bypasses the text serialization bottleneck without needing expensive full-model weight fine-tuning.",
+    "fundamental_limit": "information",
+    "simple_picture": "Imagine a surgeon trying to brief a specialist solely by texting short bullet points on a tiny phone screen, versus plugging the full high-resolution MRI directly into the specialist's diagnostic display. The specialist's own training stays frozen, but receiving the rich direct signal preserves details that text summaries always throw away.",
+    "disproof_test": "On held-out long-horizon coding, retrieval, and multi-agent workloads matched for wall-clock latency and training compute, if text-based compaction and final-answer text synthesis match Activation Contexts' accuracy at equal token budgets (9x–19x compression) or if latent-context injection cannot be secured against latent prompt injection and human auditability regressions, then architectural latent-channel co-design is falsified or bounded."
+  },
+  "familiar_situation": {
+    "example": "Passing an in-memory binary tensor directly between two stages of a graphics pipeline instead of converting it to CSV text, truncating half the columns, and parsing the text back into floats at every frame.",
+    "what_analogy_does_not_preserve": "Unlike exact lossless binary tensors, learned Activation Contexts are opaque neural representations tied to a specific frozen base model's hidden/KV space—meaning they are not directly human-readable, cannot be trivially ported across closed black-box API models, and require new security/provenance boundaries."
+  },
+  "concepts": [
+    {
+      "word": "channel",
+      "meaning": "The interface between harness and model—traditionally flat text tokens, upgraded here to programmable latent activations."
+    },
+    {
+      "word": "notes",
+      "meaning": "Long agent histories, retrieved corpora, and subagent reasoning traces that normally get truncated into lossy text summaries."
+    },
+    {
+      "word": "frozen",
+      "meaning": "Base LLM weights remain completely unchanged; only the harness-programmed sub-models that produce latent inputs are trained."
+    },
+    {
+      "word": "memory",
+      "meaning": "Internal model representations—input embeddings, hidden-layer residuals, or all-layer KV pairs—where Activation Contexts are written."
+    },
+    {
+      "word": "helper",
+      "meaning": "A subagent whose full latent trajectory (not just its final answer string) can be read by the main agent during synthesis."
+    },
+    {
+      "word": "speed",
+      "meaning": "5.6x faster trajectory compaction than text summarization and 9x–19x fewer tokens in retrieval QA."
+    }
+  ],
+  "relationships": [
+    "Post-training co-design (RLVR/GRPO) optimizes model weights inside a fixed text-token channel, whereas Activation Contexts keep model weights frozen and upgrade the channel itself to programmable latent KV/residual states.",
+    "On LongHealth, Activation Contexts match 79.5% full-text accuracy at 10x fewer tokens (and hit 81.5% with more training), outperforming Cartridges (69%) while using ~100x fewer training tokens.",
+    "Passing subagent trajectories as Activation Contexts lifts DeepMath-103K multi-agent selection accuracy from 76.5%–77.2% (text synthesis) to 86.6% (+9.4 to +10.1 pp).",
+    "Latent KV injection requires open/white-box serving access (embeddings, residuals, or KV cache ingestion) and creates a new human-sensemaking and security-inspection gap if deployed without a readable projection layer."
+  ],
+  "mechanism": [
+    "Step 1 — Harness identifies high-volume state (retrieved corpus, long trajectory history, or parallel subagent traces) that would otherwise suffer lossy text truncation or costly prefill.",
+    "Step 2 — Harness dynamically invokes a specialized small sub-model trained to encode that raw state into compact Activation Contexts.",
+    "Step 3 — Runtime writes the resulting Activation Contexts directly into the frozen base LLM as input-layer embeddings, hidden-layer residuals, or directly ingested KV pairs.",
+    "Step 4 — Frozen base LLM generates continuations or synthesizes subagent trajectories while attending directly over the preserved latent context."
+  ],
+  "boundary": "Evidence is pinned directly to the paper's full Abstract and Section 1 Introduction (arXiv:2612.15697v1, Dec 9, 2026) via the user-provided screenshot plus DAIR.AI Academy summary. Full methodology equations, model sizes, and deployment serving latency overheads beyond the abstract's 5.6x compaction speedup were not directly inspected; practical deployment requires white-box serving support (e.g., vLLM/SGLang KV/residual injection), not closed text-only APIs.",
+  "precise_terms": [
+    {
+      "term": "Activation Contexts (Programmable Latent Context)",
+      "plain_anchor": "latent values produced by harness-programmed sub-models and written into a frozen LLM as input embeddings, hidden-layer residuals, or KV pairs"
+    },
+    {
+      "term": "Text-Token Channel Bottleneck",
+      "plain_anchor": "information loss from flattening trajectories into summaries, subagent traces into final answers, and corpora into truncated retrieval snippets"
+    },
+    {
+      "term": "LongHealth Corpus Compression (79.5% -> 81.5% at 10x fewer tokens)",
+      "plain_anchor": "matches full-text accuracy at 10x compression and beats Cartridges (69%) with ~100x fewer training tokens"
+    },
+    {
+      "term": "Latent Multi-Agent Trajectory Synthesis (86.6% vs. 76.5%–77.2%)",
+      "plain_anchor": "main agent reads subagents' full latent trajectories on DeepMath-103K instead of only final text answers"
+    }
+  ],
+  "evidence": {
+    "source": "https://arxiv.org/abs/2612.15697v1",
+    "screenshot_source": "file:///home/antigravity/upload/4e7f4b24-5cc2-4272-8976-4701988f98b2/Screenshot_20261213_121414_LinkedIn.jpg",
+    "authors": "Amadou Latyr Ngom, Tim Kraska (MIT CSAIL)",
+    "published_date": "2026-12-09",
+    "inspection_scope": "verbatim_abstract_and_intro_from_screenshot_plus_dair_summary",
+    "what_proof_does_not_establish": "Only page 1 (Title, Authors, full Abstract, and Section 1 Introduction) was read directly from the user screenshot, supplemented by DAIR.AI Academy summary. Does not establish production serving overhead across closed APIs, cross-model portability of KV Activation Contexts, or resistance to latent-space prompt injection."
+  },
+  "challenge": "If Activation Contexts can pass subagent trajectories at 86.6% accuracy and compact histories 5.6x faster without touching base LLM weights, why can't we immediately replace all text context in a production coding agent? The resolving check tests two hard constraints: (1) closed frontier APIs only expose text/multimodal token endpoints (so Activation Contexts require open-weight serving like vLLM/SGLang with KV/residual injection), and (2) opaque latent KV tensors cannot be inspected by humans or regex/AST security firewalls—requiring a dual-channel architecture where latent KV drives frozen-model reasoning while a deterministic text/causal projection drives human sense-making and ActionFirewall auditing.",
+  "transfer": {
+    "scenario": "A team running self-hosted open-weight coding agents on vLLM hits a wall: text compaction drops subtle bug details on 60-turn runs, and subagents returning only final answers fail synthesis 23% of the time.",
+    "question": "Using MIT CSAIL's Activation Contexts together with Sovereign Agent OS v6, design a dual-channel architecture that gains 10x latent compression and +10 pp subagent synthesis WITHOUT losing human auditability or security guardrails."
+  },
+  "rubric": {
+    "strong": "Proposes (1) serving-level KV/residual Activation Context injection for frozen open-weight models on long trajectory resumption, corpus/CodeGraph retrieval, and subagent trajectory synthesis, paired with (2) a parallel human-readable causal receipt & ActionFirewall verification layer so security gates, $0 tooling triage, and Mission Control remain deterministic and auditable.",
+    "partial": "Suggests adopting KV injection for compaction and subagents, but overlooks open-weight serving requirements or the loss of human/security inspectability.",
+    "misconception": "Assumes Activation Contexts work over standard text-only closed APIs or eliminate the need for deterministic security firewalls and human sense-making."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}
