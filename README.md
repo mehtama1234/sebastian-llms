@@ -29,7 +29,10 @@ sebastian-llms/
   LLM interfaces (OpenAI-compatible, Anthropic-compatible, deterministic
   scripted/replay & local solver), unified-diff and AST-aware patching with
   atomic writes and snapshot rollback, and an isolated execution sandbox
-  (`SubprocessSandbox` + optional `DockerSandbox`). Plus `briefs/`, `evals/`,
+  (`SubprocessSandbox` + optional `DockerSandbox`), plus **Sovereign OS v7**
+  pure-stdlib zero-callback execution (`decision_graph.py`: EDG/GDR/CCS with
+  cryptographic `CallbackOmissionCertificate` chains) and `sensemaking.py`
+  (`CALLBACK_OMITTED` causal swimlanes). Plus `briefs/`, `evals/`,
   `scripts/`, `docs/`, and `notes/`.
 - **`topics/architecture-advances-2026/`** — `code/` is a pure-NumPy
   experimentation harness (`arch_adv_2026`) for long-context architecture
@@ -37,10 +40,12 @@ sebastian-llms/
   DeepSeek MLA** (`mla.py`: compressed KV latent, decoupled RoPE, materialized
   prefill & decode-time weight absorption with KV-cache footprint benchmarks),
   **True DSA Lightning Indexer** (`dsa_indexer.py`: MQA-style ReLU indexer with
-  detached KL-divergence distillation), and **DeepSeekMoE + Gated DeltaNet**
+  detached KL-divergence distillation), **DeepSeekMoE + Gated DeltaNet**
   (`moe_and_hybrid.py`: shared + fine-grained routed experts with aux-loss-free
   bias load balancing, plus recurrent/chunkwise Gated DeltaNet with $O(1)$
-  decode state).
+  decode state), and **Zero-GPU PyTorch `ActivationContextLab`**
+  (`activation_contexts.py`: 100% frozen 3-layer GQA backbone, 3 latent write
+  modes, fail-closed `LatentContextReceipt`, and `results/activation_context_benchmark.{json,md}`).
 - **`topics/qwen3-from-scratch/`** — a reference-vs-scratch PyTorch parity
   project (`qwen3_parity`) around the Qwen3 0.6B dense model, now including
   incremental `KVCache` with RoPE `offset` wiring and greedy / temperature /
@@ -73,8 +78,9 @@ sebastian-llms/
   harness that turns 2026 paper trends into measured policy decisions (retrieval,
   context assembly, repo instructions, verifier loops, test-time scaling), with a
   scorecard + adoption memo. Also drives the blog lab series.
-- **`topics/safe-hpo/`** — **Safe-HPO** (Cost-Aware, Safety-Gated
-  Harness–Policy Co-Evolution & Continual Archive Engine, package `safe_hpo`):
+- **`topics/safe-hpo/`** — **Safe-HPO & Sovereign Agent OS v1–v7** (Cost-Aware,
+  Safety-Gated Harness–Policy Co-Evolution, Continual Archive & Bird's-Eye
+  Mission Control, package `safe_hpo`):
   an end-to-end 3-step continual co-evolution engine integrating `rlvr_grpo_lab`,
   `coding_agent_v2`, `agent_evals`, and `inference_systems_lab` across an
   **H-Step** (`(task_family, cost_tier)` Gated Quality-Diversity archive + real
@@ -89,14 +95,17 @@ sebastian-llms/
   canonical SHA-256 lineage & self-sealing evidence packets mirroring
   [`harnessresearchsurvey`](../harnessresearchsurvey/README.md)), a controlled
   5-way empirical ablation suite (`base`, `policy_only`, `harness_only`,
-  `joint_hpo`, `safe_hpo`), a principal-level Architecture Review & ADR
-  (`docs/architecture-review.md`), and a 5-tier E2E & adversarial test suite
-  (`code/tests/e2e/`).
+  `joint_hpo`, `safe_hpo`), **Epoch 3 Dual-Channel Benchmark**
+  (`epoch3_benchmark.py` → `results/epoch3_benchmark.{json,md}`), **12-Node
+  Zero-CDN Bird's-Eye Mission Control** (`mission_control_generator.py` →
+  `results/sovereign_mission_control.html`), a principal-level Architecture
+  Review & ADR (`docs/architecture-review.md`), and a 5-tier E2E & adversarial
+  test suite (`code/tests/e2e/`).
 - **`topics/harness-design/`** — papers and design notes on self-evolving
-  coding-agent harnesses, including `frontier-2026-hpo-hase-qd-review.md` (a
-  late-2026 frontier research review synthesizing Self-HPO, HASE, Continual
-  Evolution without Forgetting, HarnessBank/QD, and inference cost-curve
-  economics with a formal Invariant & Threat Model Matrix).
+  coding-agent harnesses, including `frontier-2026-hpo-hase-qd-review.md` and
+  validated 5-Rung Why-Ladder + 3-Layer MML research packets (including
+  HarnessMM `2610.32813v3` and MIT CSAIL Programmable Latent Context
+  `2612.15697v1`).
 
 ## The blog
 
