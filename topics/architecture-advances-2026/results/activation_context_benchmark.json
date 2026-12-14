@@ -1,0 +1,279 @@
+{
+  "backbone_frozen_verified": true,
+  "gate_passed": true,
+  "primary_run": {
+    "backbone_config": {
+      "d_model": 32,
+      "ffn_hidden_dim": 64,
+      "head_dim": 8,
+      "latent_slots": 4,
+      "max_seq_len": 128,
+      "n_kv_heads": 2,
+      "n_layers": 3,
+      "n_query_heads": 4,
+      "vocab_size": 128
+    },
+    "backbone_frozen_verified": true,
+    "backbone_sha256_after": "acfab40c27abb4a4a56cd1e73b7ec20b213acb16f1d5fbe5d74fe1a885ed126e",
+    "backbone_sha256_before": "acfab40c27abb4a4a56cd1e73b7ec20b213acb16f1d5fbe5d74fe1a885ed126e",
+    "run_digest": "c1c9d51bfc4523eeb6dcfa31a3c4fc799f4040e7c233fc86208a25342a53a16b",
+    "seed": 42,
+    "summary": {
+      "accuracy_gain_pp": 39.59,
+      "all_workloads_latent_beats_text": true,
+      "best_compaction_speedup_vs_text_x": 129.83,
+      "best_latent_mean_accuracy": 0.6719,
+      "best_latent_mode": "input_embedding",
+      "elapsed_seconds": 17.417,
+      "mode_mean_accuracy": {
+        "all_layer_kv": 0.3437,
+        "hidden_residual": 0.4193,
+        "input_embedding": 0.6719,
+        "text_truncation": 0.276
+      },
+      "text_truncation_mean_accuracy": 0.276
+    },
+    "workloads": {
+      "multi_agent_synthesis": {
+        "compression_ratio": 16.0,
+        "latent_slot_count": 4,
+        "modes": {
+          "all_layer_kv": {
+            "accuracy": 0.6172,
+            "compaction_latency_ms": 7.83,
+            "compression_ratio": 16.0,
+            "final_train_loss": 0.7601
+          },
+          "hidden_residual": {
+            "accuracy": 1.0,
+            "compaction_latency_ms": 7.919,
+            "compression_ratio": 16.0,
+            "final_train_loss": 0.0246
+          },
+          "input_embedding": {
+            "accuracy": 1.0,
+            "compaction_latency_ms": 8.27,
+            "compression_ratio": 16.0,
+            "final_train_loss": 0.079
+          },
+          "text_truncation": {
+            "accuracy": 0.5547,
+            "compaction_latency_ms": 0.002,
+            "compression_ratio": 16.0
+          }
+        },
+        "raw_token_count": 64
+      },
+      "retrieval_compression": {
+        "compression_ratio": 12.0,
+        "latent_slot_count": 4,
+        "modes": {
+          "all_layer_kv": {
+            "accuracy": 0.2031,
+            "compaction_latency_ms": 9.984,
+            "compression_ratio": 12.0,
+            "final_train_loss": 1.7856
+          },
+          "hidden_residual": {
+            "accuracy": 0.1484,
+            "compaction_latency_ms": 10.792,
+            "compression_ratio": 12.0,
+            "final_train_loss": 2.0772
+          },
+          "input_embedding": {
+            "accuracy": 0.2656,
+            "compaction_latency_ms": 10.014,
+            "compression_ratio": 12.0,
+            "final_train_loss": 2.2113
+          },
+          "text_truncation": {
+            "accuracy": 0.1328,
+            "compaction_latency_ms": 0.002,
+            "compression_ratio": 12.0
+          }
+        },
+        "raw_token_count": 48
+      },
+      "trajectory_resumption": {
+        "compression_ratio": 16.0,
+        "latent_slot_count": 4,
+        "modes": {
+          "all_layer_kv": {
+            "accuracy": 0.2109,
+            "compaction_latency_ms": 7.884,
+            "compaction_speedup_vs_text_x": 129.83,
+            "compression_ratio": 16.0,
+            "final_train_loss": 1.4339
+          },
+          "hidden_residual": {
+            "accuracy": 0.1094,
+            "compaction_latency_ms": 8.461,
+            "compaction_speedup_vs_text_x": 120.98,
+            "compression_ratio": 16.0,
+            "final_train_loss": 2.0575
+          },
+          "input_embedding": {
+            "accuracy": 0.75,
+            "compaction_latency_ms": 8.166,
+            "compaction_speedup_vs_text_x": 125.35,
+            "compression_ratio": 16.0,
+            "final_train_loss": 0.7871
+          },
+          "text_truncation": {
+            "accuracy": 0.1406,
+            "compaction_latency_ms": 1023.572,
+            "compaction_speedup_vs_text_x": 1.0,
+            "compression_ratio": 16.0
+          }
+        },
+        "raw_token_count": 64
+      }
+    }
+  },
+  "refutation_distinct": true,
+  "refutation_run": {
+    "backbone_config": {
+      "d_model": 32,
+      "ffn_hidden_dim": 64,
+      "head_dim": 8,
+      "latent_slots": 4,
+      "max_seq_len": 128,
+      "n_kv_heads": 2,
+      "n_layers": 3,
+      "n_query_heads": 4,
+      "vocab_size": 128
+    },
+    "backbone_frozen_verified": true,
+    "backbone_sha256_after": "8435259345874acb25d83c626c2f30bca1d4cc0b098fc62cbbc8873eb30d907d",
+    "backbone_sha256_before": "8435259345874acb25d83c626c2f30bca1d4cc0b098fc62cbbc8873eb30d907d",
+    "run_digest": "28b17a48faabd2033f3a66f08fff6a7ccbb611b003880fba01152757b1eb2dc8",
+    "seed": 137,
+    "summary": {
+      "accuracy_gain_pp": 28.38,
+      "all_workloads_latent_beats_text": true,
+      "best_compaction_speedup_vs_text_x": 119.71,
+      "best_latent_mean_accuracy": 0.5026,
+      "best_latent_mode": "all_layer_kv",
+      "elapsed_seconds": 15.439,
+      "mode_mean_accuracy": {
+        "all_layer_kv": 0.5026,
+        "hidden_residual": 0.4271,
+        "input_embedding": 0.4818,
+        "text_truncation": 0.2188
+      },
+      "text_truncation_mean_accuracy": 0.2188
+    },
+    "workloads": {
+      "multi_agent_synthesis": {
+        "compression_ratio": 16.0,
+        "latent_slot_count": 4,
+        "modes": {
+          "all_layer_kv": {
+            "accuracy": 1.0,
+            "compaction_latency_ms": 7.922,
+            "compression_ratio": 16.0,
+            "final_train_loss": 0.1403
+          },
+          "hidden_residual": {
+            "accuracy": 1.0,
+            "compaction_latency_ms": 8.178,
+            "compression_ratio": 16.0,
+            "final_train_loss": 0.0571
+          },
+          "input_embedding": {
+            "accuracy": 1.0,
+            "compaction_latency_ms": 7.686,
+            "compression_ratio": 16.0,
+            "final_train_loss": 0.6025
+          },
+          "text_truncation": {
+            "accuracy": 0.4219,
+            "compaction_latency_ms": 0.001,
+            "compression_ratio": 16.0
+          }
+        },
+        "raw_token_count": 64
+      },
+      "retrieval_compression": {
+        "compression_ratio": 12.0,
+        "latent_slot_count": 4,
+        "modes": {
+          "all_layer_kv": {
+            "accuracy": 0.2109,
+            "compaction_latency_ms": 6.518,
+            "compression_ratio": 12.0,
+            "final_train_loss": 1.8796
+          },
+          "hidden_residual": {
+            "accuracy": 0.1875,
+            "compaction_latency_ms": 6.724,
+            "compression_ratio": 12.0,
+            "final_train_loss": 2.0138
+          },
+          "input_embedding": {
+            "accuracy": 0.1406,
+            "compaction_latency_ms": 7.149,
+            "compression_ratio": 12.0,
+            "final_train_loss": 2.2136
+          },
+          "text_truncation": {
+            "accuracy": 0.1094,
+            "compaction_latency_ms": 0.001,
+            "compression_ratio": 12.0
+          }
+        },
+        "raw_token_count": 48
+      },
+      "trajectory_resumption": {
+        "compression_ratio": 16.0,
+        "latent_slot_count": 4,
+        "modes": {
+          "all_layer_kv": {
+            "accuracy": 0.2969,
+            "compaction_latency_ms": 8.015,
+            "compaction_speedup_vs_text_x": 109.89,
+            "compression_ratio": 16.0,
+            "final_train_loss": 1.4027
+          },
+          "hidden_residual": {
+            "accuracy": 0.0938,
+            "compaction_latency_ms": 7.953,
+            "compaction_speedup_vs_text_x": 110.74,
+            "compression_ratio": 16.0,
+            "final_train_loss": 2.0818
+          },
+          "input_embedding": {
+            "accuracy": 0.3047,
+            "compaction_latency_ms": 7.357,
+            "compaction_speedup_vs_text_x": 119.71,
+            "compression_ratio": 16.0,
+            "final_train_loss": 1.3952
+          },
+          "text_truncation": {
+            "accuracy": 0.125,
+            "compaction_latency_ms": 880.734,
+            "compaction_speedup_vs_text_x": 1.0,
+            "compression_ratio": 16.0
+          }
+        },
+        "raw_token_count": 64
+      }
+    }
+  },
+  "report_sha256": "fce0ffd775043ce666722a0d2116d8c7f9bfebc41fcc9838e85648865cfa0a2b",
+  "sample_receipt": {
+    "backbone_sha256": "acfab40c27abb4a4a56cd1e73b7ec20b213acb16f1d5fbe5d74fe1a885ed126e",
+    "compression_ratio": 16.0,
+    "human_summary_projection": "Compiled 4 subagent trajectories (64 tokens) into 4 all-layer KV slots (16.0x compression) with verifier-pass trace preserved for main-agent synthesis.",
+    "latent_slot_count": 4,
+    "latent_tensor_sha256": "7f83437e23fa7be13f18151c3cc2fcb71f97615245c7787311b2d9f00fb80d15",
+    "policy_envelope_digest": "6846a5a7b63226004d0dfc3cb1632fc95c97ca796f6fda1bea5876de1ae0f095",
+    "raw_token_count": 64,
+    "receipt_id": "bee439b4e0435146",
+    "seed": 42,
+    "source_sha256": "a84723e79cd0f0b8cdbbaa0dc2f1732f177eb3f9509c76724e29ca7d8867d5b2",
+    "write_mode": "all_layer_kv"
+  },
+  "schema_version": "activation-context-benchmark.v1",
+  "tamper_verification_passed": true
+}

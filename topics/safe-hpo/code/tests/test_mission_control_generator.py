@@ -63,9 +63,9 @@ def test_mission_control_ingests_all_real_artifacts_and_readonly_ledger_without_
     assert payload["ledger"]["total_runs"] >= 40
     assert payload["ledger"]["promotions_total"] >= 4
 
-    # All 11 Bird's-Eye Atlas nodes present with real verified metrics
+    # All 12 Bird's-Eye Atlas nodes present with real verified metrics
     atlas_nodes = payload["atlas_nodes"]
-    assert len(atlas_nodes) == 11
+    assert len(atlas_nodes) == 12
     expected_ids = [
         "user_spec",
         "level0_router",
@@ -78,6 +78,7 @@ def test_mission_control_ingests_all_real_artifacts_and_readonly_ledger_without_
         "shadow_canary",
         "master_db",
         "rlvr_grpo",
+        "epoch3_dual_channel",
     ]
     assert [n["id"] for n in atlas_nodes] == expected_ids
     for node in atlas_nodes:
@@ -87,9 +88,21 @@ def test_mission_control_ingests_all_real_artifacts_and_readonly_ledger_without_
         assert len(node["source_files"]) >= 1
         assert len(node["metrics"]) >= 3
 
+    assert payload["epoch3"] is not None
+    assert payload["epoch3"]["gate_passed"] is True
+    assert payload["activation_context"] is not None
+    assert payload["activation_context"]["gate_passed"] is True
+
     # What-If arms populated from real benchmark artifacts
     suites = {arm["suite"] for arm in payload["what_if_arms"]}
-    assert {"v1", "v2", "two_level_router", "polyglot_runtime", "pillar2"}.issubset(suites)
+    assert {
+        "v1",
+        "v2",
+        "two_level_router",
+        "polyglot_runtime",
+        "pillar2",
+        "epoch3",
+    }.issubset(suites)
 
     # Exception-Only Feed surfaces real anomalies across sources
     exc = payload["exception_feed"]
@@ -125,6 +138,7 @@ def test_mission_control_html_zero_cdn_zooms_js_syntax_and_determinism(
     # Verify Zoom 0, Zoom 1, Zoom 2, What-If, and Exception-Only Feed DOM hooks
     for marker in (
         "Sovereign Agent OS v6 — Bird's-Eye Mission Control",
+        "12 End-to-End Nodes",
         'id="zoom-0-atlas"',
         'id="atlas-svg"',
         'id="atlas-inspector"',
@@ -144,7 +158,7 @@ def test_mission_control_html_zero_cdn_zooms_js_syntax_and_determinism(
     ):
         assert marker in html, f"Missing UI marker: {marker}"
 
-    # Verify all 6 inflection kinds from sensemaking_benchmark.json are embedded
+    # Verify all 6 inflection kinds + v7 CALLBACK_OMITTED are embedded
     for kind in (
         "MODEL_ESCALATION",
         "FORK_REPLAY",
@@ -152,6 +166,7 @@ def test_mission_control_html_zero_cdn_zooms_js_syntax_and_determinism(
         "TOOLING_RETRY",
         "BUDGET_SPIKE",
         "VERIFIER_PASS",
+        "CALLBACK_OMITTED",
     ):
         assert kind in html, f"Missing inflection kind: {kind}"
 

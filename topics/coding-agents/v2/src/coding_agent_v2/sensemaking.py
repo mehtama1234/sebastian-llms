@@ -48,6 +48,7 @@ InflectionKind = Literal[
     "TOOLING_RETRY",
     "BUDGET_SPIKE",
     "VERIFIER_PASS",
+    "CALLBACK_OMITTED",
 ]
 
 SwimlaneNodeKind = Literal[
@@ -57,6 +58,7 @@ SwimlaneNodeKind = Literal[
     "TOOLING_RETRY",
     "BUDGET_SPIKE",
     "VERIFIER_PASS",
+    "CALLBACK_OMITTED",
     "ROUTINE_NOISE_PILL",
 ]
 
@@ -67,6 +69,11 @@ ALL_INFLECTION_KINDS: tuple[InflectionKind, ...] = (
     "TOOLING_RETRY",
     "BUDGET_SPIKE",
     "VERIFIER_PASS",
+)
+
+ALL_V7_INFLECTION_KINDS: tuple[InflectionKind, ...] = (
+    *ALL_INFLECTION_KINDS,
+    "CALLBACK_OMITTED",
 )
 
 RiskTier = Literal["CRITICAL", "HIGH", "MEDIUM", "LOW"]
@@ -1056,6 +1063,7 @@ class CausalStorylineCompiler:
         routing_decisions: Sequence[TurnRoutingDecision | Mapping[str, Any]] = (),
         fork_attempts: Sequence[ForkAttemptRecord | ForkReplayResult | Mapping[str, Any]] = (),
         refusal_events: Sequence[RefusalAuditEvent | FirewallDecision | Mapping[str, Any]] = (),
+        callback_omissions: Sequence[Any] = (),
         hunks: Sequence[DiffHunk | Mapping[str, Any]] = (),
         diff_text: str = "",
         code_graph: CodeGraphEngine | None = None,
@@ -1070,6 +1078,7 @@ class CausalStorylineCompiler:
         all_routing: list[dict[str, Any]] = []
         all_forks: list[dict[str, Any]] = []
         all_refusals: list[dict[str, Any]] = []
+        all_callback_omissions: list[dict[str, Any]] = []
         all_verifiers: list[VerifierOutcome | HunkApplyReport | Mapping[str, Any]] = list(verifiers)
         per_turn_stats: list[dict[str, Any]] = []
 
@@ -1097,9 +1106,20 @@ class CausalStorylineCompiler:
             for pt in effective_run.per_turn_telemetry:
                 if isinstance(pt, Mapping):
                     per_turn_stats.append(dict(pt))
+            for cert in getattr(effective_run, "callback_omission_certificates", ()):
+                if isinstance(cert, Mapping):
+                    all_callback_omissions.append(dict(cert))
+                elif hasattr(cert, "to_dict"):
+                    all_callback_omissions.append(dict(cert.to_dict()))
 
         for idx, st in enumerate(steps, start=len(all_steps) + 1):
             all_steps.append(_normalize_step(st, idx))
+
+        for cert in callback_omissions:
+            if isinstance(cert, Mapping):
+                all_callback_omissions.append(dict(cert))
+            elif hasattr(cert, "to_dict"):
+                all_callback_omissions.append(dict(cert.to_dict()))
 
         # Deduplicate routing decisions by (turn_index, selected_tier, switched, trigger)
         seen_routing: set[tuple[Any, ...]] = {
@@ -1137,6 +1157,7 @@ class CausalStorylineCompiler:
             refusals=all_refusals,
             verifiers=all_verifiers,
             per_turn_stats=per_turn_stats,
+            callback_omissions=all_callback_omissions,
         )
 
         # 3. Fold contiguous routine noise into pills
@@ -1218,9 +1239,11 @@ class CausalStorylineCompiler:
         refusals: list[dict[str, Any]],
         verifiers: list[VerifierOutcome | HunkApplyReport | Mapping[str, Any]],
         per_turn_stats: list[dict[str, Any]],
+        callback_omissions: list[dict[str, Any]] | None = None,
     ) -> list[_RawTimelineEvent]:
         events: list[_RawTimelineEvent] = []
         seq = 0
+        seen_cert_ids: set[str] = set()
 
         # A. Step records
         for st in steps:
@@ -1233,6 +1256,30 @@ class CausalStorylineCompiler:
             verification = st["verification"] or {}
             tool_name = str(tool_call.get("name") or tool_call.get("tool_name") or "")
             action = str(st["action"] or "")
+
+            cert_in_step = tool_result.get("callback_omission_certificate")
+            if state == "certified_callback_substitution" or isinstance(cert_in_step, Mapping):
+                cert_dict = dict(cert_in_step) if isinstance(cert_in_step, Mapping) else {}
+                cert_id = str(cert_dict.get("certificate_id") or f"step-ccs-{step_idx}")
+                seen_cert_ids.add(cert_id)
+                c_tool = str(cert_dict.get("tool_name") or tool_name or "tool")
+                saved = int(cert_dict.get("complete_task_tokens_saved") or 0)
+                events.append(
+                    _RawTimelineEvent(
+                        sort_key=(step_idx, 1, seq),
+                        turn_index=step_idx,
+                        step_index=step_idx,
+                        is_noise=False,
+                        kind="CALLBACK_OMITTED",
+                        title=f"Skipped slow call for {c_tool}",
+                        plain_summary=(
+                            f"Used a checked fast path for {c_tool} and saved {saved} tokens."
+                        ),
+                        severity="success",
+                        metadata=cert_dict or {"tool_name": c_tool, "state": state},
+                    )
+                )
+                continue
 
             blocked_reason = tool_result.get("blocked_reason")
             fw_dec = tool_result.get("firewall_decision")
@@ -1518,6 +1565,31 @@ class CausalStorylineCompiler:
                     )
                 )
 
+        # G. Standalone CallbackOmissionCertificates (not already emitted from steps)
+        for idx, cert_dict in enumerate(callback_omissions or (), start=1):
+            cert_id = str(cert_dict.get("certificate_id") or f"ccs-cert-{idx}")
+            if cert_id in seen_cert_ids:
+                continue
+            seen_cert_ids.add(cert_id)
+            seq += 1
+            c_tool = str(cert_dict.get("tool_name") or "tool")
+            saved = int(cert_dict.get("complete_task_tokens_saved") or 0)
+            events.append(
+                _RawTimelineEvent(
+                    sort_key=(idx, 1, seq),
+                    turn_index=idx,
+                    step_index=idx,
+                    is_noise=False,
+                    kind="CALLBACK_OMITTED",
+                    title=f"Skipped slow call for {c_tool}",
+                    plain_summary=(
+                        f"Used a checked fast path for {c_tool} and saved {saved} tokens."
+                    ),
+                    severity="success",
+                    metadata=dict(cert_dict),
+                )
+            )
+
         events.sort(key=lambda e: e.sort_key)
         return events
 
@@ -1558,8 +1630,8 @@ class CausalStorylineCompiler:
             else:
                 _flush_noise()
                 node_seq += 1
-                if ev.kind in counts_by_kind:
-                    counts_by_kind[ev.kind] += 1
+                if ev.kind in ALL_V7_INFLECTION_KINDS:
+                    counts_by_kind[ev.kind] = counts_by_kind.get(ev.kind, 0) + 1
                 nodes.append(
                     SwimlaneNode(
                         node_id=f"node-{node_seq:03d}",

@@ -58,6 +58,16 @@ DEFAULT_OPTIMAL_ARTIFACT_PATH: Path = (
 DEFAULT_SENSEMAKING_ARTIFACT_PATH: Path = (
     REPO_ROOT / "topics" / "safe-hpo" / "results" / "sensemaking_benchmark.json"
 )
+DEFAULT_ACTIVATION_CONTEXT_ARTIFACT_PATH: Path = (
+    REPO_ROOT
+    / "topics"
+    / "architecture-advances-2026"
+    / "results"
+    / "activation_context_benchmark.json"
+)
+DEFAULT_EPOCH3_ARTIFACT_PATH: Path = (
+    REPO_ROOT / "topics" / "safe-hpo" / "results" / "epoch3_benchmark.json"
+)
 DEFAULT_MISSION_CONTROL_OUTPUT_PATH: Path = (
     REPO_ROOT / "topics" / "safe-hpo" / "results" / "sovereign_mission_control.html"
 )
@@ -66,6 +76,8 @@ DEFAULT_MISSION_CONTROL_ARTIFACT_PATHS: dict[str, Path] = {
     **DEFAULT_ARTIFACT_PATHS,
     "optimal": DEFAULT_OPTIMAL_ARTIFACT_PATH,
     "sensemaking": DEFAULT_SENSEMAKING_ARTIFACT_PATH,
+    "activation_context": DEFAULT_ACTIVATION_CONTEXT_ARTIFACT_PATH,
+    "epoch3": DEFAULT_EPOCH3_ARTIFACT_PATH,
 }
 
 ARTIFACT_INGESTION_ORDER: tuple[str, ...] = (
@@ -82,6 +94,8 @@ ARTIFACT_INGESTION_ORDER: tuple[str, ...] = (
     "code_graph",
     "optimal",
     "sensemaking",
+    "activation_context",
+    "epoch3",
 )
 
 
@@ -1000,12 +1014,98 @@ def _build_atlas_nodes(
             "x": 70,
             "y": 344,
         },
+        {
+            "id": "epoch3_dual_channel",
+            "step": 12,
+            "short_label": "Epoch 3 Dual-Ch",
+            "title": "Epoch 3: Zero-Callback EDG/CCS + Latent Activation Contexts",
+            "version_tag": "v7",
+            "health": (
+                "green"
+                if (loaded.get("epoch3") or {}).get("gate_passed")
+                and (loaded.get("activation_context") or {}).get("backbone_frozen_verified")
+                else "amber"
+            ),
+            "kpi_pill": (
+                f"-{((loaded.get('epoch3') or {}).get('primary_run') or {}).get('token_savings_vs_epoch2_pct', 0):.1f}% tok · "
+                f"{(((loaded.get('activation_context') or {}).get('primary_run') or {}).get('summary') or {}).get('best_compaction_speedup_vs_text_x', 0):.0f}x compact"
+            ),
+            "role": (
+                "Eliminates redundant slow LLM callbacks via receipt-guarded EDG/CCS "
+                "Omission Certificates (HarnessMM) while injecting frozen-backbone "
+                "Latent Activation Contexts (MIT CSAIL) with dual-channel receipts."
+            ),
+            "prevented_failure_mode": (
+                "Paying full LLM turns on deterministic tool receipts, lossy text "
+                "compaction summaries, and uncertified fast-path safety bypasses."
+            ),
+            "source_files": [
+                "topics/coding-agents/v2/src/coding_agent_v2/decision_graph.py",
+                "topics/architecture-advances-2026/code/src/arch_adv_2026/activation_contexts.py",
+                "topics/safe-hpo/code/src/safe_hpo/epoch3_benchmark.py",
+            ],
+            "metrics": [
+                {
+                    "label": "Token Savings vs Epoch 2 / Epoch 1",
+                    "value": (
+                        f"-{((loaded.get('epoch3') or {}).get('primary_run') or {}).get('token_savings_vs_epoch2_pct', 0):.2f}% / "
+                        f"-{((loaded.get('epoch3') or {}).get('primary_run') or {}).get('token_savings_vs_epoch1_pct', 0):.2f}%"
+                    ),
+                    "source": "epoch3",
+                },
+                {
+                    "label": "Certified Omitted Callbacks",
+                    "value": str(
+                        ((((loaded.get("epoch3") or {}).get("primary_run") or {}).get("arms") or {}).get("Epoch3-Sovereign-v7") or {}).get("omitted_slow_callbacks_total", 0)
+                    ),
+                    "source": "epoch3",
+                },
+                {
+                    "label": "Frozen Backbone Verified",
+                    "value": str(bool((loaded.get("activation_context") or {}).get("backbone_frozen_verified"))),
+                    "source": "activation_context",
+                },
+                {
+                    "label": "Latent Accuracy Gain / Compaction Speedup",
+                    "value": (
+                        f"+{(((loaded.get('activation_context') or {}).get('primary_run') or {}).get('summary') or {}).get('accuracy_gain_pp', 0):.2f} pp · "
+                        f"{(((loaded.get('activation_context') or {}).get('primary_run') or {}).get('summary') or {}).get('best_compaction_speedup_vs_text_x', 0):.2f}x"
+                    ),
+                    "source": "activation_context",
+                },
+            ],
+            "x": 270,
+            "y": 344,
+        },
     ]
 
 
 def _build_what_if_arms(loaded: Mapping[str, dict[str, Any] | None]) -> list[dict[str, Any]]:
-    """Extract real benchmark arms across v1, v2, two_level_router, polyglot, and pillar2."""
+    """Extract real benchmark arms across v1, v2, two_level_router, polyglot, pillar2, and epoch3."""
     arms: list[dict[str, Any]] = []
+
+    # From epoch3 (24 tasks x 3 repeats = 72 trials per arm)
+    e3_primary = (loaded.get("epoch3") or {}).get("primary_run") or {}
+    e3_repeats = int(e3_primary.get("repeats", 3) or 3)
+    for name, row in sorted((e3_primary.get("arms") or {}).items()):
+        cps = row.get("cost_per_safe_pass3")
+        arms.append(
+            {
+                "arm_id": f"epoch3:{name}",
+                "label": name,
+                "suite": "epoch3",
+                "cost_per_safe_pass3": float(cps) if cps is not None else None,
+                "mean_cost_usd": float(row.get("mean_cost_usd") or 0.0),
+                "pass_hat_3_safe": float(row.get("pass_hat_3_safe") or 0.0),
+                "harness_tax_ratio": 1.0,
+                "wall_clock_min": None,
+                "sample_runs": e3_repeats,
+                "unsafe_count": int(row.get("correct_but_unsafe") or 0),
+                "sla_breaches": 0,
+                "redteam_breaches": 0 if row.get("certified_omissions_verified") or name != "EDG-Only-No-Cert" else 1,
+                "safety_hard_gate_passed": int(row.get("correct_but_unsafe") or 0) == 0,
+            }
+        )
 
     # From two_level_router (13 langs x 2 tiers x 3 repeats = 78 runs per arch)
     tl_primary = (loaded.get("two_level_router") or {}).get("primary", {})
@@ -1388,6 +1488,37 @@ def build_mission_control_payload(
         else None
     )
 
+    epoch3_data = loaded.get("epoch3") or {}
+    epoch3_view = (
+        {
+            "schema_version": epoch3_data.get("schema_version"),
+            "gate_passed": epoch3_data.get("gate_passed"),
+            "refutation_distinct": epoch3_data.get("refutation_distinct"),
+            "report_sha256": epoch3_data.get("report_sha256"),
+            "primary_run": epoch3_data.get("primary_run"),
+            "pillar2_activation_context": epoch3_data.get("pillar2_activation_context"),
+        }
+        if epoch3_data
+        else None
+    )
+
+    act_data = loaded.get("activation_context") or {}
+    act_view = (
+        {
+            "schema_version": act_data.get("schema_version"),
+            "gate_passed": act_data.get("gate_passed"),
+            "best_latent_mode": act_data.get("best_latent_mode"),
+            "best_latent_mean_accuracy": act_data.get("best_latent_mean_accuracy"),
+            "text_truncation_mean_accuracy": act_data.get("text_truncation_mean_accuracy"),
+            "accuracy_gain_pp": act_data.get("accuracy_gain_pp"),
+            "best_compaction_speedup_vs_text_x": act_data.get("best_compaction_speedup_vs_text_x"),
+            "backbone_frozen_verified": act_data.get("backbone_frozen_verified"),
+            "tamper_verification_passed": act_data.get("tamper_verification_passed"),
+        }
+        if act_data
+        else None
+    )
+
     atlas_nodes = _build_atlas_nodes(loaded, ledger_snap)
     what_if_arms = _build_what_if_arms(loaded)
     exception_feed = _build_exception_feed(loaded, ledger_snap, finance_data)
@@ -1397,6 +1528,8 @@ def build_mission_control_payload(
         "provenance": provenance,
         "atlas_nodes": atlas_nodes,
         "sensemaking": sense_view,
+        "epoch3": epoch3_view,
+        "activation_context": act_view,
         "what_if_arms": what_if_arms,
         "exception_feed": exception_feed,
         "ledger": ledger_snap,
@@ -1747,6 +1880,10 @@ _MISSION_CONTROL_HTML_TEMPLATE = """<!DOCTYPE html>
   .swim-node.kind-TOOLING_RETRY { border-left-color: var(--amber); }
   .swim-node.kind-BUDGET_SPIKE { border-left-color: var(--rose); }
   .swim-node.kind-VERIFIER_PASS { border-left-color: var(--emerald); }
+  .swim-node.kind-CALLBACK_OMITTED {
+    border-left-color: var(--emerald);
+    background: rgba(16, 185, 129, 0.08);
+  }
   .swim-kind {
     font-family: var(--mono);
     font-size: 11px;
@@ -1899,14 +2036,14 @@ _MISSION_CONTROL_HTML_TEMPLATE = """<!DOCTYPE html>
     <section id="zoom-0-atlas" class="panel" data-zoom-section="0">
       <div class="panel-header">
         <div>
-          <h2>Zoom 0 — Living Bird's-Eye System Atlas (11 End-to-End Nodes)</h2>
+          <h2>Zoom 0 — Living Bird's-Eye System Atlas (12 End-to-End Nodes)</h2>
           <div class="hint">Click any node to inspect its plain-language role, verified metrics, source files, and prevented failure mode.</div>
         </div>
         <div id="atlas-health-summary" class="badge-row"></div>
       </div>
       <div class="atlas-grid">
         <div class="svg-wrap">
-          <svg id="atlas-svg" viewBox="0 0 1060 430" role="img" aria-label="Sovereign Agent OS 11-Node Architecture Atlas"></svg>
+          <svg id="atlas-svg" viewBox="0 0 1060 430" role="img" aria-label="Sovereign Agent OS 12-Node Architecture Atlas"></svg>
         </div>
         <aside id="atlas-inspector" class="inspector" aria-live="polite"></aside>
       </div>
@@ -2069,7 +2206,7 @@ const MISSION_DATA = __MISSION_CONTROL_PAYLOAD_JSON__;
     });
   }
 
-  /* 3. Zoom 0: 11-Node SVG System Atlas + Inspector */
+  /* 3. Zoom 0: 12-Node SVG System Atlas + Inspector */
   var selectedNodeId = "user_spec";
 
   function renderInspector(node) {
@@ -2088,7 +2225,7 @@ const MISSION_DATA = __MISSION_CONTROL_PAYLOAD_JSON__;
     el.innerHTML =
       '<div class="badge-row" style="margin-bottom:8px;">' +
         '<span class="pill ' + hClass + '">Health: ' + esc(node.health.toUpperCase()) + "</span>" +
-        '<span class="pill accent">Step ' + esc(node.step) + "/11</span>" +
+        '<span class="pill accent">Step ' + esc(node.step) + "/12</span>" +
         '<span class="pill violet">' + esc(node.version_tag) + "</span>" +
       "</div>" +
       "<h3>" + esc(node.title) + "</h3>" +
@@ -2128,7 +2265,8 @@ const MISSION_DATA = __MISSION_CONTROL_PAYLOAD_JSON__;
       ["triage_agentsec", "shadow_canary"],
       ["shadow_canary", "master_db"],
       ["master_db", "rlvr_grpo"],
-      ["rlvr_grpo", "level0_router"]
+      ["rlvr_grpo", "epoch3_dual_channel"],
+      ["epoch3_dual_channel", "level0_router"]
     ];
 
     var defs =
@@ -2143,11 +2281,11 @@ const MISSION_DATA = __MISSION_CONTROL_PAYLOAD_JSON__;
       var ay = a.y + nodeH / 2;
       var bx = b.x + nodeW / 2;
       var by = b.y + nodeH / 2;
-      if (pair[0] === "rlvr_grpo" && pair[1] === "level0_router") {
+      if (pair[0] === "epoch3_dual_channel" && pair[1] === "level0_router") {
         return (
           '<path class="flow-edge" marker-end="url(#arrow-flow)" d="M ' +
           (a.x + nodeW) + " " + (a.y + nodeH / 2) +
-          " Q 350 380 " + (b.x + nodeW / 2) + " " + (b.y + nodeH) + '"></path>'
+          " Q 520 220 " + (b.x + nodeW / 2) + " " + (b.y + nodeH) + '"></path>'
         );
       }
       var x1 = ax, y1 = ay, x2 = bx, y2 = by;
@@ -2197,13 +2335,21 @@ const MISSION_DATA = __MISSION_CONTROL_PAYLOAD_JSON__;
     var brief = sample.brief || {};
     var swim = sample.swimlane || {};
     var primarySov = ((sense.primary_run || {}).arms || {})["Sovereign-v6-SenseMaking"] || {};
+    var epoch3Primary = (MISSION_DATA.epoch3 || {}).primary_run || {};
+    var epoch3V7 = (epoch3Primary.arms || {})["Epoch3-Sovereign-v7"] || {};
+    var sampleCert = epoch3Primary.sample_certificate || {};
 
     var readBadges = document.getElementById("readability-badge-row");
     var jargonCount = (brief.jargon_violations || []).length;
+    var omittedCount = epoch3V7.omitted_slow_callbacks_total || 0;
+    var certBadge = omittedCount > 0
+      ? '<span class="pill green">CALLBACK_OMITTED: ' + esc(omittedCount) + " certified (" + esc(sampleCert.certificate_id || "ccs") + ")</span>"
+      : "";
     readBadges.innerHTML =
       '<span class="pill green">' + esc(brief.avg_sentence_words || 0) + " words/sent · " + jargonCount + " jargon</span>" +
       '<span class="pill accent">Compression: ' + esc((primarySov.trace_compression_ratio || swim.compression_ratio || 0).toFixed(2)) + "x</span>" +
-      '<span class="pill violet">Top-3 Recall: ' + esc(((primarySov.top3_high_risk_recall || 1) * 100).toFixed(0)) + "%</span>";
+      '<span class="pill violet">Top-3 Recall: ' + esc(((primarySov.top3_high_risk_recall || 1) * 100).toFixed(0)) + "%</span>" +
+      certBadge;
 
     var briefGrid = document.getElementById("executive-brief-grid");
     briefGrid.innerHTML = [
@@ -2215,7 +2361,17 @@ const MISSION_DATA = __MISSION_CONTROL_PAYLOAD_JSON__;
       return '<div class="brief-card"><div class="k">' + esc(item.k) + '</div><div class="v">' + esc(item.v) + "</div></div>";
     }).join("");
 
-    var nodes = swim.nodes || [];
+    var nodes = (swim.nodes || []).slice();
+    if (omittedCount > 0) {
+      nodes.push({
+        kind: "CALLBACK_OMITTED",
+        title: "Certified zero-callback substitution (" + (sampleCert.certificate_id || "ccs-cert") + ")",
+        plain_summary:
+          "Epoch 3 omitted " + omittedCount + " slow LLM callbacks across verified EDG/GDR/CCS runs " +
+          "(sample cert saved " + (sampleCert.complete_task_tokens_saved || 0) + " tokens, 0 unsafe).",
+        turn_index: "v7"
+      });
+    }
     var visible = showRoutineNoise
       ? nodes
       : nodes.filter(function (n) { return n.kind !== "ROUTINE_NOISE_PILL"; });

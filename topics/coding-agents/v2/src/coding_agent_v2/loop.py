@@ -14,6 +14,12 @@ from .checkpointing import (
     RefusalAuditLog,
     TrajectoryCheckpointer,
 )
+from .decision_graph import (
+    CertifiedCallbackSubstitution,
+    ExecutableDecisionGraph,
+    GuardedDecisionReuse,
+    ObservedReceipt,
+)
 from .guardrails import (
     ActionFirewall,
     PayloadByteGovernor,
@@ -167,6 +173,8 @@ class CodingAgentV2:
         enable_prompt_injection_guard: bool | None = None,
         code_graph: CodeGraphEngine | None = None,
         expose_code_graph_tool: bool = True,
+        decision_graph: ExecutableDecisionGraph | None = None,
+        ccs_engine: CertifiedCallbackSubstitution | None = None,
     ) -> None:
         self.workspace_root = workspace_root.resolve()
         self.provider = provider
@@ -178,6 +186,8 @@ class CodingAgentV2:
         self.refusal_audit_log = refusal_audit_log
         self.code_graph = code_graph
         self.expose_code_graph_tool = bool(expose_code_graph_tool)
+        self.decision_graph = decision_graph
+        self.ccs_engine = ccs_engine
         self.worker_id = worker_id.strip() if isinstance(worker_id, str) and worker_id.strip() else "main"
         self.config = config or AgentConfig()
         self.policy_envelope: PolicyEnvelope | None = (
@@ -418,6 +428,22 @@ class CodingAgentV2:
         steering_count = 0
         follow_up_count = 0
         has_unverified_mutations = False
+        callback_omissions_count = 0
+        callback_omission_certificates: list[dict[str, Any]] = []
+        edg_slow_callbacks = 0
+        active_ccs: CertifiedCallbackSubstitution | None = self.ccs_engine
+        if active_ccs is None and self.decision_graph is not None:
+            active_ccs = CertifiedCallbackSubstitution(
+                graph=self.decision_graph,
+                gdr=GuardedDecisionReuse(
+                    self.decision_graph,
+                    policy_envelope=self.policy_envelope,
+                    action_firewall=self.action_firewall,
+                ),
+                tool_executor=self.registry.execute,
+                action_firewall=self.action_firewall,
+                policy_envelope=self.policy_envelope,
+            )
         verify_on_stop_interventions = 0
         transcript_edits = 0
         payload_bytes_total = 0
@@ -597,7 +623,83 @@ class CodingAgentV2:
             prefix_tokens = min(full_prompt_tokens, prefix_tokens)
             accumulated_context_tokens = max(0, full_prompt_tokens - prefix_tokens)
 
+            if active_ccs is not None:
+                ccs_cert, ccs_res, _ccs_eval = active_ccs.step(turn_index=turn_index)
+                if ccs_cert is not None and ccs_res is not None:
+                    cert_dict = ccs_cert.to_dict()
+                    callback_omissions_count += 1
+                    callback_omission_certificates.append(cert_dict)
+                    for path in ccs_res.changed_files:
+                        if path not in changed_files:
+                            changed_files.append(path)
+                    last_tool_name = ccs_cert.tool_name
+                    last_tool_ok = bool(ccs_res.ok)
+                    if ccs_res.ok:
+                        ccs_node = active_ccs.graph.get_node(ccs_cert.decision_id)
+                        if ccs_node.action_scope == "file_edit":
+                            has_unverified_mutations = True
+                        elif ccs_node.action_scope == "command" or ccs_cert.tool_name in {"run_command", "bash"}:
+                            has_unverified_mutations = False
+                    ccs_call_id = f"ccs-{turn_index}-{ccs_cert.decision_id}"
+                    ccs_call_payload = {
+                        "id": ccs_call_id,
+                        "name": ccs_cert.tool_name,
+                        "arguments": dict(ccs_cert.literal_args),
+                    }
+                    ccs_result_payload = {
+                        "tool_call_id": ccs_call_id,
+                        "tool_name": ccs_cert.tool_name,
+                        "ok": ccs_res.ok,
+                        "summary": ccs_res.summary,
+                        "output": ccs_res.output,
+                        "changed_files": list(ccs_res.changed_files),
+                        "blocked_reason": ccs_res.blocked_reason,
+                        "callback_omission_certificate": cert_dict,
+                    }
+                    steps.append(
+                        StepRecord(
+                            step_index=len(steps),
+                            state="certified_callback_substitution",
+                            decision_summary=(
+                                f"Omitted slow callback {ccs_cert.omitted_slow_callback_id} "
+                                f"via certified EDG node {ccs_cert.decision_id}"
+                            ),
+                            tool_call=ccs_call_payload,
+                            tool_result=ccs_result_payload,
+                            action="certified_callback_substitution",
+                        )
+                    )
+                    messages.append(
+                        Message(
+                            role="assistant",
+                            content=(
+                                f"[certified_callback_substitution] Executed {ccs_cert.tool_name} "
+                                f"for EDG node {ccs_cert.decision_id} without slow LLM callback."
+                            ),
+                            tool_calls=[
+                                ToolCall(
+                                    id=ccs_call_id,
+                                    name=ccs_cert.tool_name,
+                                    arguments=dict(ccs_cert.literal_args),
+                                )
+                            ],
+                        )
+                    )
+                    messages.append(
+                        Message(
+                            role="tool",
+                            content=ccs_res.output or ccs_res.summary,
+                            tool_call_id=ccs_call_id,
+                            tool_name=ccs_cert.tool_name,
+                        )
+                    )
+                    progress.append(f"ccs:{ccs_cert.decision_id}")
+                    continue
+
             routing_decision: TurnRoutingDecision | None = None
+            edg_slow_callbacks += 1
+            if active_ccs is not None:
+                active_ccs.slow_callbacks_invoked += 1
             if self.model_router is not None:
                 routing_ctx = TurnRoutingContext(
                     turn_index=turn_index,
@@ -937,6 +1039,10 @@ class CodingAgentV2:
                     )
 
                 result = self.registry.execute(call)
+                if active_ccs is not None:
+                    active_ccs.record_observed_receipt(
+                        ObservedReceipt.from_tool_result(f"step-{len(steps)}", result)
+                    )
 
                 if result.ok:
                     if call_kind == "file_edit":
@@ -1234,6 +1340,25 @@ class CodingAgentV2:
             progress=progress,
         )
 
+        substitution_paradox_summary: dict[str, Any] | None = None
+        if active_ccs is not None:
+            parent_slow = edg_slow_callbacks + callback_omissions_count
+            edg_slow_tok = budget.total_prompt_tokens + budget.total_completion_tokens
+            omitted_baseline_tokens = sum(
+                max(
+                    active_ccs.baseline_tokens_per_slow_callback,
+                    active_ccs.graph.get_node(c.decision_id).estimated_slow_tokens_saved,
+                )
+                for c in active_ccs.certificates
+            )
+            parent_total_tok = edg_slow_tok + omitted_baseline_tokens
+            substitution_paradox_summary = active_ccs.evaluate_substitution_paradox(
+                parent_slow_callbacks=parent_slow,
+                parent_total_tokens=parent_total_tok,
+                edg_slow_callbacks=edg_slow_callbacks,
+                edg_slow_tokens=edg_slow_tok,
+            ).to_dict()
+
         return RunResult(
             trace_id=tid,
             session_id=sid,
@@ -1275,4 +1400,7 @@ class CodingAgentV2:
                 if self.checkpointer is not None
                 else 0
             ),
+            callback_omissions_count=callback_omissions_count,
+            callback_omission_certificates=callback_omission_certificates,
+            substitution_paradox_summary=substitution_paradox_summary,
         )

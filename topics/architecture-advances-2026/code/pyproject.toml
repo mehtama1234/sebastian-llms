@@ -58,6 +58,7 @@ arch-adv-benchmark-matrix = "arch_adv_2026.benchmark_matrix:main"
 arch-adv-2026-mla = "arch_adv_2026.mla:main"
 arch-adv-2026-dsa-indexer = "arch_adv_2026.dsa_indexer:main"
 arch-adv-2026-moe-hybrid = "arch_adv_2026.moe_and_hybrid:main"
+arch-adv-2026-activation-contexts = "arch_adv_2026.activation_contexts:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}

@@ -283,6 +283,10 @@ class RunResult:
     checkpoints_taken: int = 0
     forks_used: int = 0
     refusal_audit_blocks: int = 0
+    # Pillar 1 (v7 Zero-Callback EDG / GDR / CCS telemetry)
+    callback_omissions_count: int = 0
+    callback_omission_certificates: list[dict[str, Any]] = field(default_factory=list)
+    substitution_paradox_summary: dict[str, Any] | None = None
 
     def export_prompt_trace(self) -> list[dict[str, Any]]:
         return [record.to_dict() for record in self.prompt_trace]

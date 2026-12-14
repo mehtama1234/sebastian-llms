@@ -234,6 +234,7 @@ from .workbench import (
 )
 from .sensemaking import (
     ALL_INFLECTION_KINDS,
+    ALL_V7_INFLECTION_KINDS,
     PLAIN_LANGUAGE_JARGON_BLACKLIST,
     SENSEMAKING_SCHEMA_VERSION,
     AttentionRanker,
@@ -249,6 +250,27 @@ from .sensemaking import (
     SwimlaneNode,
     SwimlaneNodeKind,
     check_plain_language_readability,
+)
+from .decision_graph import (
+    DECISION_GRAPH_SCHEMA_VERSION,
+    ActionScope,
+    CallbackOmissionCertificate,
+    CertificateTamperError,
+    CertifiedCallbackSubstitution,
+    CycleDetectedError,
+    DecisionGraphError,
+    DecisionNode,
+    ExecutableDecisionGraph,
+    GuardEvaluationResult,
+    GuardedDecisionReuse,
+    ObservedReceipt,
+    SubstitutionParadoxLedger,
+    UnclosedArgumentError,
+    compute_predecessor_receipt_digest,
+    evaluate_guard_expr,
+    is_literal_args_closed,
+    verify_certificate_chain,
+    verify_certificate_integrity,
 )
 
 __all__ = [
@@ -450,6 +472,7 @@ __all__ = [
     "run_demo_workbench_session",
     # Sovereign Agent OS v6 (Human Sense-Making)
     "ALL_INFLECTION_KINDS",
+    "ALL_V7_INFLECTION_KINDS",
     "PLAIN_LANGUAGE_JARGON_BLACKLIST",
     "SENSEMAKING_SCHEMA_VERSION",
     "AttentionRanker",
@@ -465,4 +488,24 @@ __all__ = [
     "SwimlaneNode",
     "SwimlaneNodeKind",
     "check_plain_language_readability",
+    # Sovereign Agent OS v7 (Pillar 1 — Zero-Callback EDG / GDR / CCS)
+    "DECISION_GRAPH_SCHEMA_VERSION",
+    "ActionScope",
+    "CallbackOmissionCertificate",
+    "CertificateTamperError",
+    "CertifiedCallbackSubstitution",
+    "CycleDetectedError",
+    "DecisionGraphError",
+    "DecisionNode",
+    "ExecutableDecisionGraph",
+    "GuardEvaluationResult",
+    "GuardedDecisionReuse",
+    "ObservedReceipt",
+    "SubstitutionParadoxLedger",
+    "UnclosedArgumentError",
+    "compute_predecessor_receipt_digest",
+    "evaluate_guard_expr",
+    "is_literal_args_closed",
+    "verify_certificate_chain",
+    "verify_certificate_integrity",
 ]
