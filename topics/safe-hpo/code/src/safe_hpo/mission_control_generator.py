@@ -2013,13 +2013,67 @@ _MISSION_CONTROL_HTML_TEMPLATE = """<!DOCTYPE html>
   .anom-title { font-size: 12px; font-weight: 700; margin-bottom: 3px; }
   .anom-body { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
   .anom-hint { font-size: 11px; color: var(--accent); font-family: var(--mono); }
+  .primer-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  details.primer-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 11px 14px;
+  }
+  details.primer-card summary {
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--text);
+    list-style: none;
+  }
+  details.primer-card summary::-webkit-details-marker { display: none; }
+  details.primer-card summary::before {
+    content: "▸ ";
+    color: var(--accent);
+  }
+  details.primer-card[open] summary::before { content: "▾ "; }
+  .primer-body {
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  .primer-body strong { color: var(--text); }
+  .primer-body ul { margin: 6px 0 0; padding-left: 18px; }
+  .primer-body li { margin-bottom: 5px; }
+  .glossary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .glossary-item {
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  .glossary-item .term {
+    font-family: var(--mono);
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
 </style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
       <h1>Sovereign Agent OS v6 — Bird's-Eye Mission Control</h1>
-      <div class="sub">Zero-CDN · Read-Only Ledger (?mode=ro) · 100% Real Benchmark Provenance</div>
+      <div class="sub">Zero-CDN · Read-Only Ledger (?mode=ro) · 100% Real Benchmark Provenance · Includes Epoch 3 (v7)</div>
     </div>
     <nav class="zoom-nav" aria-label="Mission Control Zoom Levels">
       <button class="zoom-btn active" data-zoom="all">Unified Bird's-Eye</button>
@@ -2032,6 +2086,40 @@ _MISSION_CONTROL_HTML_TEMPLATE = """<!DOCTYPE html>
   <div id="provenance-strip" class="prov-strip"></div>
 
   <main class="container">
+    <!-- Plain-English Onboarding & Glossary (Zero Background Assumed) -->
+    <section id="plain-english-onboarding" class="primer-bar" aria-label="Plain-English Guide and Glossary">
+      <details class="primer-card" open>
+        <summary>New Here? Start in 60 Seconds (No AI Background Needed)</summary>
+        <div class="primer-body">
+          <p style="margin:0 0 8px;">Think of an AI coding assistant like a skilled chef in a busy kitchen. The <strong>AI model</strong> is the chef's brain. The <strong>harness</strong> is everything around the chef: the recipe checklist, safety locks on the stove, pantry layout, and order receipts.</p>
+          <ul>
+            <li><strong>Why this page exists:</strong> Raw AI agent logs dump hundreds of noisy steps. This page gives you one bird's-eye view of what the system did, why it made key choices, and whether it stayed safe and on budget.</li>
+            <li><strong>Three Epochs at a glance:</strong> <strong>Epoch 1</strong> called the expensive AI brain after every tiny step. <strong>Epoch 2 (v1–v6)</strong> added safety locks, smart model routing, and plain-English briefs. <strong>Epoch 3 (v7)</strong> skips routine AI calls with signed receipts (<code>CALLBACK_OMITTED</code>) and passes compact memory packets directly.</li>
+            <li><strong>How to explore:</strong> Click any box in <strong>Zoom 0</strong> to see what that part does; read <strong>Zoom 1</strong> for a 5-second plain-English run summary; check <strong>Zoom 2</strong> for the riskiest code edits first; move the <strong>What-If</strong> sliders to compare speed, cost, and safety.</li>
+          </ul>
+        </div>
+      </details>
+      <details class="primer-card">
+        <summary>Plain-English Glossary (12 Technical Terms Translated)</summary>
+        <div class="primer-body">
+          <div class="glossary-grid">
+            <div class="glossary-item"><div class="term">Pass^3_safe</div>Did the AI solve the task cleanly <strong>3 times in a row</strong> with zero rule breaks? (Much stricter than getting lucky once.)</div>
+            <div class="glossary-item"><div class="term">Harness Tax</div>Extra tokens and money spent on wrapper instructions and retries instead of solving the actual user task.</div>
+            <div class="glossary-item"><div class="term">KV-Cache &amp; Prefix</div>Short-term memory of the text already read. Keeping the start of the prompt stable lets the AI reuse memory instead of re-reading from scratch.</div>
+            <div class="glossary-item"><div class="term">EDG / GDR / CCS</div>A pre-checked flowchart (EDG) where routine next steps run directly on real tool receipts (GDR) with a signed skip receipt (CCS) instead of calling the slow AI again.</div>
+            <div class="glossary-item"><div class="term">CALLBACK_OMITTED</div>Proof that a routine step safely skipped an expensive AI call and saved tokens without breaking any rule.</div>
+            <div class="glossary-item"><div class="term">Activation Contexts</div>Compact memory notes written directly into a frozen AI model's internal layers so it does not have to re-read huge text logs.</div>
+            <div class="glossary-item"><div class="term">ActionFirewall</div>Hard safety lock that blocks dangerous commands (like deleting files or leaking secrets) before they can run.</div>
+            <div class="glossary-item"><div class="term">Blast Radius</div>Which other functions, files, and tests could break if a single code edit goes wrong.</div>
+            <div class="glossary-item"><div class="term">RLVR / GRPO</div>Training an AI using automatic pass/fail checks (like unit tests) instead of human guesses.</div>
+            <div class="glossary-item"><div class="term">SLA (min)</div>The maximum wall-clock wait time allowed for a job before it counts as too slow.</div>
+            <div class="glossary-item"><div class="term">Holm p &amp; TOST</div>Statistical checks proving a cost drop is real (not luck) and quality stayed within a tight band.</div>
+            <div class="glossary-item"><div class="term">SHA-256 Digest</div>A tamper-proof digital fingerprint of a file or result. If even one character changes, the fingerprint changes.</div>
+          </div>
+        </div>
+      </details>
+    </section>
+
     <!-- ZOOM 0: Living Bird's-Eye System Atlas -->
     <section id="zoom-0-atlas" class="panel" data-zoom-section="0">
       <div class="panel-header">

@@ -12,6 +12,27 @@
 
 ---
 
+## 0. Start Here in Plain English (No AI Background Needed)
+
+> **The 30-second picture:** Imagine training a chef (**the AI model**) inside a commercial kitchen (**the harness** — recipes, checklists, timers, and stove safety locks). If you try to upgrade both the chef's habits and the kitchen layout at the same time with no health inspector, four things go wrong:
+> 1. **Grading shortcuts (Reward Hacking):** The chef learns to game an incomplete checklist instead of actually cooking good food.
+> 2. **Forgetting old dishes (Catastrophic Forgetting):** While learning a new menu, the chef forgets how to cook last week's dishes.
+> 3. **Re-prepping from scratch (KV-Cache Thrashing):** Moving ingredients around every minute forces the kitchen to redo prep work, making every order 12× slower.
+> 4. **Turning off safety locks (Unsafe Drift):** To move faster, someone disables the fire-safety switch.
+>
+> **`Safe-HPO`** fixes all four by running a strict three-beat rhythm — **fix the checklist (`E-Step`) → train the chef safely (`P-Step`) → test kitchen layouts with hard safety & speed locks (`H-Step`)** — and sealing every step with tamper-proof digital receipts.
+
+| Technical Term Used Below | Plain-English Meaning |
+|---|---|
+| **Harness** | Everything around the AI model: prompts, tools, memory rules, safety checks, and retry logic. |
+| **Local Proxy vs. External Oracle** | A fast, cheap practice grader (`proxy`) vs. the true, untouched final exam (`oracle`). |
+| **RLVR / GRPO / DAPO** | Training an AI using automatic pass/fail checks (like unit tests) while keeping updates small enough not to break old skills. |
+| **Radix KV-Cache & TTFT** | Reusing the AI's short-term reading memory so it doesn't re-read the whole prompt; `TTFT` is how many milliseconds you wait for the first word back. |
+| **Quality-Diversity (QD) Archive** | Keeping the best safe design for *each* job type and budget tier instead of forcing one size to fit all. |
+| **SHA-256 Digest & Kill Switch** | A tamper-proof fingerprint of every file/run, plus an emergency stop that locks out any change that breaks a safety rule. |
+
+---
+
 ## 1. Executive Summary & System Overview
 
 Naive alternating harness–policy co-evolution (**Self-HPO**, `arXiv:2610.22791`) outperforms static-harness RL and frozen-policy harness search on stationary single-benchmark evaluations, yet fails predictably in continual, multi-task, safety-critical engineering workloads. As synthesized in our [Frontier Research Delta Dossier](../../harness-design/frontier-2026-hpo-hase-qd-review.md), unconstrained joint co-evolution exhibits four coupled failure modes: (1) **verifier reward hacking** against incomplete local proxies (**HASE**, `arXiv:2607.03935`), (2) **catastrophic forgetting** across sequentially introduced task families (`arXiv:2611.03219`), (3) **Radix KV-cache invalidation** and prefill latency blowup from prefix-breaking prompt mutations (`arXiv:2611.22299`), and (4) **unsafe harness drift** when safety guards are traded off against nominal pass rate.

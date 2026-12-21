@@ -7,6 +7,25 @@
 
 ---
 
+## 0. Start Here in Plain English (No AI Background Needed)
+
+> **The big idea in 3 sentences:** Today's AI coding agents waste most of their time and budget in two ways: (1) they call a slow, expensive AI model after *every* routine tool step even when the next step is already obvious, and (2) whenever they pass notes between steps or helper agents, they squash everything into long, lossy text summaries.
+>
+> **Epoch 3 (`Sovereign Agent OS v7`)** fixes both at once:
+> 1. **Skip unnecessary AI calls with signed receipts (`HarnessMM`):** The AI writes a checked mini-flowchart up front. Whenever a tool finishes and matches a pre-checked rule, the system runs the next tool directly (**0 AI tokens**) and writes a tamper-proof receipt proving it stayed within the rules.
+> 2. **Pass compact internal memory instead of giant text logs (`MIT CSAIL Activation Contexts`):** When the AI *does* need to think, small helper adapters compress long files or sub-agent work directly into the AI's internal working memory — without changing a single weight of the base AI model.
+
+| Term in This Paper | Everyday Meaning |
+|---|---|
+| **Token** | A small chunk of text (roughly ¾ of a word). Fewer tokens = faster and cheaper. |
+| **Slow Callback** | Pausing work to ask the main AI model "what should I do next?" after a tool finishes. |
+| **EDG / GDR / CCS** | A checked flowchart (**EDG**), a rule checker that only trusts real tool outputs (**GDR**), and a signed receipt proving an AI call was safely skipped (**CCS**). |
+| **Substitution Paradox** | A common trap: adding a "fast path" that actually costs *more* total tokens once you count setup, retries, and failures. |
+| **Frozen Base Model** | Keeping the main AI's learned parameters 100% locked so nothing accidentally breaks its general intelligence. |
+| **Activation Contexts / KV Pairs** | Compact internal memory notes injected straight into the AI's layers instead of pasting pages of plain text. |
+
+---
+
 ## 1. Deep Review of Paper 1: `HarnessMinusMinus` (`arXiv:2610.32813v3`)
 
 ### What It Actually Introduces

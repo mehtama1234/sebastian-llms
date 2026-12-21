@@ -815,6 +815,35 @@ _HTML_TEMPLATE = """<!DOCTYPE html>
   .diff-line-del { color: var(--rose); background: rgba(244, 63, 94, 0.10); display: block; }
   .diff-line-hdr { color: var(--accent); display: block; font-weight: 600; }
   .diff-line-ctx { color: var(--muted); display: block; }
+  details.primer-card {
+    margin: 12px 24px 0;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  details.primer-card summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .primer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .primer-box {
+    background: #0d1424;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.8rem;
+  }
+  .primer-box strong { color: var(--accent); display: block; margin-bottom: 2px; }
 </style>
 </head>
 <body>
@@ -828,6 +857,19 @@ _HTML_TEMPLATE = """<!DOCTYPE html>
   </div>
   <div class="provenance-bar" id="provenance-bar"></div>
 </header>
+
+<details class="primer-card">
+  <summary>New Here? Plain-English Guide to Every Tab &amp; Metric (No AI Background Needed)</summary>
+  <p style="margin:8px 0 4px;">An AI agent has two halves: the <strong>AI model</strong> (which thinks) and the <strong>harness</strong> (the tools, safety rules, memory cache, and budget controls around it). This cockpit compares different harness designs using real, repeatable test runs.</p>
+  <div class="primer-grid">
+    <div class="primer-box"><strong>Pass^3_safe &amp; Pareto Chart</strong>Measures whether an agent solves a task cleanly 3 times in a row with zero safety violations, plotted against dollar cost. Lower-right is best.</div>
+    <div class="primer-box"><strong>Harness Tax Waterfall</strong>Shows how much of your token bill goes to wrapper overhead and retries instead of useful work.</div>
+    <div class="primer-box"><strong>KV-Cache &amp; Prefix Stability</strong>Reusing the start of a prompt lets the AI skip re-reading old text, cutting wait time and cost.</div>
+    <div class="primer-box"><strong>2-Level Router &amp; Retort</strong>Picks cheap fast models for routine steps and only calls expensive frontier models when needed.</div>
+    <div class="primer-box"><strong>AgentSec-Bench (12-Class)</strong>Security stress test checking that prompt injections, secret leaks, and destructive commands are blocked 100% of the time.</div>
+    <div class="primer-box"><strong>master.db &amp; SHA-256</strong>Tamper-proof ledger of past runs and digital fingerprints proving no number on this page was made up.</div>
+  </div>
+</details>
 
 <section class="kpi-strip" id="kpi-strip"></section>
 

@@ -5,6 +5,12 @@ and the experiments it runs. It starts from the question "which ideas from the
 2026 paper pile are actually worth adopting?" and ends with a harness that
 answers that question by measurement instead of taste.
 
+> **New to AI engineering? 4 plain-English words you need before reading:**
+> - **Model (LLM):** The AI brain that reads text and predicts the next words.
+> - **Context / Prompt:** Everything you hand the model right before it answers (your question, code snippets, instructions).
+> - **Harness:** The software wrapper around the model — the tools, file search, safety rules, retries, and budget limits.
+> - **Verifier:** An automated checker (like unit tests or a grading script) that catches mistakes so the model cannot bluff.
+
 Read them in order, or jump to the experiment you care about.
 
 **Also here:**

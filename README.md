@@ -3,6 +3,17 @@
 Research workspace for turning Sebastian Raschka's LLM and coding-agent materials
 into runnable projects, experiments, and writeups.
 
+> **Start here (no AI background needed):**
+> Modern AI coding assistants have two parts: the **AI model** (the brain that reads and writes text) and the **harness** (the tools, memory rules, safety locks, and tests around it). This repository lets you explore, test, and measure both — from plain-English visual guides to runnable Python labs that require zero GPUs.
+
+| If you are... | Start with... |
+|---|---|
+| **New to AI / looking for plain English** | [Blog & Visual Guides](blog/README.md) (`deepseek-illustrated.html`, `llm-lab/` 8-part series) |
+| **Wanting a bird's-eye visual overview** | [Bird's-Eye Mission Control](topics/safe-hpo/results/sovereign_mission_control.html) (offline HTML with 60-second guide & glossary) |
+| **Building coding agents** | [`topics/coding-agents/v2/`](topics/coding-agents/v2/README.md) (zero-dependency Python agent loop + zero-callback EDG engine) |
+| **Studying safety, cost & continual improvement** | [`topics/safe-hpo/`](topics/safe-hpo/README.md) & [Architecture Whitepaper](topics/safe-hpo/docs/architecture-review.md) |
+| **Exploring 2026 model architectures** | [`topics/architecture-advances-2026/`](topics/architecture-advances-2026/README.md) (MLA, DSA, MoE, Activation Contexts) |
+
 The repo is organized **by topic**: each lane under `topics/` holds its own code,
 docs, evals, projects, and notes together, instead of being spread across
 type-based folders.

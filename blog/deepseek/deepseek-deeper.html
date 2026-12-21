@@ -89,6 +89,16 @@ with the outside fields that give the best intuition.</p>
 <p>Companion to <a href="deepseek-illustrated.html">the illustrated overview</a>. Two parts:
 (1) the verifier stack in practice, (2) the indexer in practice.</p>
 
+<details class="plain">
+<summary style="cursor:pointer;font-weight:700;color:var(--accent);">New to AI training? Read this 60-second primer first</summary>
+<ul style="margin-top:10px;">
+<li><b>Fine-tuning:</b> Taking a general AI model and giving it extra practice on one specific job (like grading math proofs).</li>
+<li><b>Reward signal:</b> The thumbs-up / thumbs-down score that tells the model which habits to keep and which to drop during training.</li>
+<li><b>Verifier vs. Meta-Verifier:</b> A <em>verifier</em> grades the AI's answer; a <em>meta-verifier</em> audits the grader so it cannot hand out sloppy or fake scores.</li>
+<li><b>Sparse Indexer:</b> A fast "table of contents" helper that picks only the most relevant past passages before the expensive main attention layer reads them.</li>
+</ul>
+</details>
+
 <h2>Part 1 · The verifier and meta-verifier in practice</h2>
 <div class="callout"><strong>First, a myth to drop.</strong> The three roles do not have to be different
 architectures. In many systems they are just <b>differently fine-tuned versions of similar base models</b>,

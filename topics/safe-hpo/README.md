@@ -1,5 +1,7 @@
 # Safe-HPO — Cost-Aware, Safety-Gated Harness–Policy Co-Evolution & Continual Archive Engine
 
+> **In plain English (no AI background needed):** When you try to improve an AI coding assistant (**policy**) and its surrounding workspace/rules (**harness**) at the same time, four things usually break: the AI games a sloppy test checker, forgets older skills, breaks its short-term memory cache (making it 12× slower), or drops safety locks. **Safe-HPO** prevents all four by repairing the test checker first (`E-Step`), updating the AI carefully (`P-Step`), and only promoting new workspace configs that pass strict safety and speed gates (`H-Step`) — with tamper-proof digital receipts (`SHA-256`) at every step.
+
 `Safe-HPO` is a self-contained, zero-leakage research implementation of alternating **Harness (H-Step)**, **Local Verifier Repair (E-Step)**, and **Policy (P-Step)** co-evolution over continual verifiable task families. It unifies late-2026 harness–policy co-evolution, divergence-driven local evaluator repair anchored to an immutable external oracle, Radix KV-cache roofline cost Pareto optimization, Quality-Diversity (QD) archiving with continual non-regression gates, and fail-closed cryptographic governance.
 
 ## Research Context & Cross-References

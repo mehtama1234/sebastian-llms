@@ -97,6 +97,16 @@ three questions: (1) what changed architecturally? (2) what changed in reasoning
 (3) why do those changes matter?
 </div>
 
+<details class="plain">
+<summary style="cursor:pointer;font-weight:700;color:var(--accent);">New to AI / LLMs? Read this 60-second primer first</summary>
+<ul style="margin-top:10px;">
+<li><b>Token:</b> A small piece of text (roughly ¾ of an English word). AI models read and write one token at a time.</li>
+<li><b>Attention &amp; KV Cache:</b> As the model reads a long document, it saves summary notes (called the <em>KV cache</em>) for every earlier token so it can look back without re-reading from scratch. Compressing those notes saves huge amounts of memory.</li>
+<li><b>Mixture of Experts (MoE):</b> Instead of waking up the entire giant brain for every word, the model routes each token to a few small specialist sub-networks ("experts").</li>
+<li><b>RL &amp; Verifier:</b> Reinforcement Learning (RL) rewards the model when a checker (<em>verifier</em>) confirms its answer or proof is actually right, rather than just sounding confident.</li>
+</ul>
+</details>
+
 <p>The article's core claim is simple:</p>
 <ul>
 <li>DeepSeek <b>V3</b> established the base architecture.</li>
