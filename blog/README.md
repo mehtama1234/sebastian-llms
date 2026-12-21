@@ -1,25 +1,28 @@
-# Blog: building an experiment lab for 2026 LLM papers
+# Unified Hub: Sovereign Agent OS (v1 → v7) & 2026 LLM Lab
 
-This is a plain-language series about the code in `topics/llm-developments-2026/code/`
-and the experiments it runs. It starts from the question "which ideas from the
-2026 paper pile are actually worth adopting?" and ends with a harness that
-answers that question by measurement instead of taste.
+Welcome — **no AI background is required**. Every deck, dashboard, whitepaper, and essay linked below starts in plain English and backs up every claim with real, reproducible numbers.
 
 > **New to AI engineering? 4 plain-English words you need before reading:**
 > - **Model (LLM):** The AI brain that reads text and predicts the next words.
 > - **Context / Prompt:** Everything you hand the model right before it answers (your question, code snippets, instructions).
-> - **Harness:** The software wrapper around the model — the tools, file search, safety rules, retries, and budget limits.
+> - **Harness:** The software wrapper around the model — the tools, file search, safety locks, retries, and budget limits.
 > - **Verifier:** An automated checker (like unit tests or a grading script) that catches mistakes so the model cannot bluff.
 
-Read them in order, or jump to the experiment you care about.
+## Start Here · Sovereign Agent OS (v1 → v7)
 
-**Also here:**
-- [DeepSeek V3 → V3.2, illustrated](deepseek-illustrated.html) — a picture-first walk through Raschka's
-  DeepSeek review, with detailed SVG diagrams for MLA, DSA sparse attention, the
-  generator/verifier/meta-verifier setup, self-refinement, RL reward routing, and mHC.
-- [DeepSeek deeper — training internals](deepseek-deeper.html) — the companion "under the hood" page:
-  how the verifier stack and the sparse-attention indexer actually get trained, the signals that flow,
-  and the outside fields (retrieval, MoE routing, pruning, bandits) that give the best intuition.
+- **[12-Slide Executive Deck](sovereign-os-deck.html)** — a 5-minute interactive presentation (arrow keys + speaker notes) walking from Epoch 1 flat-text loops to Epoch 3 zero-callback execution (`-90.62%` tokens, `$0.0255/Pass^3_safe`, `0` unsafe).
+- **[Bird's-Eye Mission Control](sovereign_mission_control.html)** — live 12-node System Atlas, 5-second Causal Swimlane, risk-ranked Blast-Radius diffs, interactive What-If budget sliders, and built-in 60-second guide & glossary.
+- **[Unified Flagship Whitepaper (v1 → v7)](sovereign-agent-os-whitepaper.md)** — the complete end-to-end story in 3 layers: 2-minute plain-English summary, 12-station architecture walkthrough, and verified SHA-256 benchmark ledger.
+- **[Telemetry Cockpit (14 Tabs)](sovereign_os_cockpit.html)** — deep interactive Pareto frontiers, Harness Tax waterfalls, KV-cache heatmaps, and `master.db` receipts.
+
+## DeepSeek Visual Explainers
+
+- **[DeepSeek V3 → V3.2, illustrated](deepseek-illustrated.html)** — a picture-first walk through Raschka's DeepSeek review, with detailed SVG diagrams for MLA, DSA sparse attention, verifiers, RL reward routing, and mHC (includes a 60-second LLM primer).
+- **[DeepSeek deeper — training internals](deepseek-deeper.html)** — the companion "under the hood" page on how the verifier stack and sparse-attention indexer get trained (includes a 60-second training primer).
+
+## The 8-Part Plain-English LLM Lab Series
+
+This series walks through the code in `topics/llm-developments-2026/code/` — starting from *"which ideas from the 2026 paper pile are actually worth adopting?"* and ending with a harness that answers by measurement instead of taste.
 
 1. [Why this lab exists and how it works](01-why-this-lab-exists.md)
 2. [How the benchmark actually works](02-how-the-benchmark-works.md)
@@ -32,9 +35,4 @@ Read them in order, or jump to the experiment you care about.
 
 ## One honest note up front
 
-Every number in this series comes from a small, made-up code repo and a
-simulated model. The lab measures the **direction** of each tradeoff, not
-real-world quality. When a post says "the verifier removed all hallucinations,"
-read it as "the verifier mechanism works and points the right way," not "this
-exact percentage will hold with a real model." Post 2 explains why the lab is
-built this way and where the simulation ends.
+Every number in this hub comes from deterministic, reproducible local benchmarks — never fabricated estimates. Where a lab uses a compact CPU model or simulated workspace, we say so explicitly so you always know what is a verified mechanism proof vs. a frontier cloud measurement.

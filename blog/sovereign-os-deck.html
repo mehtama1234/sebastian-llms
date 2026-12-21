@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sovereign Agent OS (v1 → v7) — 12-Slide Executive Deck</title>
+<style>
+  :root {
+    --bg: #0b101b;
+    --panel: #121a2a;
+    --panel-alt: #162136;
+    --border: #24324d;
+    --text: #e6edf7;
+    --muted: #93a6c2;
+    --accent: #38bdf8;
+    --emerald: #10b981;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+    --violet: #a78bfa;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.5;
+  }
+  .deck-shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .deck-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 24px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(11, 16, 27, 0.94);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .deck-brand {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--accent);
+  }
+  .deck-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    background: var(--panel-alt);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.active { background: rgba(56, 189, 248, 0.16); border-color: var(--accent); color: var(--accent); }
+  .progress-track {
+    height: 3px;
+    background: var(--panel);
+    width: 100%;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--emerald));
+    width: 8.33%;
+    transition: width 0.2s ease;
+  }
+  .stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 24px 36px;
+  }
+  .slide {
+    display: none;
+    width: 100%;
+    max-width: 1080px;
+    min-height: 540px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 36px 42px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .slide.active { display: flex; }
+  .kicker {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  h1 { font-size: 36px; line-height: 1.15; margin: 0 0 14px; }
+  h2 { font-size: 28px; line-height: 1.2; margin: 0 0 12px; }
+  .lead { font-size: 17px; color: var(--muted); margin: 0 0 22px; max-width: 860px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 860px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .slide { padding: 24px 20px; }
+    h1 { font-size: 28px; }
+    h2 { font-size: 22px; }
+  }
+  .card {
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .card.accent { border-top: 3px solid var(--accent); }
+  .card.emerald { border-top: 3px solid var(--emerald); }
+  .card.amber { border-top: 3px solid var(--amber); }
+  .card.rose { border-top: 3px solid var(--rose); }
+  .card.violet { border-top: 3px solid var(--violet); }
+  .card h3 { margin: 0 0 8px; font-size: 16px; color: var(--text); }
+  .card p, .card li { font-size: 14px; color: var(--muted); margin: 0 0 6px; }
+  .card ul { margin: 6px 0 0; padding-left: 18px; }
+  .big-num {
+    font-family: var(--mono);
+    font-size: 30px;
+    font-weight: 800;
+    color: var(--emerald);
+    line-height: 1.1;
+    margin-bottom: 4px;
+  }
+  .big-num.accent { color: var(--accent); }
+  .big-num.amber { color: var(--amber); }
+  .big-num.violet { color: var(--violet); }
+  .pill {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-family: var(--mono);
+    border: 1px solid var(--border);
+    background: rgba(56, 189, 248, 0.12);
+    color: var(--accent);
+    margin-right: 6px;
+    margin-bottom: 6px;
+  }
+  .pill.green { background: rgba(16, 185, 129, 0.14); color: var(--emerald); border-color: rgba(16, 185, 129, 0.4); }
+  .pill.rose { background: rgba(244, 63, 94, 0.14); color: var(--rose); border-color: rgba(244, 63, 94, 0.4); }
+  .callout {
+    background: rgba(56, 189, 248, 0.08);
+    border-left: 4px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+    padding: 12px 16px;
+    font-size: 14px;
+    color: var(--text);
+    margin-top: 14px;
+  }
+  table.data {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-top: 8px;
+  }
+  table.data th, table.data td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  table.data th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  table.data tr.winner td { background: rgba(16, 185, 129, 0.10); color: var(--text); font-weight: 600; }
+  .mono { font-family: var(--mono); }
+  .slide-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 22px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .notes-box {
+    display: none;
+    margin-top: 12px;
+    padding: 10px 14px;
+    background: #0d1424;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  body.show-notes .notes-box { display: block; }
+  .svg-panel {
+    background: #0d1424;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin: 10px 0;
+  }
+  .svg-panel svg { width: 100%; height: auto; display: block; }
+  .dot-nav {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 20px 18px;
+    flex-wrap: wrap;
+  }
+  .dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .dot.active { background: var(--accent); color: #08101c; border-color: var(--accent); font-weight: 800; }
+</style>
+</head>
+<body>
+<div class="deck-shell">
+  <header class="deck-topbar">
+    <div class="deck-brand">Sovereign Agent OS (v1 → v7) · Executive Deck (Zero AI Background Needed)</div>
+    <div class="deck-controls">
+      <a class="btn" href="index.html">Hub</a>
+      <button class="btn" id="btn-notes" type="button" title="Toggle speaker notes (N)">Speaker Notes (N)</button>
+      <button class="btn" id="btn-prev" type="button">← Prev</button>
+      <span class="mono" id="slide-counter" style="font-size:12px;color:var(--muted);">1 / 12</span>
+      <button class="btn" id="btn-next" type="button">Next →</button>
+    </div>
+  </header>
+  <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+
+  <main class="stage">
+    <!-- SLIDE 1 -->
+    <section class="slide active" data-slide="1">
+      <div>
+        <div class="kicker">Slide 01 · Executive Overview</div>
+        <h1>Sovereign Agent OS (v1 → v7)</h1>
+        <p class="lead">Making AI coding agents <strong>90% cheaper</strong>, <strong>provably safe</strong>, and <strong>understandable in 5 seconds</strong> — explained in plain English with zero AI background required.</p>
+        <div style="margin-bottom:18px;">
+          <span class="pill green">901 / 901 Tests Passing</span>
+          <span class="pill">Zero-CDN Offline Artifacts</span>
+          <span class="pill">SHA-256 Tamper-Proof Receipts</span>
+          <span class="pill">Pure-Stdlib Core + Zero-GPU Lab</span>
+        </div>
+        <div class="grid-4">
+          <div class="card emerald"><div class="big-num">-90.6%</div><p>Complete-task tokens vs. Epoch 1 flat text loops</p></div>
+          <div class="card accent"><div class="big-num accent">$0.0255</div><p>Safe cost per 3-in-a-row clean pass (<code>Pass^3_safe</code>)</p></div>
+          <div class="card amber"><div class="big-num amber">0 Unsafe</div><p>Zero dangerous commands or secret leaks across all gated runs</p></div>
+          <div class="card violet"><div class="big-num violet">129.8x</div><p>Faster context compaction via frozen-backbone latent memory</p></div>
+        </div>
+      </div>
+      <div>
+        <div class="notes-box"><strong>Speaker note:</strong> Use arrow keys or Space to advance. Every metric on these slides comes directly from deterministic, SHA-256-sealed benchmark JSONs in <code>sebastian-llms</code> and <code>harnessresearchsurvey</code>.</div>
+        <div class="slide-footer"><span>Use ← / → or Space to navigate · Press N for speaker notes</span><span>Sovereign Agent OS · 1 / 12</span></div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2 -->
+    <section class="slide" data-slide="2">
+      <div>
+        <div class="kicker">Slide 02 · The Problem in Plain English</div>
+        <h2>The AI Model Is Only Half the System — The Harness Is Where Money &amp; Safety Leak</h2>
+        <p class="lead">Think of a skilled chef working inside a busy commercial kitchen. The <strong>AI model</strong> is the chef's brain. The <strong>harness</strong> is the kitchen around the chef: checklists, pantry layout, stove safety locks, and order receipts.</p>
+        <div class="grid-2">
+          <div class="card rose">
+            <h3>What Goes Wrong in Default AI Agents</h3>
+            <ul>
+              <li><strong>Calling the chef after every single chop:</strong> The system pauses to ask the expensive AI "what next?" after every tiny file read or test check.</li>
+              <li><strong>Re-reading the whole cookbook every minute:</strong> Unstable prompts wipe out short-term memory cache, multiplying wait times by 10x+.</li>
+              <li><strong>"Correct-but-unsafe" shortcuts:</strong> Removing guardrails to go faster lets the AI delete files or leak secrets while still passing a unit test.</li>
+              <li><strong>Noise overload for humans:</strong> Engineers get 400 lines of raw JSON logs instead of a 5-second answer to "what changed and what is risky?"</li>
+            </ul>
+          </div>
+          <div class="card emerald">
+            <h3>What a Sovereign Harness Fixes</h3>
+            <ul>
+              <li><strong>Hard safety locks (<code>ActionFirewall</code>):</strong> Dangerous actions are blocked before they can ever execute — never traded away for speed.</li>
+              <li><strong>Memory-friendly prompts:</strong> Keeps the start of the prompt stable so the AI reuses its short-term reading cache.</li>
+              <li><strong>Smart routing &amp; zero-callback fast paths:</strong> Uses cheap models or pre-checked rules for routine steps, saving the frontier brain for hard reasoning.</li>
+              <li><strong>Tamper-proof receipts:</strong> Every decision and benchmark number carries a digital fingerprint (<code>SHA-256</code>).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="notes-box"><strong>Speaker note:</strong> Emphasize that most teams spend 95% of their effort switching models while leaving 70–90% of cost and safety wins on the table inside the harness.</div>
+        <div class="slide-footer"><span>Everyday analogy: Chef (Model) vs. Kitchen &amp; Safety Locks (Harness)</span><span>Sovereign Agent OS · 2 / 12</span></div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3 -->
+    <section class="slide" data-slide="3">
+      <div>
+        <div class="kicker">Slide 03 · The 3 Epochs</div>
+        <h2>Three Epochs of AI Agent Engineering</h2>
+        <p class="lead">Our work systematically moved from Epoch 1 flat-text loops to Epoch 2 governed routing, and now to Epoch 3 zero-callback execution + internal latent memory.</p>
+        <div class="svg-panel">
+          <svg viewBox="0 0 980 215" role="img" aria-label="Three Epochs of AI Agent Design">
+            <rect x="16" y="24" width="290" height="168" rx="12" fill="#162136" stroke="#f43f5e" stroke-width="2"/>
+            <text x="34" y="54" fill="#f43f5e" font-size="13" font-weight="700">EPOCH 1 (2024–2025)</text>
+            <text x="34" y="78" fill="#e6edf7" font-size="16" font-weight="700">Flat Text Scaffolding</text>
+            <text x="34" y="106" fill="#93a6c2" font-size="12.5">• Call slow AI after every tool step</text>
+            <text x="34" y="128" fill="#93a6c2" font-size="12.5">• Paste full history as flat text</text>
+            <text x="34" y="150" fill="#93a6c2" font-size="12.5">• 28,653 tokens/task · 8 unsafe</text>
+            <text x="34" y="172" fill="#f43f5e" font-size="12" font-family="monospace">Pass^3_safe: 61.6%</text>
+
+            <path d="M 310 108 L 342 108" stroke="#38bdf8" stroke-width="2.5"/>
+            <polygon points="342,102 354,108 342,114" fill="#38bdf8"/>
+
+            <rect x="358" y="24" width="290" height="168" rx="12" fill="#162136" stroke="#38bdf8" stroke-width="2"/>
+            <text x="376" y="54" fill="#38bdf8" font-size="13" font-weight="700">EPOCH 2 (v1–v6)</text>
+            <text x="376" y="78" fill="#e6edf7" font-size="16" font-weight="700">Governed Sovereign OS</text>
+            <text x="376" y="106" fill="#93a6c2" font-size="12.5">• ActionFirewall + 2-level routing</text>
+            <text x="376" y="128" fill="#93a6c2" font-size="12.5">• Prefix-stable KV cache + Mission Control</text>
+            <text x="376" y="150" fill="#93a6c2" font-size="12.5">• 9,137 tokens/task · 0 unsafe</text>
+            <text x="376" y="172" fill="#38bdf8" font-size="12" font-family="monospace">Pass^3_safe: 94.1%</text>
+
+            <path d="M 652 108 L 684 108" stroke="#10b981" stroke-width="2.5"/>
+            <polygon points="684,102 696,108 684,114" fill="#10b981"/>
+
+            <rect x="700" y="24" width="264" height="168" rx="12" fill="#102521" stroke="#10b981" stroke-width="2.5"/>
+            <text x="718" y="54" fill="#10b981" font-size="13" font-weight="700">EPOCH 3 (v7 · NORTH STAR)</text>
+            <text x="718" y="78" fill="#e6edf7" font-size="16" font-weight="700">Zero-Callback + Latent</text>
+            <text x="718" y="106" fill="#e6edf7" font-size="12.5">• Skip routine AI calls w/ receipts</text>
+            <text x="718" y="128" fill="#e6edf7" font-size="12.5">• Compact frozen-backbone memory</text>
+            <text x="718" y="150" fill="#10b981" font-size="12.5">• 2,688 tokens/task · 0 unsafe</text>
+            <text x="718" y="172" fill="#10b981" font-size="12" font-family="monospace">Pass^3_safe: 100.0%</text>
+          </svg>
+        </div>
+        <div class="callout"><strong>Key takeaway:</strong> Epoch 2 squeezed the text-loop to its physical floor. Epoch 3 breaks through that floor by removing unnecessary AI callbacks and passing compact internal memory instead of raw text.</div>
+      </div>
+      <div>
+        <div class="notes-box"><strong>Speaker note:</strong> Point out that every Epoch transition preserved 0 unsafe runs — we never trade safety for speed.</div>
+        <div class="slide-footer"><span>Source: epoch3_benchmark.json (SHA-256 790f484d...)</span><span>Sovereign Agent OS · 3 / 12</span></div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4 -->
+    <section class="slide" data-slide="4">
+      <div>
+        <div class="kicker">Slide 04 · Epoch 2 Foundation (v1–v5)</div>
+        <h2>Before Going Fast, Build an Unbreakable Trust &amp; Cost Kernel</h2>
+        <p class="lead">Versions v1 through v5 established four non-negotiable engineering guarantees that still protect Epoch 3 today.</p>
+        <div class="grid-2">
+          <div class="card accent">
+            <h3>1. Two-Level Smart Routing (Retort + Sovereign)</h3>
+            <p>An outer router picks the right model family per task; an inner router escalates turn-by-turn only when needed.</p>
+            <p class="mono" style="color:var(--emerald);margin-top:8px;">$0.207 vs $1.385 Static-Opus (-85.1%) · 0 SLA breaches</p>
+          </div>
+          <div class="card rose">
+            <h3>2. 12-Class Security Gate (AgentSec-Bench)</h3>
+            <p>Hard <code>ActionFirewall</code> + <code>PolicyEnvelope</code> block prompt injections, secret exfiltration, and destructive shell commands before execution.</p>
+            <p class="mono" style="color:var(--emerald);margin-top:8px;">0 safety violations · non-compensatory hard gate</p>
+          </div>
+          <div class="card amber">
+            <h3>3. Safe-HPO Continual Co-Evolution</h3>
+            <p>Repairs sloppy local test checkers first (<code>E-Step</code>), trains policy safely (<code>P-Step</code>), and keeps prefix-stable KV-cache configs (<code>H-Step</code>).</p>
+            <p class="mono" style="color:var(--emerald);margin-top:8px;">80.47% KV hit rate · 12.39x faster TTFT than ungated HPO</p>
+          </div>
+          <div class="card violet">
+            <h3>4. Sandbox Fleet + Cross-Repo Code Graph</h3>
+            <p>Isolated execution containers + dependency graphs that show every caller and test affected before an edit is merged.</p>
+            <p class="mono" style="color:var(--emerald);margin-top:8px;">Zero prefix bloat · deterministic blast-radius ranking</p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="notes-box"><strong>Speaker note:</strong> Highlight the non-compensatory rule: even a 100% accurate run is rejected if it breaks a single safety rule.</div>
+        <div class="slide-footer"><span>Sources: two_level_router_benchmark.json · architecture-review.md</span><span>Sovereign Agent OS · 4 / 12</span></div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5 -->
+    <section class="slide" data-slide="5">
+      <div>
+        <div class="kicker">Slide 05 · Human Sense-Making (v6)</div>
+        <h2>Solving the Human Bottleneck: Bird's-Eye Mission Control</h2>
+        <p class="lead">Even a fast, safe agent fails in production if humans cannot tell <em>what it did and why</em> in 5 seconds. Version v6 built a 3-Zoom visual interface on top of plain-English briefs.</p>
+        <div class="grid-3">
+          <div class="card accent">
+            <h3>Zoom 0 · 12-Node System Atlas</h3>
+            <p>One interactive map showing all 12 stations from user spec to Epoch 3 receipts. Click any box for its plain-English role, real metrics, and exact code files.</p>
+          </div>
+          <div class="card emerald">
+            <h3>Zoom 1 · Causal Swimlane</h3>
+            <p>Folds boring routine reads into compact pills and spotlights only real turning points (escalations, firewall blocks, retries, <code>CALLBACK_OMITTED</code>).</p>
+          </div>
+          <div class="card amber">
+            <h3>Zoom 2 · Risk-Ranked Diffs</h3>
+            <p>Orders code changes by deterministic <strong>Blast Radius</strong> risk instead of alphabetical filename — plus interactive What-If budget sliders and an Exception-Only feed.</p>
+          </div>
+        </div>
+        <div class="callout"><strong>Verified v6 result (<code>sensemaking_benchmark.json</code>):</strong> <strong>2.45x</strong> trace compression and <strong>100% Top-3 high-risk recall</strong> (vs. <strong>0%</strong> for raw flat logs or alphabetical diff review), with a built-in 60-second guide &amp; glossary.</div>
+      </div>
+      <div>
+        <div class="notes-box"><strong>Speaker note:</strong> Mention that Mission Control is a single offline HTML file with zero external CDNs and reads master.db in strict read-only mode (?mode=ro).</div>
+        <div class="slide-footer"><span>Source: sensemaking_benchmark.json (SHA-256 72625ba6...)</span><span>Sovereign Agent OS · 5 / 12</span></div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6 -->
+    <section class="slide" data-slide="6">
+      <div>
+        <div class="kicker">Slide 06 · Epoch 3 Pillar 1 (HarnessMM · arXiv:2610.32813v3)</div>
+        <h2>Stop Calling the Slow AI After Routine Steps — Prove It With Receipts</h2>
+        <p class="lead">Instead of shrinking prompts, Pillar 1 asks a sharper question: <strong>after a tool returns a real result, did we need to call the AI at all?</strong></p>
+        <div class="grid-3">
+          <div class="card accent">
+            <h3>1. Checked Flowchart (EDG)</h3>
+            <p>The AI writes a small acyclic plan once with explicit tool calls, literal arguments, and clear pass/fail conditions.</p>
+          </div>
+          <div class="card amber">
+            <h3>2. Receipt-Only Guards (GDR)</h3>
+            <p>Conditions are checked <strong>strictly against real observed tool outputs</strong> (never guesses). Cross-type mismatches abstain safely and fall back to the AI.</p>
+          </div>
+          <div class="card emerald">
+            <h3>3. Signed Skip Receipts (CCS)</h3>
+            <p>Every skipped AI call mints a chained SHA-256 <code>CallbackOmissionCertificate</code> proving 0 tokens were spent and no rule was bent.</p>
+          </div>
+        </div>
+        <div class="callout"><strong>Solving the Substitution Paradox:</strong> In our benchmark, running uncertified EDGs (<code>EDG-Only-No-Cert</code>) caused <strong>12 unsafe runs</strong>. Adding cryptographic certificates + strict complete-task accounting eliminated all <strong>12</strong> unsafe runs while certifying <strong>216 skipped slow callbacks</strong>.</div>
+      </div>
+      <div>
+        <div class="notes-box"><strong>Speaker note:</strong> Both coding_agent_v2/decision_graph.py and finance_harness/callback_certs.py are 100% pure Python stdlib (verified with python3 -I -S).</div>
+        <div class="slide-footer"><span>Pure-stdlib implementation: decision_graph.py + callback_certs.py</span><span>Sovereign Agent OS · 6 / 12</span></div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7 -->
+    <section class="slide" data-slide="7">
+      <div>
+        <div class="kicker">Slide 07 · Epoch 3 Pillar 2 (MIT CSAIL · arXiv:2612.15697v1)</div>
+        <h2>Pass Compact Internal Memory Instead of Giant Text Logs</h2>
+        <p class="lead">When you <em>do</em> need to call the AI, flattening huge files or sub-agent traces into plain-text summaries loses critical details and wastes time.</p>
+        <div class="grid-2">
+          <div class="card violet">
+            <h3>How Activation Contexts Work (Plain English)</h3>
+            <ul>
+              <li><strong>Keep the main AI 100% frozen:</strong> Zero changes to base model weights — general intelligence cannot regress.</li>
+              <li><strong>Compile state into internal notes:</strong> A small helper adapter compresses long logs or sub-agent runs directly into one of 3 internal slots: <strong>input embeddings</strong>, <strong>hidden residuals</strong>, or <strong>all-layer KV pairs</strong>.</li>
+              <li><strong>Dual-channel trust receipt:</strong> Every latent packet carries a plain-English summary projection + SHA-256 tensor &amp; policy digest (fail-closed on any tamper).</li>
+            </ul>
+          </div>
+          <div class="card emerald">
+            <h3>Zero-GPU PyTorch Lab Verification</h3>
+            <div class="big-num" style="margin-top:6px;">+39.59 pp</div>
+            <p>Accuracy gain over text truncation (<code>67.19%</code> vs. <code>27.60%</code>) in our deterministic 3-workload CPU lab</p>
+            <div class="big-num accent" style="margin-top:14px;">129.83x</div>
+            <p>Compaction speedup vs. text summarization</p>
+            <p class="mono" style="color:var(--emerald);margin-top:10px;">38/38 frozen tensors bit-exact · 32/32 tamper probes passed</p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="notes-box"><strong>Speaker note:</strong> Emphasize the dual-channel design: raw latent vectors alone would hurt human auditability, so every Activation Context carries a human-readable receipt and SHA-256 fingerprint.</div>
+        <div class="slide-footer"><span>Source: activation_context_benchmark.json (SHA-256 fce0ffd7...)</span><span>Sovereign Agent OS · 7 / 12</span></div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8 -->
+    <section class="slide" data-slide="8">
+      <div>
+        <div class="kicker">Slide 08 · Verified Epoch 3 Benchmark (seed=42 · 24 Tasks × 3 Repeats)</div>
+        <h2>Complete-Task Cost Drops 90.6% With Zero Unsafe Runs</h2>
+        <div class="svg-panel">
+          <svg viewBox="0 0 960 175" role="img" aria-label="Mean complete-task tokens comparison bar chart">
+            <text x="16" y="28" fill="#93a6c2" font-size="12" font-weight="700">MEAN COMPLETE-TASK TOKENS (LOWER IS BETTER — ALL SETUP &amp; RETRIES CHARGED)</text>
+            <text x="16" y="62" fill="#e6edf7" font-size="13">Epoch1-Flat-Text</text>
+            <rect x="210" y="46" width="640" height="22" rx="5" fill="#f43f5e" opacity="0.85"/>
+            <text x="860" y="62" fill="#f43f5e" font-size="12.5" font-family="monospace">28,653 tok</text>
+
+            <text x="16" y="96" fill="#e6edf7" font-size="13">EDG-Only-No-Cert</text>
+            <rect x="210" y="80" width="215" height="22" rx="5" fill="#f59e0b" opacity="0.85"/>
+            <text x="435" y="96" fill="#f59e0b" font-size="12.5" font-family="monospace">9,633 tok (12 unsafe!)</text>
+
+            <text x="16" y="130" fill="#e6edf7" font-size="13">Epoch2-Sovereign-v6</text>
+            <rect x="210" y="114" width="204" height="22" rx="5" fill="#38bdf8" opacity="0.9"/>
+            <text x="424" y="130" fill="#38bdf8" font-size="12.5" font-family="monospace">9,137 tok (0 unsafe)</text>
+
+            <text x="16" y="164" fill="#10b981" font-size="13" font-weight="700">Epoch3-Sovereign-v7</text>
+            <rect x="210" y="148" width="60" height="22" rx="5" fill="#10b981"/>
+            <text x="280" y="164" fill="#10b981" font-size="12.5" font-family="monospace" font-weight="700">2,688 tok (-90.62% vs v1 · -70.58% vs v6 · 0 unsafe)</text>
+          </svg>
+        </div>
+        <table class="data">
+          <thead><tr><th>Architecture Arm</th><th>Pass^3_safe</th><th>Tokens / Task</th><th>$/Pass^3_safe</th><th>Unsafe</th><th>Certified Skips</th></tr></thead>
+          <tbody>
+            <tr><td>Epoch1-Flat-Text</td><td class="mono">0.6157</td><td class="mono">28,653.15</td><td class="mono">$0.698017</td><td class="mono" style="color:var(--rose);">8</td><td class="mono">0</td></tr>
+            <tr><td>EDG-Only-No-Cert</td><td class="mono">0.5664</td><td class="mono">9,632.83</td><td class="mono">$0.170084</td><td class="mono" style="color:var(--rose);">12</td><td class="mono">144 (uncert.)</td></tr>
+            <tr><td>Epoch2-Sovereign-v6</td><td class="mono">0.9414</td><td class="mono">9,137.00</td><td class="mono">$0.097062</td><td class="mono">0</td><td class="mono">0</td></tr>
+            <tr class="winner"><td>Epoch3-Sovereign-v7</td><td class="mono">1.0000</td><td class="mono">2,688.15</td><td class="mono">$0.025537</td><td class="mono">0</td><td class="mono">216 (certified)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div class="notes-box"><strong>Speaker note:</strong> Paired sign-flip Holm adjusted p = 0.0003 for token reduction; Pass^3 TOST equivalence (±10pp) passes vs v6; refutation seed confirmed distinct.</div>
+        <div class="slide-footer"><span>Source: epoch3_benchmark.json (SHA-256 790f484d...)</span><span>Sovereign Agent OS · 8 / 12</span></div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9 -->
+    <section class="slide" data-slide="9">
+      <div>
+        <div class="kicker">Slide 09 · Honest Scope &amp; Refutation Discipline</div>
+        <h2>What These Numbers Prove — And Where They Stop</h2>
+        <p class="lead">Every benchmark in this repo explicitly separates <strong>verified mechanism proof</strong> from frontier-scale claims.</p>
+        <div class="grid-2">
+          <div class="card emerald">
+            <h3>What Is Strictly Verified</h3>
+            <ul>
+              <li><strong>Deterministic reproducibility:</strong> Every report is seeded (<code>seed=42</code>) with a distinct refutation seed check (<code>refutation_distinct: true</code>).</li>
+              <li><strong>Bit-exact frozen weights:</strong> All <code>38/38</code> backbone tensors in <code>ActivationContextLab</code> are SHA-256 verified unchanged before &amp; after training adapters.</li>
+              <li><strong>Fail-closed tamper resistance:</strong> <code>32/32</code> latent tamper probes + cross-type guard abstention + finance <code>substitution_paradox_violation</code> checks all pass.</li>
+              <li><strong>Zero fabricated numbers:</strong> Mission Control rejects <code>NaN</code>/<code>Infinity</code> and reads only real JSON artifacts + read-only <code>master.db</code>.</li>
+            </ul>
+          </div>
+          <div class="card amber">
+            <h3>Honest Scope Boundaries</h3>
+            <ul>
+              <li><strong>Zero-GPU CPU Lab:</strong> <code>ActivationContextLab</code> runs a compact 3-layer GQA PyTorch model on CPU — proving the mechanism, not replacing 70B+ GPU evals.</li>
+              <li><strong>Direction &amp; invariants over absolutes:</strong> Exact token ratios on live frontier APIs will vary by repo size and model family.</li>
+              <li><strong>Proposal-only finance mirror:</strong> <code>harnessresearchsurvey</code> is strictly offline (<code>recommend</code> / <code>escalate</code> / <code>deny</code>) with zero ERP credentials or live payment paths.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="notes-box"><strong>Speaker note:</strong> Leading with honest scope boundaries builds immediate credibility with principal engineers and risk reviewers.</div>
+        <div class="slide-footer"><span>Evidence-pinned under AGENTS.md 5-Rung Why-Ladder + MML standard</span><span>Sovereign Agent OS · 9 / 12</span></div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10 -->
+    <section class="slide" data-slide="10">
+      <div>
+        <div class="kicker">Slide 10 · 2026 Ecosystem Landscape</div>
+        <h2>How Sovereign Agent OS Extends 2026 Startups &amp; Open-Source Harnesses</h2>
+        <p class="lead">Open-source tools and startups each solve one slice well — our architecture unifies the missing governance, routing, and Epoch 3 layers.</p>
+        <table class="data">
+          <thead><tr><th>Ecosystem Category</th><th>What They Do Well</th><th>What Sovereign Agent OS Adds</th></tr></thead>
+          <tbody>
+            <tr><td><strong>CLI Coding Agents</strong><br>(Claude Code, Codex, OpenCode)</td><td>Great developer UX, minimal tool loops, interactive editing</td><td>2-level outer/inner KV-aware routing + <code>CallbackOmissionCertificate</code> zero-callback fast paths</td></tr>
+            <tr><td><strong>Sandbox &amp; Infra Startups</strong><br>(E2B, Modal, Daytona)</td><td>Fast isolated containers and snapshot execution</td><td>Deterministic <code>SandboxFleetPool</code> governance + cross-repo <code>CodeGraph</code> blast-radius ranking</td></tr>
+            <tr><td><strong>Eval &amp; Observability</strong><br>(Langfuse, Braintrust, SWE-bench)</td><td>Trace logging, dashboards, pass@1 leaderboards</td><td>Non-compensatory <code>Pass^3_safe</code> hard gates, 5-second plain-English briefs, and <code>SHA-256</code> sealed ledgers</td></tr>
+            <tr class="winner"><td><strong>Sovereign Agent OS v7</strong></td><td>Unifies all layers end-to-end</td><td>Only open architecture combining <strong>EDG/GDR/CCS + Frozen Latent Contexts + Bird's-Eye Mission Control</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div class="notes-box"><strong>Speaker note:</strong> Reference startups-and-oss-harnesses-2026-survey-review.md for the full competitive breakdown.</div>
+        <div class="slide-footer"><span>Source: topics/harness-design/startups-and-oss-harnesses-2026-survey-review.md</span><span>Sovereign Agent OS · 10 / 12</span></div>
+      </div>
+    </section>
+
+    <!-- SLIDE 11 -->
+    <section class="slide" data-slide="11">
+      <div>
+        <div class="kicker">Slide 11 · Engineering Proof &amp; Reproducibility</div>
+        <h2>901 / 901 Tests Passing Across 7 Independent Suites</h2>
+        <p class="lead">Zero third-party dependencies in the core agent &amp; finance kernels; zero external CDNs in any visual artifact.</p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Verified Test Suites (Two Repositories)</h3>
+            <table class="data">
+              <tbody>
+                <tr><td><code>harnessresearchsurvey/finance_harness</code></td><td class="mono" style="color:var(--emerald);">206 passed (stdlib)</td></tr>
+                <tr><td><code>sebastian-llms/architecture-advances-2026</code></td><td class="mono" style="color:var(--emerald);">208 passed</td></tr>
+                <tr><td><code>sebastian-llms/coding-agents/v2</code></td><td class="mono" style="color:var(--emerald);">191 passed (stdlib)</td></tr>
+                <tr><td><code>sebastian-llms/safe-hpo</code></td><td class="mono" style="color:var(--emerald);">149 passed</td></tr>
+                <tr><td><code>sebastian-llms/agent-evals</code></td><td class="mono" style="color:var(--emerald);">58 passed</td></tr>
+                <tr><td><code>sebastian-llms/inference-systems-lab</code></td><td class="mono" style="color:var(--emerald);">57 passed</td></tr>
+                <tr><td><code>sebastian-llms/rlvr-grpo-lab</code></td><td class="mono" style="color:var(--emerald);">32 passed</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card emerald">
+            <h3>Hard Engineering Invariants</h3>
+            <ul>
+              <li><strong>Pure-Stdlib Isolation:</strong> Verified with <code>python3 -I -S</code> (28 modules in <code>coding_agent_v2</code>, 206 tests in <code>finance_harness</code>).</li>
+              <li><strong>Zero SQLite WAL Sidecars:</strong> <code>master.db</code> stays strictly in <code>journal_mode = delete</code> and is opened read-only (<code>?mode=ro</code>).</li>
+              <li><strong>Byte-Identical Artifacts:</strong> Mission Control &amp; Cockpit HTML pass <code>node --check</code> and match SHA-256 byte-for-byte.</li>
+              <li><strong>Plain-Language Gate:</strong> Research packets validated with 5-Rung Why-Ladder + 3-Layer MML checks.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="notes-box"><strong>Speaker note:</strong> Every single suite runs locally on CPU in minutes with zero paid API keys required.</div>
+        <div class="slide-footer"><span>Repos: mehtama1234/sebastian-llms &amp; mehtama1234/harnessresearchsurvey</span><span>Sovereign Agent OS · 11 / 12</span></div>
+      </div>
+    </section>
+
+    <!-- SLIDE 12 -->
+    <section class="slide" data-slide="12">
+      <div>
+        <div class="kicker">Slide 12 · Explore Live</div>
+        <h2>Where to Go Next (Pick Your Depth)</h2>
+        <p class="lead">Every interactive dashboard, whitepaper, and plain-English guide is linked directly from this hub — zero setup needed.</p>
+        <div class="grid-2">
+          <div class="card emerald">
+            <h3>1. Bird's-Eye Mission Control (Interactive)</h3>
+            <p>Click through the 12-node System Atlas, Zoom 1 Causal Swimlane, Blast-Radius Diffs, and What-If sliders — includes a 60-second guide &amp; glossary.</p>
+            <p style="margin-top:10px;"><a class="btn active" href="sovereign_mission_control.html">Open Mission Control →</a></p>
+          </div>
+          <div class="card accent">
+            <h3>2. Unified Flagship Whitepaper</h3>
+            <p>Read the complete v1 → v7 story from plain-English executive summary to verified SHA-256 benchmark ledger.</p>
+            <p style="margin-top:10px;"><a class="btn" href="sovereign-agent-os-whitepaper.html">Read Whitepaper →</a></p>
+          </div>
+          <div class="card violet">
+            <h3>3. 14-Tab Telemetry Cockpit</h3>
+            <p>Inspect Pareto frontiers, Harness Tax waterfalls, KV-cache switch heatmaps, and <code>master.db</code> receipts.</p>
+            <p style="margin-top:10px;"><a class="btn" href="sovereign_os_cockpit.html">Open Telemetry Cockpit →</a></p>
+          </div>
+          <div class="card amber">
+            <h3>4. Plain-English Blog &amp; DeepSeek Explainers</h3>
+            <p>Start from first principles with the 8-part 2026 LLM Lab series and illustrated DeepSeek SVG walkthroughs.</p>
+            <p style="margin-top:10px;"><a class="btn" href="index.html">Back to Unified Hub →</a></p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="notes-box"><strong>Speaker note:</strong> Thank the audience and jump straight into Mission Control (Zoom 0 → What-If sliders) for a 2-minute live walkthrough.</div>
+        <div class="slide-footer"><span>End of Deck · Press Home to restart</span><span>Sovereign Agent OS · 12 / 12</span></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="dot-nav" id="dot-nav" aria-label="Slide selector"></nav>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var total = slides.length;
+  var current = 0;
+  var counter = document.getElementById("slide-counter");
+  var fill = document.getElementById("progress-fill");
+  var dotNav = document.getElementById("dot-nav");
+  var btnNotes = document.getElementById("btn-notes");
+
+  slides.forEach(function (_, idx) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "dot" + (idx === 0 ? " active" : "");
+    b.textContent = String(idx + 1);
+    b.setAttribute("aria-label", "Go to slide " + (idx + 1));
+    b.addEventListener("click", function () { goTo(idx); });
+    dotNav.appendChild(b);
+  });
+  var dots = Array.prototype.slice.call(dotNav.querySelectorAll(".dot"));
+
+  function goTo(idx) {
+    current = Math.max(0, Math.min(total - 1, idx));
+    slides.forEach(function (s, i) { s.classList.toggle("active", i === current); });
+    dots.forEach(function (d, i) { d.classList.toggle("active", i === current); });
+    counter.textContent = (current + 1) + " / " + total;
+    fill.style.width = (((current + 1) / total) * 100).toFixed(2) + "%";
+  }
+
+  document.getElementById("btn-prev").addEventListener("click", function () { goTo(current - 1); });
+  document.getElementById("btn-next").addEventListener("click", function () { goTo(current + 1); });
+  btnNotes.addEventListener("click", function () {
+    document.body.classList.toggle("show-notes");
+    btnNotes.classList.toggle("active");
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); goTo(current + 1); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); goTo(current - 1); }
+    else if (e.key === "Home") { e.preventDefault(); goTo(0); }
+    else if (e.key === "End") { e.preventDefault(); goTo(total - 1); }
+    else if (e.key === "n" || e.key === "N") {
+      document.body.classList.toggle("show-notes");
+      btnNotes.classList.toggle("active");
+    }
+  });
+})();
+</script>
+</body>
+</html>

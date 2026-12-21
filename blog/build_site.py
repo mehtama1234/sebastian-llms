@@ -26,6 +26,7 @@ SITE_DIR = BLOG_DIR / "site"
 # Page order and titles for the nav rail.
 PAGES: list[tuple[str, str]] = [
     ("README.md", "Home"),
+    ("sovereign-agent-os-whitepaper.md", "Sovereign OS Whitepaper (v1→v7)"),
     ("01-why-this-lab-exists.md", "1. Why this lab exists"),
     ("02-how-the-benchmark-works.md", "2. How the benchmark works"),
     ("03-retrieval-grep-vs-vector.md", "3. Retrieval: grep vs vector"),
@@ -39,6 +40,9 @@ PAGES: list[tuple[str, str]] = [
 # Hand-authored rich HTML pages (with inline SVG) copied verbatim into the site
 # and linked in the nav. These are not markdown — they carry their own styling.
 EXTRA_HTML: list[tuple[str, str]] = [
+    ("sovereign-os-deck.html", "Sovereign OS · 12-Slide Deck"),
+    ("sovereign_mission_control.html", "Bird's-Eye Mission Control"),
+    ("sovereign_os_cockpit.html", "Telemetry Cockpit (14 Tabs)"),
     ("deepseek-illustrated.html", "DeepSeek V3 → V3.2 · illustrated"),
     ("deepseek-deeper.html", "DeepSeek deeper · training internals"),
 ]
@@ -52,15 +56,21 @@ def out_name(md_name: str) -> str:
     return "index.html" if md_name == "README.md" else md_name.replace(".md", ".html")
 
 
-# Sources are grouped topically (blog/llm-lab, blog/deepseek); the rendered site
-# stays flat, so pages are referenced by basename everywhere and only the disk
+# Sources are grouped topically (blog/llm-lab, blog/deepseek, safe-hpo); the rendered
+# site stays flat, so pages are referenced by basename everywhere and only the disk
 # read needs to know the subfolder.
-_SRC_DIRS = ("", "llm-lab", "deepseek")
+_SRC_DIRS = (
+    "",
+    "llm-lab",
+    "deepseek",
+    "../topics/safe-hpo/results",
+    "../topics/safe-hpo/docs",
+)
 
 
 def _src(name: str):
     for sub in _SRC_DIRS:
-        p = BLOG_DIR / sub / name
+        p = (BLOG_DIR / sub / name).resolve()
         if p.exists():
             return p
     return BLOG_DIR / name

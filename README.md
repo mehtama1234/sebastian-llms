@@ -8,10 +8,12 @@ into runnable projects, experiments, and writeups.
 
 | If you are... | Start with... |
 |---|---|
-| **New to AI / looking for plain English** | [Blog & Visual Guides](blog/README.md) (`deepseek-illustrated.html`, `llm-lab/` 8-part series) |
+| **Wanting a 5-minute executive walkthrough** | [12-Slide Interactive Executive Deck](blog/sovereign-os-deck.html) (arrow keys + speaker notes, zero AI background needed) |
+| **Wanting the complete v1 → v7 story in one doc** | [Unified Flagship Whitepaper](topics/safe-hpo/docs/sovereign-agent-os-whitepaper.md) (plain-English summary → 12-station map → SHA-256 ledger) |
+| **New to AI / looking for plain English** | [Unified Hub & Blog](blog/README.md) (`deepseek-illustrated.html`, `llm-lab/` 8-part series) |
 | **Wanting a bird's-eye visual overview** | [Bird's-Eye Mission Control](topics/safe-hpo/results/sovereign_mission_control.html) (offline HTML with 60-second guide & glossary) |
 | **Building coding agents** | [`topics/coding-agents/v2/`](topics/coding-agents/v2/README.md) (zero-dependency Python agent loop + zero-callback EDG engine) |
-| **Studying safety, cost & continual improvement** | [`topics/safe-hpo/`](topics/safe-hpo/README.md) & [Architecture Whitepaper](topics/safe-hpo/docs/architecture-review.md) |
+| **Studying safety, cost & continual improvement** | [`topics/safe-hpo/`](topics/safe-hpo/README.md) & [Architecture Review](topics/safe-hpo/docs/architecture-review.md) |
 | **Exploring 2026 model architectures** | [`topics/architecture-advances-2026/`](topics/architecture-advances-2026/README.md) (MLA, DSA, MoE, Activation Contexts) |
 
 The repo is organized **by topic**: each lane under `topics/` holds its own code,
