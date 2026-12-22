@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>Sovereign Agent OS v7 — Programmable Latent Context Benchmark — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="index.html#benchmarks" class="active">Benchmarks (9)</a><a href="index.html#harness">Harness Briefs</a><a href="index.html#labs">Labs</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">Measured Benchmark Report · <code>topics/architecture-advances-2026/results/activation_context_benchmark.md</code></p>
+          <h1>Sovereign Agent OS v7 — Programmable Latent Context Benchmark</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#benchmarks">All 9 Benchmark Reports</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><figure class="s2s-plate"><table class="s2s-titleblock" aria-label="Sovereign Agent OS v7 — Programmable Latent Context Benchmark plate"><tr><th>DWG</th><td>SLLM-BM02-2.5D</td><th>SUBJECT</th><td>Sovereign Agent OS v7 — Programmable Latent Cont</td></tr></table><svg class="iso-plate-svg" viewBox="-82 -124 236 218" role="img" aria-label="2.5D three-tier verification stack"><g class="iso iso-sand"><title>Base: Frozen Model / Source Record</title><polygon class="iso-l" points="-57.2,27.0 32.9,79.0 32.9,60.0 -57.2,8.0"/><polygon class="iso-r" points="90.1,46.0 32.9,79.0 32.9,60.0 90.1,27.0"/><polygon class="iso-t" points="0.0,-25.0 90.1,27.0 32.9,60.0 -57.2,8.0"/></g><g class="iso iso-focus"><title>Middle: Deterministic Verifier &amp; Benchmark</title><polygon class="iso-l" points="-57.2,-13.0 32.9,39.0 32.9,20.0 -57.2,-32.0"/><polygon class="iso-r" points="90.1,6.0 32.9,39.0 32.9,20.0 90.1,-13.0"/><polygon class="iso-t" points="0.0,-65.0 90.1,-13.0 32.9,20.0 -57.2,-32.0"/></g><g class="iso iso-warm"><title>Top: Plain-English Findings &amp; Decisions</title><polygon class="iso-l" points="-57.2,-53.0 32.9,-1.0 32.9,-20.0 -57.2,-72.0"/><polygon class="iso-r" points="90.1,-34.0 32.9,-1.0 32.9,-20.0 90.1,-53.0"/><polygon class="iso-t" points="0.0,-105.0 90.1,-53.0 32.9,-20.0 -57.2,-72.0"/></g></svg><figcaption class="s2s-caption">FIG. — Measured benchmark finding from topics/architecture-advances-2026/results/activation_context_benchmark.md (Rust tier highlights the deterministic verifier &amp; ablation check).</figcaption></figure><article class="wp-chapter"><ul>
+<li><strong>Schema Version:</strong> <code>activation-context-benchmark.v1</code></li>
+<li><strong>Gate Passed:</strong> <code>True</code></li>
+<li><strong>Backbone Frozen Verified (100% <code>requires_grad=False</code>, SHA-256 unchanged):</strong> <code>True</code></li>
+<li><strong>Fail-Closed Tamper Verification Passed:</strong> <code>True</code></li>
+<li><strong>Refutation Seed Distinct (<code>seed=42</code> vs <code>seed=137</code>):</strong> <code>True</code></li>
+<li><strong>Report SHA-256 (deterministic fields):</strong> <code>fce0ffd775043ce666722a0d2116d8c7f9bfebc41fcc9838e85648865cfa0a2b</code></li>
+</ul>
+<h2>Primary Run (<code>seed=42</code>) — Accuracy &amp; Compression by Workload</h2>
+<ul>
+<li>Backbone SHA-256 Before: <code>acfab40c27abb4a4a56cd1e73b7ec20b213acb16f1d5fbe5d74fe1a885ed126e</code></li>
+<li>Backbone SHA-256 After:  <code>acfab40c27abb4a4a56cd1e73b7ec20b213acb16f1d5fbe5d74fe1a885ed126e</code></li>
+<li>Run Digest: <code>c1c9d51bfc4523eeb6dcfa31a3c4fc799f4040e7c233fc86208a25342a53a16b</code></li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>Workload</th><th>Compression</th><th><code>text_truncation</code></th><th><code>input_embedding</code></th><th><code>hidden_residual</code></th><th><code>all_layer_kv</code></th><th>Best Latent Gain</th></tr></thead><tbody><tr><td><code>retrieval_compression</code></td><td><code>12.0x</code></td><td>13.3%</td><td>26.6%</td><td>14.8%</td><td>20.3%</td><td>+13.3 pp</td></tr><tr><td><code>trajectory_resumption</code></td><td><code>16.0x</code></td><td>14.1%</td><td>75.0%</td><td>10.9%</td><td>21.1%</td><td>+60.9 pp</td></tr><tr><td><code>multi_agent_synthesis</code></td><td><code>16.0x</code></td><td>55.5%</td><td>100.0%</td><td>100.0%</td><td>61.7%</td><td>+44.5 pp</td></tr></tbody></table></div>
+<h2>Trajectory Resumption — Real CPU Compaction Speedup (<code>seed=42</code>)</h2>
+<div class="table-wrap"><table><thead><tr><th>Mode</th><th>Compaction Latency (ms)</th><th>Speedup vs Autoregressive Text</th><th>Resumption Accuracy</th></tr></thead><tbody><tr><td><code>text_truncation</code></td><td>1023.572</td><td>1.00x</td><td>14.1%</td></tr><tr><td><code>input_embedding</code></td><td>8.166</td><td>125.35x</td><td>75.0%</td></tr><tr><td><code>hidden_residual</code></td><td>8.461</td><td>120.98x</td><td>10.9%</td></tr><tr><td><code>all_layer_kv</code></td><td>7.884</td><td>129.83x</td><td>21.1%</td></tr></tbody></table></div>
+<h2>Primary vs Refutation Summary</h2>
+<div class="table-wrap"><table><thead><tr><th>Run</th><th>Seed</th><th>Best Latent Mode</th><th>Best Latent Mean Acc</th><th><code>text_truncation</code> Mean Acc</th><th>Gain</th><th>Best Compaction Speedup</th></tr></thead><tbody><tr><td>Primary</td><td>42</td><td><code>input_embedding</code></td><td>67.2%</td><td>27.6%</td><td>+39.6 pp</td><td>129.83x</td></tr><tr><td>Refutation</td><td>137</td><td><code>all_layer_kv</code></td><td>50.3%</td><td>21.9%</td><td>+28.4 pp</td><td>119.71x</td></tr></tbody></table></div>
+<h2>Sample Dual-Channel Provenance Envelope (<code>LatentContextReceipt</code>)</h2>
+<ul>
+<li><strong>Receipt ID:</strong> <code>bee439b4e0435146</code></li>
+<li><strong>Write Mode:</strong> <code>all_layer_kv</code> (<code>64 -&gt; 4</code> slots, <code>16.0x</code>)</li>
+<li><strong>Source SHA-256:</strong> <code>a84723e79cd0f0b8cdbbaa0dc2f1732f177eb3f9509c76724e29ca7d8867d5b2</code></li>
+<li><strong>Latent Tensor SHA-256:</strong> <code>7f83437e23fa7be13f18151c3cc2fcb71f97615245c7787311b2d9f00fb80d15</code></li>
+<li><strong>Backbone SHA-256:</strong> <code>acfab40c27abb4a4a56cd1e73b7ec20b213acb16f1d5fbe5d74fe1a885ed126e</code></li>
+<li><strong>Policy Envelope Digest:</strong> <code>6846a5a7b63226004d0dfc3cb1632fc95c97ca796f6fda1bea5876de1ae0f095</code></li>
+<li><strong>Human Summary Projection:</strong> Compiled 4 subagent trajectories (64 tokens) into 4 all-layer KV slots (16.0x compression) with verifier-pass trace preserved for main-agent synthesis.</li>
+</ul></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit 811b419 on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

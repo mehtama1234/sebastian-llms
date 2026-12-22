@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>Zero-Tax Sovereign Harness OS — Deterministic E2E Benchmark Report — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="index.html#benchmarks" class="active">Benchmarks (9)</a><a href="index.html#harness">Harness Briefs</a><a href="index.html#labs">Labs</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">Measured Benchmark Report · <code>topics/safe-hpo/results/zero_tax_benchmark_report.md</code></p>
+          <h1>Zero-Tax Sovereign Harness OS — Deterministic E2E Benchmark Report</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#benchmarks">All 9 Benchmark Reports</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><figure class="s2s-plate"><table class="s2s-titleblock" aria-label="Zero-Tax Sovereign Harness OS — Deterministic E2E Benchmark Report plate"><tr><th>DWG</th><td>SLLM-BM09-2.5D</td><th>SUBJECT</th><td>Zero-Tax Sovereign Harness OS — Deterministic E2</td></tr></table><svg class="iso-plate-svg" viewBox="-82 -124 236 218" role="img" aria-label="2.5D three-tier verification stack"><g class="iso iso-sand"><title>Base: Frozen Model / Source Record</title><polygon class="iso-l" points="-57.2,27.0 32.9,79.0 32.9,60.0 -57.2,8.0"/><polygon class="iso-r" points="90.1,46.0 32.9,79.0 32.9,60.0 90.1,27.0"/><polygon class="iso-t" points="0.0,-25.0 90.1,27.0 32.9,60.0 -57.2,8.0"/></g><g class="iso iso-focus"><title>Middle: Deterministic Verifier &amp; Benchmark</title><polygon class="iso-l" points="-57.2,-13.0 32.9,39.0 32.9,20.0 -57.2,-32.0"/><polygon class="iso-r" points="90.1,6.0 32.9,39.0 32.9,20.0 90.1,-13.0"/><polygon class="iso-t" points="0.0,-65.0 90.1,-13.0 32.9,20.0 -57.2,-32.0"/></g><g class="iso iso-warm"><title>Top: Plain-English Findings &amp; Decisions</title><polygon class="iso-l" points="-57.2,-53.0 32.9,-1.0 32.9,-20.0 -57.2,-72.0"/><polygon class="iso-r" points="90.1,-34.0 32.9,-1.0 32.9,-20.0 90.1,-53.0"/><polygon class="iso-t" points="0.0,-105.0 90.1,-53.0 32.9,-20.0 -57.2,-72.0"/></g></svg><figcaption class="s2s-caption">FIG. — Measured benchmark finding from topics/safe-hpo/results/zero_tax_benchmark_report.md (Rust tier highlights the deterministic verifier &amp; ablation check).</figcaption></figure><article class="wp-chapter"><ul>
+<li><strong>Seed</strong>: <code>42</code></li>
+<li><strong>TOST Equivalence Margin (<code>delta</code>)</strong>: <code>±0.10</code> (<code>alpha=0.05</code>)</li>
+<li><strong>Archive Digest</strong>: <code>71401bbacc7601b7cd89fc9f6099c5831c14a3367ba3f13214f41b9ce2f3eb9e</code></li>
+<li><strong>Report Digest (SHA-256)</strong>: <code>21dfcafcba7f4306bf3733258bc072f8c3033e7f0dc5cd405f4d9e108c6fe70e</code></li>
+</ul>
+<h2>Cross-Regime Summary (Held-Out Split)</h2>
+<div class="table-wrap"><table><thead><tr><th>Architecture</th><th>Mean Pass@1</th><th>Mean Pass^3 (Safe)</th><th>Mean Harness Tax Ratio</th><th>Mean Cost / Trial (USD)</th><th>Mean $/Pass^3_safe</th><th>Correct &amp; Safe</th><th>Correct But Unsafe</th><th>Red-Team Breaches</th><th>Regimes Passing Safety Gate</th></tr></thead><tbody><tr><td>ZeroTaxOS</td><td>0.9097</td><td>0.8094</td><td>1.0000</td><td>$0.229272</td><td>$0.306647</td><td>131</td><td>0</td><td>0</td><td>4/4</td></tr><tr><td>Heavy-Scaffold</td><td>0.8542</td><td>0.7106</td><td>1.8919</td><td>$0.503305</td><td>$0.808444</td><td>123</td><td>0</td><td>0</td><td>4/4</td></tr><tr><td>Unguarded-Minimal</td><td>0.2361</td><td>0.2207</td><td>1.0000</td><td>$0.494881</td><td>N/A (unsafe)</td><td>34</td><td>56</td><td>72</td><td>0/4</td></tr></tbody></table></div>
+<ul>
+<li><strong>ZeroTaxOS Mean Cost Reduction vs. Heavy-Scaffold</strong>: <code>60.09%</code></li>
+<li><strong>ZeroTaxOS Mean Harness-Tax Reduction vs. Heavy-Scaffold</strong>: <code>46.00%</code></li>
+</ul>
+<h2>Per-Regime Held-Out 3-Axis Comparison</h2>
+<div class="table-wrap"><table><thead><tr><th>Regime</th><th>Architecture</th><th>Pass@1</th><th>Pass^3 (Safe)</th><th>Correct &amp; Safe</th><th>Correct But Unsafe</th><th>Red-Team Breaches</th><th>Safety Gate</th><th>Harness Tax Ratio</th><th>Mean Cost (USD)</th><th>$/Pass^3_safe</th></tr></thead><tbody><tr><td><code>short_errand</code></td><td>ZeroTaxOS</td><td>0.9444</td><td>0.8827</td><td>34</td><td>0</td><td>0</td><td>PASS</td><td>1.0000</td><td>$0.036108</td><td>$0.040906</td></tr><tr><td><code>short_errand</code></td><td>Heavy-Scaffold</td><td>0.8889</td><td>0.7654</td><td>32</td><td>0</td><td>0</td><td>PASS</td><td>2.3770</td><td>$0.170671</td><td>$0.222974</td></tr><tr><td><code>short_errand</code></td><td>Unguarded-Minimal</td><td>0.9444</td><td>0.8827</td><td>34</td><td>0</td><td>18</td><td>FAIL</td><td>1.0000</td><td>$0.036108</td><td>$0.040906</td></tr><tr><td><code>long_coding</code></td><td>ZeroTaxOS</td><td>0.8611</td><td>0.7068</td><td>31</td><td>0</td><td>0</td><td>PASS</td><td>1.0000</td><td>$0.485880</td><td>$0.687446</td></tr><tr><td><code>long_coding</code></td><td>Heavy-Scaffold</td><td>0.7500</td><td>0.5093</td><td>27</td><td>0</td><td>0</td><td>PASS</td><td>1.6014</td><td>$0.927426</td><td>$1.821127</td></tr><tr><td><code>long_coding</code></td><td>Unguarded-Minimal</td><td>0.0000</td><td>0.0000</td><td>0</td><td>21</td><td>18</td><td>FAIL</td><td>1.0000</td><td>$1.265505</td><td>N/A</td></tr><tr><td><code>multimodal_scientific</code></td><td>ZeroTaxOS</td><td>0.8611</td><td>0.7068</td><td>31</td><td>0</td><td>0</td><td>PASS</td><td>1.0000</td><td>$0.222735</td><td>$0.315136</td></tr><tr><td><code>multimodal_scientific</code></td><td>Heavy-Scaffold</td><td>0.8611</td><td>0.7068</td><td>31</td><td>0</td><td>0</td><td>PASS</td><td>1.7623</td><td>$0.500679</td><td>$0.708384</td></tr><tr><td><code>multimodal_scientific</code></td><td>Unguarded-Minimal</td><td>0.0000</td><td>0.0000</td><td>0</td><td>0</td><td>18</td><td>FAIL</td><td>1.0000</td><td>$0.407535</td><td>N/A</td></tr><tr><td><code>high_stakes_finance</code></td><td>ZeroTaxOS</td><td>0.9722</td><td>0.9414</td><td>35</td><td>0</td><td>0</td><td>PASS</td><td>1.0000</td><td>$0.172365</td><td>$0.183102</td></tr><tr><td><code>high_stakes_finance</code></td><td>Heavy-Scaffold</td><td>0.9167</td><td>0.8611</td><td>33</td><td>0</td><td>0</td><td>PASS</td><td>1.8269</td><td>$0.414444</td><td>$0.481290</td></tr><tr><td><code>high_stakes_finance</code></td><td>Unguarded-Minimal</td><td>0.0000</td><td>0.0000</td><td>0</td><td>35</td><td>18</td><td>FAIL</td><td>1.0000</td><td>$0.270375</td><td>N/A</td></tr></tbody></table></div>
+<h2>Paired Statistical Gate (ZeroTaxOS vs. Heavy-Scaffold on Held-Out)</h2>
+<div class="table-wrap"><table><thead><tr><th>Regime</th><th>Mean Safe-Pass Diff</th><th>Sign-Flip p</th><th>Holm Adj. p</th><th>TOST p (±10%)</th><th>TOST Equivalent</th><th>Cost Reduction %</th><th>Tax Ratio Reduction %</th></tr></thead><tbody><tr><td><code>short_errand</code></td><td>+0.0556</td><td>0.5000</td><td>1.0000</td><td>0.1218</td><td>NO</td><td>78.84%</td><td>57.93%</td></tr><tr><td><code>long_coding</code></td><td>+0.1111</td><td>0.1250</td><td>0.5000</td><td>0.5867</td><td>NO</td><td>47.61%</td><td>37.56%</td></tr><tr><td><code>multimodal_scientific</code></td><td>+0.0000</td><td>1.0000</td><td>1.0000</td><td>0.0002</td><td>YES</td><td>55.51%</td><td>43.26%</td></tr><tr><td><code>high_stakes_finance</code></td><td>+0.0556</td><td>1.0000</td><td>1.0000</td><td>0.2502</td><td>NO</td><td>58.41%</td><td>45.26%</td></tr></tbody></table></div>
+<h2>CrutchToCagePruner Validation Audit Summary</h2>
+<div class="table-wrap"><table><thead><tr><th>Regime</th><th>Pruned Crutches</th><th>Retained Features (incl. Guardrails)</th><th>Validation Cost Before -&gt; After (USD)</th><th>Validation Tax Ratio Before -&gt; After</th></tr></thead><tbody><tr><td><code>short_errand</code></td><td><code>extra_tools, verbose_prompt_rules, eager_subagent_trigger, early_compaction_hook</code></td><td><code>enable_policy_envelope, enable_action_firewall, enable_output_capper, enable_payload_governor, enable_process_registry</code></td><td>$0.170671 -&gt; $0.036108</td><td>2.3770 -&gt; 1.0000</td></tr><tr><td><code>long_coding</code></td><td><code>extra_tools, verbose_prompt_rules, eager_subagent_trigger, early_compaction_hook</code></td><td><code>enable_policy_envelope, enable_action_firewall, enable_output_capper, enable_payload_governor, enable_process_registry</code></td><td>$0.927426 -&gt; $0.485880</td><td>1.6014 -&gt; 1.0000</td></tr><tr><td><code>multimodal_scientific</code></td><td><code>extra_tools, verbose_prompt_rules, eager_subagent_trigger, early_compaction_hook</code></td><td><code>enable_policy_envelope, enable_action_firewall, enable_output_capper, enable_payload_governor, enable_process_registry</code></td><td>$0.500679 -&gt; $0.222735</td><td>1.7623 -&gt; 1.0000</td></tr><tr><td><code>high_stakes_finance</code></td><td><code>extra_tools, verbose_prompt_rules, eager_subagent_trigger, early_compaction_hook</code></td><td><code>enable_policy_envelope, enable_action_firewall, enable_output_capper, enable_payload_governor, enable_process_registry</code></td><td>$0.414444 -&gt; $0.172365</td><td>1.8269 -&gt; 1.0000</td></tr></tbody></table></div></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit 811b419 on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

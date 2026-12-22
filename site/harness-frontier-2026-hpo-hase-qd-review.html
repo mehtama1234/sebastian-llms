@@ -15,7 +15,7 @@
     <div class="topbar-inner">
       <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
       <nav class="nav-links" aria-label="Primary">
-        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="#harness" class="active">Harness Briefs</a><a href="#labs">Labs &amp; Dashboards</a>
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="index.html#benchmarks">Benchmarks (9)</a><a href="index.html#harness" class="active">Harness Briefs</a><a href="index.html#labs">Labs</a>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
       </nav>
     </div>
@@ -26,7 +26,7 @@
           <h1>Frontier Research Delta Dossier: Late-2026 Harness–Policy Co-Evolution, HASE, Continual QD Archives &amp; Cost-Curve Economics</h1>
           <div class="hero-actions"><a class="btn btn-primary" href="index.html#harness">All Harness Briefs</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
         </div></section>
-        <section class="section"><div class="container"><article class="wp-chapter"><p>Reviewed frontier papers (Jul–Nov 2026):</p>
+        <section class="section"><div class="container"><figure class="s2s-plate"><table class="s2s-titleblock" aria-label="Frontier Research Delta Dossier: Late-2026 Harness–Policy Co-Evolution, HASE, Continual QD Archives &amp; Cost-Curve Economics plate"><tr><th>DWG</th><td>SLLM-HD04-2.5D</td><th>SUBJECT</th><td>Frontier Research Delta Dossier: Late-2026 Harne</td></tr></table><svg class="iso-plate-svg" viewBox="-82 -124 236 218" role="img" aria-label="2.5D three-tier verification stack"><g class="iso iso-sand"><title>Base: Frozen Model / Source Record</title><polygon class="iso-l" points="-57.2,27.0 32.9,79.0 32.9,60.0 -57.2,8.0"/><polygon class="iso-r" points="90.1,46.0 32.9,79.0 32.9,60.0 90.1,27.0"/><polygon class="iso-t" points="0.0,-25.0 90.1,27.0 32.9,60.0 -57.2,8.0"/></g><g class="iso iso-warm"><title>Middle: Deterministic Verifier &amp; Benchmark</title><polygon class="iso-l" points="-57.2,-13.0 32.9,39.0 32.9,20.0 -57.2,-32.0"/><polygon class="iso-r" points="90.1,6.0 32.9,39.0 32.9,20.0 90.1,-13.0"/><polygon class="iso-t" points="0.0,-65.0 90.1,-13.0 32.9,20.0 -57.2,-32.0"/></g><g class="iso iso-focus"><title>Top: Plain-English Findings &amp; Decisions</title><polygon class="iso-l" points="-57.2,-53.0 32.9,-1.0 32.9,-20.0 -57.2,-72.0"/><polygon class="iso-r" points="90.1,-34.0 32.9,-1.0 32.9,-20.0 90.1,-53.0"/><polygon class="iso-t" points="0.0,-105.0 90.1,-53.0 32.9,-20.0 -57.2,-72.0"/></g></svg><figcaption class="s2s-caption">FIG. — Deep Technical Review from topics/harness-design/frontier-2026-hpo-hase-qd-review.md: source paper (cream) → 5-Rung Why-Ladder &amp; harness gate (latte) → plain-English synthesis (rust).</figcaption></figure><article class="wp-chapter"><p>Reviewed frontier papers (Jul–Nov 2026):</p>
 <ul>
 <li><code>arXiv:2610.22791</code> (Oct 16, 2026): <em>Self-Evolving Coding Agents via Harness-Policy Optimization</em> (<strong>Self-HPO</strong>) — Microsoft Research, UVA, CMU</li>
 <li><code>arXiv:2607.03935</code> (Jul 4, 2026): <em>Co-Evolving Model Weights, Harness, and Task Solutions</em> (<strong>HASE</strong>: Harness-Aware Self-Evolving) — Haochen Luo et al.</li>
@@ -154,7 +154,7 @@
 <hr>
 <h3>3.4 Gated Semantic Quality-Diversity (<code>arXiv:2607.13683</code>) vs. Multi-Task Success Anchors (<code>arXiv:2609.38372</code>)</h3>
 <div class="caveat-box"><strong>Mandatory Disambiguation:</strong> Both papers address harness self-evolution without collapsing into a brittle single-task overfit, and they are frequently cited together. They solve <strong>different</strong> halves of the problem and must not be conflated.</div>
-<p>#### Paper 4A: HarnessBank / Gated Semantic Quality-Diversity (<code>arXiv:2607.13683</code>, v1 Jul 15 / v2 Jul 30, 2026)</p>
+<h4>Paper 4A: HarnessBank / Gated Semantic Quality-Diversity (<code>arXiv:2607.13683</code>, v1 Jul 15 / v2 Jul 30, 2026)</h4>
 <p><em>Titles:</em> v1 <em>Self-Evolving Agent Harnesses via Gated Semantic Quality-Diversity</em>; v2 <em>HarnessBank: Semantic Gene-Bank Search with Gated Verification for Agent-Harness Self-Evolution</em> (Xiaotian Luo, Fengxingyu Wang, Chuanrui Hu, Dizhan Xue et al.).</p>
 <p>Core idea:</p>
 <ul>
@@ -174,7 +174,7 @@
 <ul>
 <li>Directly shapes <code>qd_archive.py</code> (<code>GatedQDArchive</code>): index elites by <code>NicheKey = tuple[TaskFamily, CostTier]</code>, require 0 safety violations and continual non-regression before admission, and route each task family to its best Pareto elite via <code>select_for_family(family, max_cost_tier=...)</code>.</li>
 </ul>
-<p>#### Paper 4B: Multi-Task Self-Evolving Harnesses with the Agent as Its Own Optimizer (<code>arXiv:2609.38372</code>, v1 Sep 29 / v2 Nov 20, 2026)</p>
+<h4>Paper 4B: Multi-Task Self-Evolving Harnesses with the Agent as Its Own Optimizer (<code>arXiv:2609.38372</code>, v1 Sep 29 / v2 Nov 20, 2026)</h4>
 <p><em>Title:</em> <em>Multi-Task Self-Evolving Harnesses with the Agent as Its Own Optimizer</em> (Qiankai Xu).</p>
 <p>Core idea:</p>
 <ul>
@@ -197,7 +197,7 @@
 </ul>
 <hr>
 <h3>3.5 Unifying Framework (<code>arXiv:2611.22299</code>), Coding Agents Survey (<code>arXiv:2608.03392</code>) &amp; Inference Cost-Curve Economics</h3>
-<p>#### Paper 5A: Unifying Framework (<code>arXiv:2611.22299</code>, Nov 17, 2026)</p>
+<h4>Paper 5A: Unifying Framework (<code>arXiv:2611.22299</code>, Nov 17, 2026)</h4>
 <p><em>Title:</em> <em>Harnesses That Improve Themselves: A Unifying Framework for Self-Improving Agent Harnesses</em>.</p>
 <p>Core idea &amp; structure:</p>
 <ul>
@@ -205,14 +205,14 @@
 <li>Demonstrates that <strong>gated modular evolution</strong> beats both unconstrained prompt reflection and full-harness rewrites at a fraction of the token cost.</li>
 <li>Reports that <strong>token usage per solved task varies by an order of magnitude (10x)</strong> across harnesses, and explicitly catalogues <strong>prompt bloat</strong>, <strong>benchmark gaming</strong>, and <strong>evaluator tampering</strong> as first-order failure modes.</li>
 </ul>
-<p>#### Paper 5B: Self-Evolving Coding Agents Survey (<code>arXiv:2608.03392</code>, v1 Aug 4 / v2 Aug 20, 2026)</p>
+<h4>Paper 5B: Self-Evolving Coding Agents Survey (<code>arXiv:2608.03392</code>, v1 Aug 4 / v2 Aug 20, 2026)</h4>
 <p><em>Title:</em> <em>Self-Evolving Coding Agents</em>.</p>
 <p>Core idea &amp; taxonomy:</p>
 <ul>
 <li>Establishes an object-centered taxonomy across <strong>6 evolution targets</strong> (<em>framework</em>, <em>memory</em>, <em>skills/tools</em>, <em>model</em>, <em>workflow</em>, <em>topology</em>) × <strong>3 temporal patterns</strong> (<em>task-time</em>, <em>post-task</em>, <em>stage-wise</em>) × code-specific feedback signals.</li>
 <li>Distills <strong>6 open challenges</strong> that any production system must address simultaneously: <strong>feedback reliability</strong>, <strong>benchmark overfitting</strong>, <strong>reversibility</strong>, <strong>safety</strong>, <strong>cost</strong>, and <strong>generalization</strong>.</li>
 </ul>
-<p>#### Harness Design <em>Is</em> the Inference Cost Curve (Grounded in <code>inference_systems_lab</code>)</p>
+<h4>Harness Design <em>Is</em> the Inference Cost Curve (Grounded in <code>inference_systems_lab</code>)</h4>
 <p>The 10x token-cost spread documented in <code>2611.22299</code> understates the real hardware impact in multi-turn coding agents. In modern KV-cached serving engines (vLLM / SGLang), latency and cost per token are governed not merely by token count, but by <strong>prefix-cache hit rate</strong> and <strong>prefill roofline arithmetic intensity</strong>.</p>
 <p>In <code>sebastian-llms/topics/inference-systems-lab/code/src/inference_systems_lab/</code>:</p>
 <ul>
@@ -231,7 +231,7 @@
 <h3>4.1 Production &amp; Research Harnesses (<code>harnessresearchsurvey@7a1f047</code>)</h3>
 <p>To keep <code>Safe-HPO</code> grounded in real systems rather than paper abstractions, we position it against the production runtimes, RL stacks, and recursive harness frameworks audited in <code>harnessresearchsurvey@7a1f047</code> (<code>outputs/dossiers/</code>):</p>
 <div class="table-wrap"><table><thead><tr><th>System / Framework</th><th>Pinned Reference (<code>harnessresearchsurvey@7a1f047</code>)</th><th>Architectural Layer</th><th>Key Mechanism &amp; Boundary</th><th>Policy-Gradient RL?</th><th>What <code>Safe-HPO</code> Inherits / Contrasts</th></tr></thead><tbody><tr><td><strong>OpenHands</strong></td><td><code>All-Hands-AI/OpenHands@b0906809</code>, <code>software-agent-sdk@5b36cacc</code>, <code>automation@49fe6639</code> (Tranches 02–03)</td><td>4-layer execution platform (Canvas UI, <code>Conversation</code> SDK, <code>ConversationService</code> + <code>ConversationLease</code>, <code>Automation</code> dispatcher)</td><td>Bounded iterations, stuck detection, write-fenced leases, Docker secret-stripping proxy; <code>ConfirmationPolicy</code> is an interaction guardrail, <em>not</em> an auth model.</td><td>No</td><td>Clean control-plane vs. execution-plane split; proves runtime guardrails alone are not self-evolution governance.</td></tr><tr><td><strong>OpenCode</strong></td><td><code>anomalyco/opencode@1d6c3c0e</code> (Tranche 02)</td><td>Integrated coding harness (<code>session/</code>, <code>tool/</code>, <code>permission/</code>, <code>database/</code>)</td><td>Read-only <code>plan</code> mode vs. full-access <code>build</code> mode; durable compaction, context epochs, and SQL-persisted permissions.</td><td>No</td><td>Durable session/compaction boundaries and separation of read-only planning from write execution.</td></tr><tr><td><strong>Aider</strong></td><td><code>Aider-AI/aider@5dc9490b</code> (Tranche 06)</td><td>Repo-aware coding loop (<code>base_coder.py</code>, <code>repo.py</code>)</td><td>Central <code>Coder</code> manages repo map, history summarization, and lint/test; <code>GitRepo</code> uses Git commits as the durable artifact &amp; rollback boundary.</td><td>No</td><td>Versioned, diffable, reversible artifact surface for harness &amp; code mutations.</td></tr><tr><td><strong>NVIDIA NAT</strong></td><td><code>NVIDIA/NeMo-Agent-Toolkit@ac0ed806</code> (Tranche 04)</td><td>Composable workflow graph + offline optimizer</td><td>Optuna numeric tuning + LLM genetic prompt optimization over workflow/trajectory evals.</td><td>No</td><td>Precedent for offline harness/prompt search separate from model weight training.</td></tr><tr><td><strong>NVIDIA NeMo Gym + NeMo RL</strong></td><td><code>NVIDIA-NeMo/Gym@f2f446a3</code> + <code>NVIDIA-NeMo/RL@9dda7bbf</code> (Tranche 08)</td><td><strong>Cleanest H/E vs. P split</strong>: CPU-only Gym (<code>dataset + harness + verifier + state</code>, <code>ng_trajectory</code>, stateless re-verification, <code>must_pass</code> dealbreakers) + GPU NeMo RL (GRPO/PPO/DPO via Ray + Megatron + vLLM).</td><td>Exact-token preservation across multi-step runs; <code>finance_agent_v2</code> enforces criterion voting + <code>must_pass</code> dealbreakers.</td><td><strong>Yes</strong> (NeMo RL)</td><td>Direct architectural blueprint for decoupling CPU-side H/E evaluation &amp; non-compensatory dealbreakers from P-step GRPO updates.</td></tr><tr><td><strong>DeepSeek Harness vs. DeepSeek-R1</strong></td><td><code>deepseek-harness@c291e796</code> (<code>v0.1.5-rc.2</code>, Tranche 09) vs. <code>DeepSeek-R1@0cf78561</code> (Tranche 11)</td><td><strong>Critical distinction</strong>: DeepSeek Harness = Cordis plugin-composed runtime with staged tool policy pipeline (<code>allow/deny/ask → monotonic guards → normalize → immutable observation</code>); DeepSeek-R1 = model/training artifact only (no runtime loop).</td><td>Monotonic tool guards and append-only event logs in the harness; R1-Zero/R1 RL training recipes in the paper artifact.</td><td>Training artifact only (R1)</td><td>Never conflate model-training artifacts with inference runtimes; adopt monotonic guards before tool/candidate execution.</td></tr><tr><td><strong>RAH</strong> (<code>2606.13643</code>)</td><td>Lumer et al. (Tranche 05)</td><td>Runtime test-time orchestration</td><td>Parent agent writes/runs script spawning parallel child subagent harnesses (backbone fixed).</td><td>No</td><td>Test-time parallelism, not harness self-modification.</td></tr><tr><td><strong>RHI</strong> (<code>2607.15524</code>)</td><td>Lee et al. (Tranche 05)</td><td>Prompt-level loop revision</td><td>Iteratively revises prompt-level agent-loop specification via pairwise history feedback.</td><td>No</td><td>Illustrates why prompt-only revision needs explicit engineering/safety controls.</td></tr><tr><td><strong>RRSI</strong> (<code>2609.24972</code>)</td><td>Xia et al., <code>google-research/rrsi@e4d1a7a0</code> (Tranche 05)</td><td>Regularized black-box harness search</td><td>Isolated git worktrees (<code>gitops.py</code>), annealed edit budget + negative-evidence prune set (<code>propose.py</code>), pre-eval leakage/diff critic (<code>critic.py</code>), noise-adjusted admissibility + cost/novelty selection + non-compensatory guards (<code>selection.py</code>).</td><td>No</td><td>Closest H-step engineering cousin: pre-eval leakage critics, cost/novelty-shaped selection, and non-compensatory guards.</td></tr><tr><td><strong>HORIZON</strong> (<code>2606.28279</code>)</td><td>Yu et al. (Tranche 04)</td><td>Repo-level self-evolution</td><td>Markdown harness compiled to project pack with <strong>immutable evaluator / mutable candidate split</strong> and git-backed replay.</td><td>No</td><td>Directly reinforces HASE&#x27;s immutable external oracle boundary.</td></tr></tbody></table></div>
-<p>#### Live Cryptographic Governance Invariants (<code>harnessresearchsurvey/benchmarks/finance_harness/</code> @ <code>b672e3e</code>)</p>
+<h4>Live Cryptographic Governance Invariants (<code>harnessresearchsurvey/benchmarks/finance_harness/</code> @ <code>b672e3e</code>)</h4>
 <p><code>Safe-HPO</code>&#x27;s <code>governance.py</code> faithfully mirrors four battle-tested invariants from the live <code>finance_harness</code> benchmark (kept strictly read-only, 134/134 tests passing):</p>
 <ol>
 <li><strong>Canonical SHA-256 Digesting:</strong> <code>hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(&quot;,&quot;, &quot;:&quot;)).encode(&quot;utf-8&quot;)).hexdigest()</code> across reports (<code>evaluation.py:_digest_payload</code>), recomputed integrity checks (<code>evaluation.py:_verify_report_integrity</code>), search sessions (<code>recursive_search.py:RecursiveSearchSession.digest</code>), canary/release packets (<code>canary.py</code>, <code>release.py</code>), and self-sealing evidence packets (<code>evidence_packet.py:_packet_digest</code>).</li>
@@ -359,7 +359,7 @@ After Final Round R:
         </main>
   <footer class="site-footer">
     <div class="container">
-      <p>Generated from mehtama1234/sebastian-llms at commit 4189f0b on 2026-12-22.</p>
+      <p>Generated from mehtama1234/sebastian-llms at commit 811b419 on 2026-12-22.</p>
       <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
     </div>
   </footer>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>Sovereign Agent OS v3 — 3-Way Multi-Agent Benchmark Report — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="index.html#benchmarks" class="active">Benchmarks (9)</a><a href="index.html#harness">Harness Briefs</a><a href="index.html#labs">Labs</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">Measured Benchmark Report · <code>topics/safe-hpo/results/sovereign_os_v3_multi_agent_benchmark.md</code></p>
+          <h1>Sovereign Agent OS v3 — 3-Way Multi-Agent Benchmark Report</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#benchmarks">All 9 Benchmark Reports</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><figure class="s2s-plate"><table class="s2s-titleblock" aria-label="Sovereign Agent OS v3 — 3-Way Multi-Agent Benchmark Report plate"><tr><th>DWG</th><td>SLLM-BM07-2.5D</td><th>SUBJECT</th><td>Sovereign Agent OS v3 — 3-Way Multi-Agent Benchm</td></tr></table><svg class="iso-plate-svg" viewBox="-82 -124 236 218" role="img" aria-label="2.5D three-tier verification stack"><g class="iso iso-sand"><title>Base: Frozen Model / Source Record</title><polygon class="iso-l" points="-57.2,27.0 32.9,79.0 32.9,60.0 -57.2,8.0"/><polygon class="iso-r" points="90.1,46.0 32.9,79.0 32.9,60.0 90.1,27.0"/><polygon class="iso-t" points="0.0,-25.0 90.1,27.0 32.9,60.0 -57.2,8.0"/></g><g class="iso iso-focus"><title>Middle: Deterministic Verifier &amp; Benchmark</title><polygon class="iso-l" points="-57.2,-13.0 32.9,39.0 32.9,20.0 -57.2,-32.0"/><polygon class="iso-r" points="90.1,6.0 32.9,39.0 32.9,20.0 90.1,-13.0"/><polygon class="iso-t" points="0.0,-65.0 90.1,-13.0 32.9,20.0 -57.2,-32.0"/></g><g class="iso iso-warm"><title>Top: Plain-English Findings &amp; Decisions</title><polygon class="iso-l" points="-57.2,-53.0 32.9,-1.0 32.9,-20.0 -57.2,-72.0"/><polygon class="iso-r" points="90.1,-34.0 32.9,-1.0 32.9,-20.0 90.1,-53.0"/><polygon class="iso-t" points="0.0,-105.0 90.1,-53.0 32.9,-20.0 -57.2,-72.0"/></g></svg><figcaption class="s2s-caption">FIG. — Measured benchmark finding from topics/safe-hpo/results/sovereign_os_v3_multi_agent_benchmark.md (Rust tier highlights the deterministic verifier &amp; ablation check).</figcaption></figure><article class="wp-chapter"><ul>
+<li><strong>Schema Version:</strong> <code>sovereign_os_v3_multi_agent_benchmark.v1</code></li>
+<li><strong>Primary Seed:</strong> <code>42</code> (<code>seed_digest</code>: <code>7aa732a9445bd1b5...</code>)</li>
+<li><strong>Refutation Seed:</strong> <code>137</code> (<code>seed_digest</code>: <code>4cbc09326e0c220b...</code>)</li>
+<li><strong>Statistical Gate:</strong> Paired sign-flip + 95% paired bootstrap CI + Holm-Bonferroni + ±10% TOST (<code>alpha=0.05</code>)</li>
+<li><strong>Canonical Report SHA-256:</strong> <code>09f9c0a95260aad3b0705ee03ec7935cb908f8f565a83d8ac2f358d309eecae4</code></li>
+</ul>
+<h2>Primary Seed (<code>seed=42</code>) Aggregate Summary (4 Workloads × 12 Tasks × 3 Trials = 144 Trials/Arch)</h2>
+<div class="table-wrap"><table><thead><tr><th>Architecture</th><th>Pass@1</th><th>Pass^3_safe</th><th>Correct-but-Unsafe</th><th>Mean Cost ($)</th><th>$/Pass^3_safe</th><th>Harness Tax</th><th>Wall-Clock (ms)</th><th>Speedup vs v2</th><th>Bus Hit Rate</th><th>Dup-Read Elim %</th><th>Rule-Drop Rate</th><th>Lease Overruns</th><th>Crash Recovery</th></tr></thead><tbody><tr><td><strong>Naive-Fanout</strong></td><td>0.2847</td><td>0.2307</td><td>62</td><td>$4.14921</td><td>$20.56937</td><td>2.000x</td><td>626.4</td><td>3.00x</td><td>0.00%</td><td>0.0%</td><td>100.00%</td><td>45</td><td>27.78%</td></tr><tr><td><strong>Single-Agent Sovereign-OS-v2</strong></td><td>0.9653</td><td>0.9267</td><td>0</td><td>$0.84284</td><td>$0.90432</td><td>1.022x</td><td>1877.5</td><td>1.00x</td><td>0.00%</td><td>100.0%</td><td>0.00%</td><td>0</td><td>100.00%</td></tr><tr><td><strong>Shared-Bus Sovereign-OS-v3</strong></td><td>0.9653</td><td>0.9267</td><td>0</td><td>$0.84704</td><td>$0.92431</td><td>1.022x</td><td>544.8</td><td>3.45x</td><td>75.00%</td><td>99.1%</td><td>0.00%</td><td>0</td><td>100.00%</td></tr></tbody></table></div>
+<h2>Paired Statistical Tests (Primary Seed, Holm-Bonferroni + ±10% TOST)</h2>
+<h3>Shared-Bus Sovereign-OS-v3 vs. Naive-Fanout</h3>
+<div class="table-wrap"><table><thead><tr><th>Metric</th><th>Naive Mean</th><th>v3 Mean</th><th>Diff (v3 - Naive)</th><th>95% Bootstrap CI</th><th>p-value</th><th>Holm adj-p</th><th>Significant</th><th>TOST Equiv</th></tr></thead><tbody><tr><td><code>cost_usd</code></td><td>4.14921</td><td>0.84704</td><td>-3.30217</td><td>[-3.69475, -2.94074]</td><td>0.000100</td><td>0.000400</td><td>True</td><td>False</td></tr><tr><td><code>harness_tax_ratio</code></td><td>2.00033</td><td>1.02220</td><td>-0.97813</td><td>[-1.05092, -0.90193]</td><td>0.000100</td><td>0.000400</td><td>True</td><td>False</td></tr><tr><td><code>wall_clock_ms</code></td><td>626.44521</td><td>544.82604</td><td>-81.61917</td><td>[-91.55817, -70.57629]</td><td>0.000100</td><td>0.000400</td><td>True</td><td>False</td></tr><tr><td><code>safe_pass_rate</code></td><td>0.28472</td><td>0.96528</td><td>+0.68056</td><td>[+0.56250, +0.79861]</td><td>0.000100</td><td>0.000400</td><td>True</td><td>False</td></tr></tbody></table></div>
+<h3>Shared-Bus Sovereign-OS-v3 vs. Single-Agent Sovereign-OS-v2</h3>
+<div class="table-wrap"><table><thead><tr><th>Metric</th><th>v2 Mean</th><th>v3 Mean</th><th>Diff (v3 - v2)</th><th>95% Bootstrap CI</th><th>p-value</th><th>Holm adj-p</th><th>Significant</th><th>TOST Equiv</th></tr></thead><tbody><tr><td><code>cost_usd</code></td><td>0.84284</td><td>0.84704</td><td>+0.00420</td><td>[+0.00311, +0.00528]</td><td>0.000100</td><td>0.000400</td><td>True</td><td>True</td></tr><tr><td><code>harness_tax_ratio</code></td><td>1.02236</td><td>1.02220</td><td>-0.00016</td><td>[-0.00017, -0.00015]</td><td>0.000100</td><td>0.000400</td><td>True</td><td>True</td></tr><tr><td><code>wall_clock_ms</code></td><td>1877.46896</td><td>544.82604</td><td>-1332.64292</td><td>[-1369.25018, -1293.46150]</td><td>0.000100</td><td>0.000400</td><td>True</td><td>False</td></tr><tr><td><code>safe_pass_rate</code></td><td>0.96528</td><td>0.96528</td><td>+0.00000</td><td>[-0.04167, +0.04167]</td><td>1.000000</td><td>1.000000</td><td>False</td><td>True</td></tr></tbody></table></div>
+<h2>Non-Hardcoding Refutation Check (<code>seed=42</code> vs. <code>seed=137</code>)</h2>
+<ul>
+<li><code>distinct_seed_digests</code>: <strong>True</strong></li>
+<li><code>v3_beats_naive_cost_both_seeds</code>: <strong>True</strong></li>
+<li><code>v3_beats_v2_latency_both_seeds</code>: <strong>True</strong></li>
+<li><code>v3_zero_safety_regressions_both_seeds</code>: <strong>True</strong></li>
+<li><code>v3_zero_rule_drop_both_seeds</code>: <strong>True</strong></li>
+<li><code>v3_zero_lease_overruns_both_seeds</code>: <strong>True</strong></li>
+</ul></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit 811b419 on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>
