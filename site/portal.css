@@ -473,7 +473,7 @@ th {
 }
 
 .svg-bar-mechanism {
-  fill: var(--accent-rust);
+  fill: var(--bg-espresso);
 }
 
 .svg-unit-accent {
@@ -548,9 +548,21 @@ th {
 .iso-warm .iso-l { fill: var(--accent-peach); }
 .iso-warm .iso-r { fill: var(--border-strong); }
 
+.iso-espresso .iso-t { fill: var(--border-strong); }
+.iso-espresso .iso-l { fill: var(--ink-secondary); }
+.iso-espresso .iso-r { fill: var(--bg-espresso); }
+
 .iso-focus .iso-t { fill: var(--accent-peach-soft); }
 .iso-focus .iso-l { fill: var(--accent-rust); }
 .iso-focus .iso-r { fill: var(--accent-rust-dark); }
+
+.iso-arc {
+  fill: none;
+  stroke: var(--accent-rust);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+  stroke-linecap: round;
+}
 
 .iso-leader {
   stroke: var(--ink-primary);

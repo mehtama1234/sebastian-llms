@@ -221,31 +221,75 @@ def svg_25d_pillars(blog_n: int, harness_n: int, bench_n: int, labs_n: int, sha:
 
 
 def svg_25d_tier_plate(dwg_id: str, title: str, caption: str, focus_idx: int = 0) -> str:
-    """Custom 2.5D 3-tier architectural stack plate for individual blog, harness, benchmark, and lab pages."""
-    tiers = [
-        ("Top: Plain-English Findings & Decisions", "iso-focus" if focus_idx == 0 else "iso-warm", 86.0),
-        ("Middle: Deterministic Verifier & Benchmark", "iso-focus" if focus_idx == 1 else "iso-warm", 46.0),
-        ("Base: Frozen Model / Source Record", "iso-focus" if focus_idx == 2 else "iso-sand", 6.0),
-    ]
-    w, d, h = 104.0, 66.0, 19.0
-    layers: list[str] = []
-    for lbl, cls, z in reversed(tiers):
-        left = [_iso(0, d, z), _iso(w, d, z), _iso(w, d, z + h), _iso(0, d, z + h)]
-        right = [_iso(w, 0, z), _iso(w, d, z), _iso(w, d, z + h), _iso(w, 0, z + h)]
-        top = [_iso(0, 0, z + h), _iso(w, 0, z + h), _iso(w, d, z + h), _iso(0, d, z + h)]
-        layers.append(
-            f'<g class="iso {cls}"><title>{esc(lbl)}</title>'
+    """Content-matched handcrafted 2.5D coffee-cream architectural illustration (rare rust focal accent)."""
+    def box(x0: float, y0: float, z0: float, w: float, d: float, h: float, cls: str, tip: str) -> str:
+        left = [_iso(x0, y0 + d, z0), _iso(x0 + w, y0 + d, z0), _iso(x0 + w, y0 + d, z0 + h), _iso(x0, y0 + d, z0 + h)]
+        right = [_iso(x0 + w, y0, z0), _iso(x0 + w, y0 + d, z0), _iso(x0 + w, y0 + d, z0 + h), _iso(x0 + w, y0, z0 + h)]
+        top = [_iso(x0, y0, z0 + h), _iso(x0 + w, y0, z0 + h), _iso(x0 + w, y0 + d, z0 + h), _iso(x0, y0 + d, z0 + h)]
+        return (
+            f'<g class="iso {cls}"><title>{esc(tip)}</title>'
             f'<polygon class="iso-l" points="{_pts(left)}"/>'
             f'<polygon class="iso-r" points="{_pts(right)}"/>'
             f'<polygon class="iso-t" points="{_pts(top)}"/></g>'
         )
+
+    low = (dwg_id + " " + title).lower()
+    if dwg_id.startswith("SLLM-WP"):
+        # 5-Rung Why-Ladder staircase (cream -> latte -> rust limit -> espresso -> warm)
+        body = (
+            box(0, 18, 0, 26, 36, 22, "iso-sand", "Rung 1: What Changed")
+            + box(32, 18, 0, 26, 36, 42, "iso-warm", "Rung 2: Immediate Cause")
+            + box(64, 18, 0, 26, 36, 68, "iso-focus", "Rung 3: Fundamental Limit")
+            + box(96, 18, 0, 26, 36, 86, "iso-espresso", "Rung 4: Simple Picture")
+            + box(128, 18, 0, 26, 36, 102, "iso-warm", "Rung 5: Disproof Test")
+        )
+    elif dwg_id.startswith("SLLM-CH"):
+        # 8-chapter progressive track highlighting active chapter
+        ch_num = int(re.sub(r"[^0-9]", "", dwg_id[7:9]) or "1")
+        body = ""
+        for k in range(1, 9):
+            cls = "iso-focus" if k == ch_num else ("iso-espresso" if k < ch_num else "iso-sand")
+            body += box((k - 1) * 22, 20, 0, 18, 38, 22 + k * 9, cls, f"Chapter {k}")
+    elif dwg_id.startswith("SLLM-BM"):
+        # Measured ablation twin-column prism (baseline cream vs verified espresso/rust)
+        body = (
+            box(0, 0, 0, 166, 88, 10, "iso-sand", "Deterministic benchmark bed")
+            + box(22, 22, 10, 44, 44, 44, "iso-warm", "Baseline configuration")
+            + box(94, 22, 10, 44, 44, 88, "iso-focus", "Verified harness / candidate")
+        )
+    elif any(k in low for k in ("attention", "kv", "deepseek", "qwen", "inference", "latent", "activation")):
+        # 2.5D stacked memory + tiled compute silicon package
+        body = (
+            box(0, 0, 0, 166, 92, 12, "iso-sand", "Silicon substrate")
+            + box(14, 18, 12, 30, 56, 54, "iso-warm", "KV / HBM memory stack")
+            + box(56, 18, 12, 54, 56, 30, "iso-espresso", "Frozen backbone compute")
+            + box(66, 26, 42, 34, 40, 18, "iso-focus", "Tiled SRAM / latent context")
+            + box(122, 18, 12, 30, 56, 54, "iso-warm", "KV / HBM memory stack")
+        )
+    elif any(k in low for k in ("sandbox", "safe", "eval", "sec", "coding")):
+        # 2.5D sandboxed containment vault with outer policy wall & inner verified core
+        body = (
+            box(10, 10, 0, 140, 82, 12, "iso-sand", "Isolated container floor")
+            + box(18, 18, 12, 124, 12, 54, "iso-espresso", "Policy containment wall")
+            + box(52, 36, 12, 56, 38, 42, "iso-warm", "Sandboxed agent workspace")
+            + box(68, 44, 54, 24, 22, 22, "iso-focus", "Hard-gated verifier")
+        )
+    else:
+        # 2.5D harness verification gate pipeline
+        body = (
+            box(0, 20, 0, 38, 44, 40, "iso-sand", "Model proposal")
+            + box(46, 26, 0, 14, 32, 72, "iso-espresso", "Policy & schema gate")
+            + box(68, 20, 0, 38, 44, 54, "iso-warm", "Bounded repair step")
+            + box(114, 26, 0, 14, 32, 82, "iso-focus", "Deterministic replay check")
+            + box(136, 20, 0, 34, 44, 64, "iso-sand", "Audited output")
+        )
+
     return (
         '<figure class="s2s-plate">'
         f'<table class="s2s-titleblock" aria-label="{esc(title)} plate">'
         f'<tr><th>DWG</th><td>{esc(dwg_id)}</td><th>SUBJECT</th><td>{esc(title[:48])}</td></tr></table>'
-        '<svg class="iso-plate-svg" viewBox="-82 -124 236 218" role="img" aria-label="2.5D three-tier verification stack">'
-        + "".join(layers)
-        + "</svg>"
+        '<svg class="iso-plate-svg" viewBox="-98 -116 286 218" role="img" aria-label="Handcrafted 2.5D architectural diagram">'
+        f"{body}</svg>"
         f'<figcaption class="s2s-caption">{esc(caption)}</figcaption>'
         "</figure>"
     )
