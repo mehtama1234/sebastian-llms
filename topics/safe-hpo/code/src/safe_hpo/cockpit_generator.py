@@ -549,7 +549,7 @@ _HTML_TEMPLATE = """<!DOCTYPE html>
     line-height: 1.5;
   }
   header {
-    background: linear-gradient(180deg, #101829 0%, #f4ede1 100%);
+    background: #ece4d5;
     border-bottom: 1px solid var(--border);
     padding: 22px 28px 16px;
   }
@@ -1095,7 +1095,7 @@ const PILLAR_COLORS = {
   "v2": "#5e432c",
   "pillar1": "#8c5d33",
   "pillar2": "#3a2e26",
-  "pillar3": "#ec4899"
+  "pillar3": "#7a4b2a"
 };
 
 const fmtNum = (v, d = 4) => (v === null || v === undefined || Number.isNaN(Number(v))) ? "—" : Number(v).toFixed(d);
