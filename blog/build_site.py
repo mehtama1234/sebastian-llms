@@ -217,9 +217,12 @@ def markdown_to_html(md: str, diagram_html: str = "") -> str:
                 code.append(html.escape(lines[i]))
                 i += 1
             i += 1  # skip closing fence
-            if lang == "mermaid" and diagram_html and not diagram_placed:
-                out.append(diagram_html)
-                diagram_placed = True
+            if lang == "mermaid" and diagram_html:
+                if not diagram_placed:
+                    out.append(diagram_html)
+                    diagram_placed = True
+                else:
+                    out.append('<blockquote class="s2s-fig-ref"><strong>Architecture Plate:</strong> Illustrated in the handcrafted 2.5D Figure 01 above.</blockquote>')
             else:
                 out.append(f"<pre><code>{chr(10).join(code)}</code></pre>")
             continue
@@ -238,7 +241,7 @@ def markdown_to_html(md: str, diagram_html: str = "") -> str:
         if m:
             level = len(m.group(1))
             out.append(f"<h{level}>{render_inline(m.group(2))}</h{level}>")
-            if level == 1 and diagram_html and not diagram_placed and "```mermaid" not in md:
+            if level == 1 and diagram_html and not diagram_placed:
                 out.append(diagram_html)
                 diagram_placed = True
             i += 1
@@ -330,9 +333,11 @@ li {{ margin:5px 0; }}
 figure.s2s-figure {{ margin:22px 0; padding:14px 16px; background:var(--bg); border:1.4px solid var(--ink);
   border-radius:8px; box-shadow:5px 5px 0 var(--line); }}
 figure.s2s-figure svg {{ width:100%; height:auto; display:block; }}
-.s2s-fig-head {{ display:flex; justify-content:space-between; font-family:ui-monospace,Menlo,Consolas,monospace;
-  font-size:10.5px; letter-spacing:.07em; color:var(--muted); padding-bottom:8px; margin-bottom:8px;
-  border-bottom:1px solid var(--line); text-transform:uppercase; }}
+.s2s-fig-head {{ display:flex; justify-content:space-between; align-items:baseline; gap:16px;
+  font-family:ui-monospace,Menlo,Consolas,monospace; font-size:10.5px; letter-spacing:.07em;
+  color:var(--muted); padding-bottom:8px; margin-bottom:8px; border-bottom:1px solid var(--line);
+  text-transform:uppercase; }}
+.s2s-fig-head span:last-child {{ flex-shrink:0; white-space:nowrap; }}
 figure.s2s-figure figcaption {{ margin-top:10px; font-size:13px; color:var(--muted); }}
 .pager {{ display:flex; justify-content:space-between; margin-top:44px; padding-top:18px;
   border-top:1px solid var(--line); font-size:14px; }}
