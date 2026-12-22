@@ -559,9 +559,54 @@ th {
 .iso-arc {
   fill: none;
   stroke: var(--accent-rust);
-  stroke-width: 2;
-  stroke-dasharray: 5 4;
+  stroke-width: 2.2;
+  stroke-dasharray: 6 4;
   stroke-linecap: round;
+}
+
+.iso-grid {
+  stroke: var(--border-subtle);
+  stroke-width: 1;
+}
+
+.iso-shadow {
+  fill: var(--bg-stone);
+  opacity: 0.75;
+}
+
+.iso-wire {
+  fill: none;
+  stroke: var(--ink-primary);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.iso-wire-muted {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.4;
+  stroke-dasharray: 4 3;
+}
+
+.iso-callout {
+  font-family: var(--font-label);
+  font-size: 22px;
+  font-weight: 600;
+  fill: var(--ink-primary);
+}
+
+.iso-callout-sub {
+  font-family: var(--font-label);
+  font-size: 22px;
+  fill: var(--ink-secondary);
+}
+
+.iso-callout-rust {
+  font-family: var(--font-label);
+  font-size: 22px;
+  font-weight: 700;
+  fill: var(--accent-rust);
 }
 
 .iso-leader {
