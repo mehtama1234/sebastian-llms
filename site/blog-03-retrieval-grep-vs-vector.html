@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>Retrieval: is grep all you need? — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html" class="active">LLM Lab Blog</a><a href="#harness">Harness Briefs</a><a href="#labs">Labs &amp; Dashboards</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">LLM Lab Blog · Chapter 3 of 8 · <code>blog/llm-lab/03-retrieval-grep-vs-vector.md</code></p>
+          <h1>Retrieval: is grep all you need?</h1>
+          <div class="hero-actions"><a class="btn btn-secondary" href="blog-02-how-the-benchmark-works.html">← Previous Chapter</a><a class="btn btn-primary" href="blog-04-context-delivery.html">Next Chapter →</a><a class="btn btn-secondary" href="index.html">Back to Hub</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><article class="wp-chapter"><p><strong>The question:</strong> to find the right file in a repo, is plain text search enough,</p>
+<p>or do you need embeddings?</p>
+<p><strong>The paper:</strong> <em>Is Grep All You Need? How Agent Harnesses Reshape Agentic Search.</em></p>
+<p>Its surprising claim is that plain lexical search is often good enough for coding</p>
+<p>agents, and the expensive vector database is not always worth it.</p>
+<h2>The three modes</h2>
+<p>The code offers three search modes (<code>retrieval.py</code>):</p>
+<ul>
+<li><strong>Lexical</strong>: score files by shared words with the query. This is grep with a</li>
+</ul>
+<p>ranking. It is great at exact words and blind to synonyms.</p>
+<ul>
+<li><strong>Vector</strong>: score files by meaning, using a small concept-space embedding.</li>
+</ul>
+<p>This bridges synonyms and is weaker on exact, rare identifiers.</p>
+<ul>
+<li><strong>Hybrid</strong>: run both and merge the two rankings with reciprocal-rank fusion.</li>
+</ul>
+<p>It tries to keep each mode&#x27;s strengths, and it pays for two searches.</p>
+<p>To make the difference real and not a coin flip, the lab uses a clean caricature:</p>
+<p>the embedding only understands the ten known concepts and is completely blind to</p>
+<p>exact identifiers, while lexical search keeps every exact word. So each mode has</p>
+<p>a clear blind spot, and the tasks are built to poke both.</p>
+<h2>What the run showed</h2>
+<div class="table-wrap"><table><thead><tr><th>Mode</th><th>Honest success</th><th>Hallucination</th><th>Search cost (ops)</th></tr></thead><tbody><tr><td>Lexical (baseline)</td><td>0.67</td><td>0.17</td><td>70</td></tr><tr><td>Vector</td><td>0.58</td><td>0.25</td><td>120</td></tr><tr><td>Hybrid</td><td>0.67</td><td>0.17</td><td>190</td></tr></tbody></table></div>
+<p>Read that carefully:</p>
+<ul>
+<li><strong>Lexical is the strongest single default.</strong> It ties hybrid on honest success</li>
+</ul>
+<p>and costs the least.</p>
+<ul>
+<li><strong>Vector did worse overall.</strong> It won the synonym tasks but lost the</li>
+</ul>
+<p>exact-identifier tasks, and the identifier losses outnumbered the synonym wins</p>
+<p>on this benchmark. When it missed, the model bluffed, so its hallucination rate</p>
+<p>went up.</p>
+<ul>
+<li><strong>Hybrid matched lexical but cost almost three times the search work.</strong> It did</li>
+</ul>
+<p>not find anything lexical alone missed here, so the extra cost bought nothing.</p>
+<p>The lab flags hybrid as &quot;regressed&quot; for exactly this reason: same quality, more</p>
+<p>cost is not an improvement.</p>
+<h2>The one case vector wins</h2>
+<p>There is one task where lexical genuinely fails: the query says &quot;retry on</p>
+<p>timeout&quot; but the file only ever says &quot;reattempt&quot; and &quot;backoff.&quot; Lexical has no</p>
+<p>shared words, so it ranks the right file just outside the top results and misses</p>
+<p>it. Vector, working on meaning, puts it first.</p>
+<p>That is the real lesson. Vector is not better or worse in general. It is better</p>
+<p>exactly when your queries and your code use different words for the same idea.</p>
+<h2>The takeaway</h2>
+<p>The paper&#x27;s title is a good default: for repo search, grep really is most of what</p>
+<p>you need. The lab&#x27;s recommendation:</p>
+<ul>
+<li><strong>Default to lexical search.</strong> It is cheap, predictable, and strong.</li>
+<li><strong>Add vector search only when you know your corpus is paraphrase-heavy</strong> —</li>
+</ul>
+<p>natural-language questions over prose, or code where names and concepts drift</p>
+<p>apart.</p>
+<ul>
+<li><strong>Reach for hybrid when you cannot predict the query mix</strong> and can afford to</li>
+</ul>
+<p>pay for two searches to buy robustness.</p>
+<p>In the code, this is a one-line change: <code>retrieval_mode=RetrievalMode.LEXICAL</code></p>
+<p>versus <code>VECTOR</code> versus <code>HYBRID</code>. The point of the lab is that you can make that</p>
+<p>choice from a number instead of a hunch.</p></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit 4189f0b on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>Qwen3 From Scratch — KV Cache &amp; Generation Parity — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="#harness">Harness Briefs</a><a href="#labs" class="active">Labs &amp; Dashboards</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">Engineering Lab &amp; Architecture · <code>topics/qwen3-from-scratch/README.md</code></p>
+          <h1>Qwen3 From Scratch — KV Cache &amp; Generation Parity</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#labs">All Labs</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><article class="wp-chapter"><p>PyTorch from-scratch implementation of Qwen3 (<code>qwen3_parity.scratch</code>) with official weight-mapping parity, per-layer GQA <code>KVCache</code>, RoPE position offset wiring, and autoregressive <code>generate()</code>.</p>
+<h2>Key Additions</h2>
+<ul>
+<li><strong><code>KVCache</code></strong> (<code>code/src/qwen3_parity/scratch/layers.py</code>, re-exported from <code>model.py</code>):</li>
+<li>Stores un-repeated per-layer <code>(k, v)</code> tensors of shape <code>(batch, num_key_value_heads, cached_len, head_dim)</code> after <code>k_norm</code> and <code>apply_rope(..., offset=offset)</code> and before GQA <code>repeat_interleave</code>.</li>
+<li>Exposes <code>seq_len</code> / <code>offset</code>, <code>get(layer_idx)</code>, <code>update(layer_idx, k, v)</code>, and <code>reset()</code>.</li>
+<li>*<em><code>build_causal_mask(seq_len, </em>, past_len=0, ...)</code>** (<code>code/src/qwen3_parity/scratch/model.py</code>):</li>
+<li>Supports both prefill (<code>past_len=0</code>) and cached incremental/chunked decode (<code>past_len &gt; 0</code>) with shape <code>(1, 1, seq_len, past_len + seq_len)</code>.</li>
+<li><strong><code>Qwen3ScratchModel.forward</code> &amp; <code>generate</code></strong> (<code>code/src/qwen3_parity/scratch/model.py</code>):</li>
+<li><code>forward(input_ids, *, kv_cache=None, offset=None) -&gt; Tensor</code> preserves 100% identical <code>state_dict()</code> keys and default return signature for full compatibility with <code>load_official_weights_into_scratch</code> and <code>smoke.py</code>.</li>
+<li><code>generate(input_ids, *, max_new_tokens, temperature=0.0, top_p=1.0, eos_token_id=None, use_cache=True, generator=None)</code> supports greedy decoding and temperature + top-p nucleus sampling with optional EOS early stopping.</li>
+</ul>
+<h2>Running Tests &amp; Smoke Check</h2>
+<pre><code>PYTHONPATH=$PWD/topics/qwen3-from-scratch/code/src pytest -q topics/qwen3-from-scratch/code/tests
+PYTHONPATH=$PWD/topics/qwen3-from-scratch/code/src python -m qwen3_parity.smoke</code></pre></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit 4189f0b on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

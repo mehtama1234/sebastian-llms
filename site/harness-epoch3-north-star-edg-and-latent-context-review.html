@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>Epoch 3 North Star Synthesis: `HarnessMM` (`arXiv:2610.32813v3`) × `Programmable Latent Context` (`arXiv:2612.15697v1`) — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="#harness" class="active">Harness Briefs</a><a href="#labs">Labs &amp; Dashboards</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">Harness Design · Deep Technical Review · <code>topics/harness-design/epoch3-north-star-edg-and-latent-context-review.md</code></p>
+          <h1>Epoch 3 North Star Synthesis: `HarnessMM` (`arXiv:2610.32813v3`) × `Programmable Latent Context` (`arXiv:2612.15697v1`)</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#harness">All Harness Briefs</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><article class="wp-chapter"><div class="caveat-box"><strong>Evidence pin:</strong></div>
+<div class="caveat-box">1. <strong><code>HarnessMinusMinus</code> (<code>arXiv:2610.32813v3</code>)</strong> — Yuhua Jiang, Chang Xu, Feifei Gao, Li Zhao (Tsinghua University &amp; Microsoft Research Asia, Oct 23, 2026; <code>https://github.com/microsoft/HarnessMinusMinus</code>). Inspected via indexed arXiv v1/v3 excerpts, official GitHub README, and independent XSci / community audits (direct PDF browse blocked by network access limits). Paired with validated MML packet [<code>harnessmm-recursive-efficiency-2610.32813.packet.json</code>](./harnessmm-recursive-efficiency-2610.32813.packet.json).</div>
+<div class="caveat-box">2. <strong><code>Harness/Model Co-Design at the Architectural Level via Programmable Latent Context</code> (<code>arXiv:2612.15697v1</code>)</strong> — Amadou Latyr Ngom &amp; Tim Kraska (MIT CSAIL, Dec 9, 2026). Inspected verbatim from page 1 (Title, Authors, full Abstract, Section 1 Introduction) via user-attached screenshot + DAIR.AI Academy summary. Paired with validated MML packet [<code>programmable-latent-context-2612.15697.packet.json</code>](./programmable-latent-context-2612.15697.packet.json).</div>
+<div class="caveat-box"><strong>MML Status:</strong> Both packets validated (<code>why_ladder.py validate</code> exit <code>0</code>), <code>review_status: &quot;draft_awaiting_meaning_review&quot;</code>, <code>claims_allowed: false</code>.</div>
+<hr>
+<h2>0. Start Here in Plain English (No AI Background Needed)</h2>
+<div class="caveat-box"><strong>The big idea in 3 sentences:</strong> Today&#x27;s AI coding agents waste most of their time and budget in two ways: (1) they call a slow, expensive AI model after <em>every</em> routine tool step even when the next step is already obvious, and (2) whenever they pass notes between steps or helper agents, they squash everything into long, lossy text summaries.</div>
+<p>&gt;</p>
+<div class="caveat-box"><strong>Epoch 3 (<code>Sovereign Agent OS v7</code>)</strong> fixes both at once:</div>
+<div class="caveat-box">1. <strong>Skip unnecessary AI calls with signed receipts (<code>HarnessMM</code>):</strong> The AI writes a checked mini-flowchart up front. Whenever a tool finishes and matches a pre-checked rule, the system runs the next tool directly (<strong>0 AI tokens</strong>) and writes a tamper-proof receipt proving it stayed within the rules.</div>
+<div class="caveat-box">2. <strong>Pass compact internal memory instead of giant text logs (<code>MIT CSAIL Activation Contexts</code>):</strong> When the AI <em>does</em> need to think, small helper adapters compress long files or sub-agent work directly into the AI&#x27;s internal working memory — without changing a single weight of the base AI model.</div>
+<div class="table-wrap"><table><thead><tr><th>Term in This Paper</th><th>Everyday Meaning</th></tr></thead><tbody><tr><td><strong>Token</strong></td><td>A small chunk of text (roughly ¾ of a word). Fewer tokens = faster and cheaper.</td></tr><tr><td><strong>Slow Callback</strong></td><td>Pausing work to ask the main AI model &quot;what should I do next?&quot; after a tool finishes.</td></tr><tr><td><strong>EDG / GDR / CCS</strong></td><td>A checked flowchart (<strong>EDG</strong>), a rule checker that only trusts real tool outputs (<strong>GDR</strong>), and a signed receipt proving an AI call was safely skipped (<strong>CCS</strong>).</td></tr><tr><td><strong>Substitution Paradox</strong></td><td>A common trap: adding a &quot;fast path&quot; that actually costs <em>more</em> total tokens once you count setup, retries, and failures.</td></tr><tr><td><strong>Frozen Base Model</strong></td><td>Keeping the main AI&#x27;s learned parameters 100% locked so nothing accidentally breaks its general intelligence.</td></tr><tr><td><strong>Activation Contexts / KV Pairs</strong></td><td>Compact internal memory notes injected straight into the AI&#x27;s layers instead of pasting pages of plain text.</td></tr></tbody></table></div>
+<hr>
+<h2>1. Deep Review of Paper 1: <code>HarnessMinusMinus</code> (<code>arXiv:2610.32813v3</code>)</h2>
+<h3>What It Actually Introduces</h3>
+<p>Most efficiency work compresses <em>what goes into</em> an LLM call (prompt compression, observation masking, <code>2K</code> output caps). <code>HarnessMM</code> asks a sharper question: <strong>after a tool returns a receipt, did we need to call the LLM at all?</strong></p>
+<ol>
+<li><strong>Executable Decision Graphs (EDGs):</strong> The slow LLM authors an acyclic episode-specific graph of resolved tool actions, <strong>literal arguments</strong>, causal prerequisite edges, and public-state guards.</li>
+<li><strong>Guarded Decision Reuse (GDR):</strong> After each tool call, guards are evaluated <strong>strictly against observed public receipts</strong> (never predicted outputs). If an eligible closed-argument node exists, it activates; otherwise control returns to the slow LLM.</li>
+<li><strong>Certified Callback Substitution (CCS):</strong> Executes the eligible native tool directly and writes a <strong>receipt-bound omission certificate</strong> (<code>graph_hash</code>, <code>decision_id</code>, predecessor receipt, exact arguments, actual tool receipt, omitted slow callback ID) proving $N_{\text{slow}}^{\text{parent}} - N_{\text{slow}}^{\text{HarnessMM}} \ge 1$.</li>
+<li><strong>Offline Recursive Self-Improvement (RSI):</strong> Tunes companion prompt, context, and graph-edit rules on <code>TRAIN</code>, freezes winners on <code>VALIDATION</code>, and evaluates complete-task cost on <code>TEST</code> with model weights fixed.</li>
+</ol>
+<h3>The Honest Numbers (Separating Confounded Headlines From Clean Isolation)</h3>
+<div class="table-wrap"><table><thead><tr><th>Benchmark / Setting</th><th>Baseline</th><th><code>HarnessMM</code></th><th>Token Saving</th><th>Honest Attribution Caveat</th></tr></thead><tbody><tr><td><strong>HumanEval — Codex (98 tasks)</strong></td><td><code>90.82%</code> / <code>66.72k</code></td><td><code>90.82%</code> / <code>47.02k</code></td><td><strong><code>-29.54%</code></strong></td><td>Paired outcomes: <code>5</code> fixed / <code>5</code> broken (within noise); complete-task accounting</td></tr><tr><td><strong>HumanEval — DeepSeek Harness (98 tasks)</strong></td><td><code>71.43%</code> / <code>96.28k</code></td><td><code>85.71%</code> / <code>11.62k</code></td><td><strong><code>-87.93%</code></strong></td><td><strong>Confounded:</strong> bundles RSI prompt, context compaction, and finalization edits with EDG reuse (<code>22</code> fixed / <code>8</code> broken, McNemar <code>p=0.0161</code>)</td></tr><tr><td><strong>MBPP-Sanitized Clean Ablation (257 tasks, Qwen3.5-4B)</strong></td><td><code>93.00%</code> / <code>18.03k</code> (w/o GDR)&lt;br&gt;<code>93.39%</code> / <code>16.37k</code> (w/o CCS)</td><td><strong><code>93.77%</code> / <code>13.17k</code></strong> (<code>407</code> substitutions = <code>1.58/task</code>)</td><td><strong><code>-26.91%</code></strong> vs. single-use&lt;br&gt;<strong><code>-19.52%</code></strong> vs. retained callbacks</td><td><strong>Cleanest causal proof</strong> of GDR+CCS (<code>98.33%</code> CI <code>4.01%–45.57%</code> vs. single-use); accuracy delta not statistically significant</td></tr></tbody></table></div>
+<h3>Most Transferable Principle: <strong>The Substitution Paradox</strong></h3>
+<div class="caveat-box"><em>Every fast-path, cache, router, or subagent layer must name the exact slow LLM callback it removed AND prove complete-task token reduction (charging authorship, selectors, fallbacks, retries, and failed runs).</em></div>
+<hr>
+<h2>2. Deep Review of Paper 2: MIT CSAIL <em>Programmable Latent Context</em> (<code>arXiv:2612.15697v1</code>)</h2>
+<h3>What It Actually Introduces</h3>
+<p>Ngom &amp; Kraska (MIT CSAIL) diagnose the <strong>deepest remaining structural bottleneck</strong> in all of 2026 harness engineering — including post-training co-design (RLVR/GRPO):</p>
+<div class="caveat-box"><em>Current harness/model co-design leaves the communication channel fixed to flat text/audiovisual tokens, forcing lossy truncation at four critical points: long-trajectory compaction summaries, final-answer-only subagent returns, truncated retrieval snippets, and repeated prefill of reused corpora.</em></div>
+<p>Their architectural breakthrough — <strong>Activation Contexts</strong>:</p>
+<ul>
+<li>Keep the <strong>base LLM weights 100% frozen</strong>.</li>
+<li>Let the harness dynamically program small specialized sub-models that compile arbitrary external state into <strong>Activation Contexts</strong> — latent values written directly into the frozen model as:</li>
+</ul>
+<ol>
+<li><strong>Input-layer embeddings</strong>,</li>
+<li><strong>Hidden-layer residuals</strong>, or</li>
+<li><strong>Directly ingested all-layer KV pairs</strong>.</li>
+</ol>
+<h3>Verified Results Across All 4 Workloads (Base Model Frozen)</h3>
+<div class="table-wrap"><table><thead><tr><th>Workload</th><th>Result With Activation Contexts</th><th>Comparison Baseline</th></tr></thead><tbody><tr><td><strong>1. Retrieval QA</strong></td><td>Matches or exceeds full-text accuracy</td><td><strong><code>9×–19×</code> fewer tokens</strong></td></tr><tr><td><strong>2. Corpus Compression (<code>LongHealth</code>)</strong></td><td><strong><code>79.5%</code></strong> (matches full text) at <strong><code>10×</code> fewer tokens</strong>; <strong><code>81.5%</code></strong> with further training</td><td><code>Cartridges</code>: <strong><code>69%</code></strong> despite <strong><code>~100×</code> more training tokens</strong></td></tr><tr><td><strong>3. Compacted Agent Trajectory Resumption</strong></td><td>Preserves full-context info; needs <strong>fewer continuation tokens</strong> on hardest tasks</td><td>Compacts <strong><code>5.6×</code> faster</strong> than text summarization</td></tr><tr><td><strong>4. Multi-Agent Synthesis (<code>DeepMath-103K</code>)</strong></td><td>Main agent reads subagents&#x27; <em>latent trajectories</em> → picks correct run <strong><code>86.6%</code></strong> of the time</td><td>Text-based synthesis: <strong><code>76.5%–77.2%</code></strong> (<strong><code>+9.4</code> to <code>+10.1 pp</code></strong>)</td></tr></tbody></table></div>
+<hr>
+<h2>3. THE NORTH STAR — Unifying Both Papers Into <strong>Sovereign Agent OS v7 (&quot;Epoch 3&quot;)</strong></h2>
+<p>Look at how these two papers form the <strong>exact two orthogonal pillars of the post-text-ReAct era</strong>:</p>
+<div class="table-wrap"><table><thead><tr><th>Epoch</th><th>Core Mechanism</th><th>Fundamental Limit Hit</th></tr></thead><tbody><tr><td><strong>Epoch 1 (2024–2025): Flat Text Scaffolding</strong></td><td>Call LLM after every tool receipt; flatten all state into text prompts</td><td><code>1.33×–5.1×</code> Harness Tax, quadratic context growth, lossy summaries</td></tr><tr><td><strong>Epoch 2 (2026): Sovereign Agent OS v1–v6</strong></td><td>Minimal 4-tool core, <code>2K</code> output cap, 2-level outer/inner KV-aware routing, <code>SharedArtifactBus</code>, <code>AgentSec-Bench</code>, <code>master.db</code>, Bird&#x27;s-Eye Mission Control</td><td>Optimizes the <strong>text-token ReAct loop to its physical floor</strong>, but still calls the LLM on deterministic tool receipts and serializes all state through text</td></tr><tr><td><strong>Epoch 3 (North Star): Zero-Callback + Latent-Channel Sovereign OS</strong></td><td><strong>1. <code>HarnessMM</code> EDG/GDR/CCS:</strong> Skip the LLM entirely (<code>0</code> tokens) on execution-only receipts with receipt-bound Omission Certificates.&lt;br&gt;<strong>2. <code>MIT CSAIL</code> Activation Contexts:</strong> When you <em>must</em> call a frozen open-weight LLM, inject compiled KV/residual Activation Contexts (<code>10×–19×</code> compression, <code>5.6×</code> faster compaction, <code>+10 pp</code> multi-agent synthesis).&lt;br&gt;<strong>3. Sovereign v4–v6 Trust Kernel:</strong> Dual-channel readable projection + <code>ActionFirewall</code> + <code>PolicyEnvelope</code> + paired sign-flip/Holm/TOST <code>CanaryPromotionGate</code> + Bird&#x27;s-Eye Mission Control</td><td><strong>Solves the hidden danger of Epoch 3:</strong> opaque latent KV states and self-mutating EDGs break human auditability and create latent-injection risk unless paired with our deterministic governance &amp; sense-making kernel!</td></tr></tbody></table></div>
+<hr>
+<h2>4. Concrete North-Star Roadmap for Our Repos (<code>sebastian-llms</code> + <code>harnessresearchsurvey</code>)</h2>
+<ol>
+<li><strong>Zero-Callback EDG / GDR / CCS Engine (<code>coding-agents/v2</code> + <code>inference-systems-lab</code>):</strong></li>
+</ol>
+<ul>
+<li>Add pure-stdlib <code>ExecutableDecisionGraph</code>, <code>GuardedDecisionReuse</code>, and <code>CallbackOmissionCertificate</code> into <code>coding_agent_v2</code>, wired directly into <code>HarnessTaxTracer</code> with <strong>strict Substitution Paradox complete-task accounting</strong> (charging plan authorship, selector overhead, fallbacks, and failures) and <code>CanaryPromotionGate</code> paired sign-flip/TOST verification.</li>
+</ul>
+<ol>
+<li><strong>Programmable Latent Context Lab (<code>architecture-advances-2026</code> + <code>inference-systems-lab</code> + <code>coding-agents/v2</code>):</strong></li>
+</ol>
+<ul>
+<li>Build a zero-GPU PyTorch <strong>Activation Context Prototype</strong> on top of our existing <code>qwen3-from-scratch</code> / <code>KVCache</code> transformer (<code>sebastian-llms/topics/architecture-advances-2026/</code>): keep base transformer weights <strong>frozen</strong>, train lightweight latent-context projector sub-models writing <strong>(a) input embeddings, (b) hidden residuals, and (c) all-layer KV pairs</strong>, and benchmark all 3 write modes on retrieval compression, trajectory resumption, and multi-agent trace synthesis!</li>
+</ul>
+<ol>
+<li><strong>Dual-Channel Trust &amp; Sense-Making Bridge (<code>agent-evals</code> + <code>safe-hpo</code> + <code>harnessresearchsurvey</code>):</strong></li>
+</ol>
+<ul>
+<li>Enforce that every <strong>Callback Omission Certificate</strong> and every <strong>Latent Activation Context packet</strong> carries a <strong>human-readable causal receipt + SHA-256 provenance + <code>ActionFirewall</code> policy check</strong> surfaced directly in our <strong>Bird&#x27;s-Eye Mission Control (<code>sovereign_mission_control.html</code>)</strong> — ensuring Epoch 3 efficiency never sacrifices human sense-making or zero-breach security.</li>
+</ul></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit 4189f0b on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

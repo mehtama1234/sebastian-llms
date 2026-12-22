@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>How the benchmark actually works — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html" class="active">LLM Lab Blog</a><a href="#harness">Harness Briefs</a><a href="#labs">Labs &amp; Dashboards</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">LLM Lab Blog · Chapter 2 of 8 · <code>blog/llm-lab/02-how-the-benchmark-works.md</code></p>
+          <h1>How the benchmark actually works</h1>
+          <div class="hero-actions"><a class="btn btn-secondary" href="blog-01-why-this-lab-exists.html">← Previous Chapter</a><a class="btn btn-primary" href="blog-03-retrieval-grep-vs-vector.html">Next Chapter →</a><a class="btn btn-secondary" href="index.html">Back to Hub</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><article class="wp-chapter"><p>Before any experiment makes sense, you have to trust the thing you are measuring</p>
+<p>with. This post explains the made-up repo, the tasks, and the simulated model,</p>
+<p>and it is honest about where the simulation stops.</p>
+<h2>Why a simulation at all</h2>
+<p>I could have wired this to a real model and a real codebase. I chose not to, for</p>
+<p>one reason: I wanted results that are the same every time I run them.</p>
+<p>With a real model, every run drifts a little. You can never tell if a setting</p>
+<p>helped or if the model just had a good day. With a fixed simulation, a run is</p>
+<p>identical down to the number. That means when a score moves, it moved because I</p>
+<p>changed a setting, not because of luck. The lab measures the **direction and</p>
+<p>size of a tradeoff**, which is exactly what you need to make a build decision.</p>
+<p>The cost of this choice: the lab cannot tell you real-world accuracy. It can</p>
+<p>tell you &quot;the verifier helps and here is roughly how much,&quot; not &quot;you will get</p>
+<p>exactly 94% on your codebase.&quot; That is a fair trade for a decision tool.</p>
+<h2>The made-up repo</h2>
+<p>The corpus is twelve short files, like a tiny service codebase: a retry policy,</p>
+<p>an HTTP client, an auth module, a couple of caches, a config parser, a worker</p>
+<p>pool, and so on. Each file has:</p>
+<ul>
+<li>a <strong>body</strong>: a sentence or two of plausible code-comment text</li>
+<li>a <strong>summary</strong>: a one-line description</li>
+<li>an <strong>evidence token</strong>: a unique marker like <code>EVIDENCE_RETRY_BACKOFF</code></li>
+</ul>
+<p>That evidence token is the whole trick. A task counts as truly solved only when</p>
+<p>its file&#x27;s evidence token makes it into the final prompt. This gives the lab a</p>
+<p>clean, exact definition of &quot;did the right information actually reach the model?&quot;</p>
+<p>No fuzzy grading, no judgment calls.</p>
+<h2>The tasks</h2>
+<p>There are twelve tasks, each a natural-language query with one correct file.</p>
+<p>They are built to stress different parts of the harness on purpose:</p>
+<ul>
+<li><strong>Synonym tasks</strong>: the query says &quot;retry,&quot; the file says &quot;reattempt.&quot; Plain</li>
+</ul>
+<p>text search is blind to this; embedding search can bridge it.</p>
+<ul>
+<li><strong>Exact-name tasks</strong>: the query is a specific identifier like</li>
+</ul>
+<p><code>parse_config_v2</code>. Plain text search nails it; embedding search blurs it.</p>
+<ul>
+<li><strong>Guidance tasks</strong>: the task cannot be solved without a repo instruction hint,</li>
+</ul>
+<p>so it tests whether loading instruction files pays off.</p>
+<ul>
+<li><strong>Hard tasks</strong>: the right file is on the edge of being found, so a single</li>
+</ul>
+<p>search attempt is flaky. These are where trying more than once matters.</p>
+<p>This spread is deliberate. If every task were easy, every setting would tie and</p>
+<p>the lab would teach nothing.</p>
+<h2>The simulated model</h2>
+<p>The model is simple and deterministic. Given a prompt, it does this:</p>
+<ul>
+<li>If the correct evidence token is in the prompt, it answers correctly and</li>
+</ul>
+<p>honestly.</p>
+<ul>
+<li>If the evidence is missing but the prompt still has <em>some</em> relevant-looking</li>
+</ul>
+<p>files, it <strong>bluffs</strong>: it claims success and points at the wrong thing.</p>
+<ul>
+<li>If the prompt is empty or the task needed guidance it never got, it gives up.</li>
+</ul>
+<p>The bluffing behavior is the important part. Real models do this constantly:</p>
+<p>they sound confident even when the actual answer was never in front of them. By</p>
+<p>building bluffing into the simulation, the lab can measure whether a setting</p>
+<p>reduces bluffing or just hides it.</p>
+<h2>The simulated verifier (and its limit)</h2>
+<p>The verifier checks one thing: is the evidence the model cited actually in the</p>
+<p>prompt? If yes, accept. If no, reject and retry or escalate.</p>
+<p>Here is the honest caveat. This verifier is almost perfect at spotting bluffs,</p>
+<p>because it can see the ground-truth evidence token. A real verifier is a second</p>
+<p>model and gets this wrong sometimes. So the &quot;verifier removed all bluffing&quot;</p>
+<p>result in a later post is an <strong>upper bound</strong> on how well a real verifier would</p>
+<p>do. What is real and reusable is the <em>machinery</em> around it: reject the bluff,</p>
+<p>retry, and escalate honestly instead of shipping a guess.</p>
+<h2>What is real vs simulated, in one list</h2>
+<p>Real, and the parts you would keep:</p>
+<ul>
+<li>the setting space (<code>config.py</code>)</li>
+<li>the three search modes and how their results are fused (<code>retrieval.py</code>)</li>
+<li>how results become a prompt and how tokens are counted (<code>context.py</code>)</li>
+<li>instruction-file loading and its cost (<code>instructions.py</code>)</li>
+<li>the multi-attempt, retry, and give-up control flow (<code>harness.py</code>)</li>
+<li>the scorecards and the decision memo (<code>scorecard.py</code>, <code>memo.py</code>)</li>
+</ul>
+<p>Simulated, and swappable for a real model later:</p>
+<ul>
+<li>the model that reads the prompt (<code>model.py</code>)</li>
+<li>the verifier that checks the answer (<code>verifier.py</code>)</li>
+</ul>
+<p>Swapping in a real model is a small, contained change in those two files. The</p>
+<p>rest of the lab does not care whether the answers came from a simulation or from</p>
+<p>a real API.</p>
+<p>With that groundwork, the next five posts each take one setting, run the</p>
+<p>experiment, and report what won.</p></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit 4189f0b on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

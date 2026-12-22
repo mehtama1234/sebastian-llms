@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>Why do heavy agent rules help weaker models but slow down and hurt stronger ones? — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="#harness" class="active">Harness Briefs</a><a href="#labs">Labs &amp; Dashboards</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">Harness Design · MML Plain-Language Brief · <code>topics/harness-design/freehand-bitter-lesson-2612.02442-mml.md</code></p>
+          <h1>Why do heavy agent rules help weaker models but slow down and hurt stronger ones?</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#harness">All Harness Briefs</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><article class="wp-chapter"><div class="caveat-box"><strong>Status:</strong> <code>draft_awaiting_meaning_review</code> · <code>claims_allowed: false</code> · <strong>Everyday words:</strong> rules, tools, timer, notebook, meter</div>
+<h2>Layer 1 — Everyday Puzzle &amp; Plain Answer</h2>
+<p><strong>Puzzle:</strong> Why does stripping away step-by-step workflows, dozens of custom tools, and fixed timer limits make top models score higher at half the cost, while weaker models still need those rules?</p>
+<p>Every rule, preset tool, or fixed timer is a choice made before seeing the job. For a beginner, those presets prevent costly mistakes; for an expert, they block smarter plans made from live clues on the job. Giving a top worker one open workbench, an editable notebook, and a live cost meter lets them finish faster and cheaper—as long as hard safety fences stay outside the work.</p>
+<h2>5-Rung Why-Ladder (Fundamental Limit: <code>information</code>)</h2>
+<ol>
+<li><strong>What changed:</strong> Freehand replaces mainstream harnesses&#x27; multi-thousand-word workflow prompts (A1), 10–34 specialized tool wrappers with fixed timeouts (A2), and fixed-threshold auto-compaction (A3) with a ~200-word descriptive prompt (~0.35K tokens), a single bash(command, timeout_s?) primitive where the model sets each timeout, a mutable native-schema transcript.json file for self-managed memory, and a one-line per-turn meter (turn, context size, tokens, cost, elapsed time).</li>
+<li><strong>Why it helps:</strong> Removing upfront prescriptions cuts 93–98% of per-turn static prefix tokens, stops specialized wrappers from forcing hundreds of single-step GUI clicks or whole-PDF context dumps, eliminates 30-second timeout polling loops (e.g., 334 polling calls reduced to a single model-timed wait), stops heavy prompts from triggering benign-task false refusals, and lets the model prune bulky outputs at natural subtask boundaries instead of carrying monotonic context growth.</li>
+<li><strong>Why that matters:</strong> A preset decision is frozen before the task reveals its evidence (command duration, file size, error traces, subtask boundaries), whereas a frontier model decides using live in-task information; once a model&#x27;s in-task judgment beats static human guesses, upfront presets waste finite context bandwidth and add waiting/polling round-trips instead of preventing errors.</li>
+<li><strong>Simple picture:</strong> Imagine a skilled chef forced to follow a beginner&#x27;s checklist that only allows one pre-measured spoon at a time and shuts off the stove every 30 seconds. A novice avoids burning dinner, but a master chef spends ten times longer restarting the burner and washing extra spoons instead of timing the pan directly and clearing the counter between courses.</li>
+<li><strong>What would disprove it:</strong> Evaluate Freehand against first-party harnesses on both lower-tier and frontier models from the same families on the same benchmark (as in Figure 5 on Terminal-Bench 4): if frontier models fail to beat first-party harnesses when given bash(command, timeout_s?), editable transcript.json, and a meter—or if lower-tier models also beat first-party harnesses without presets—then the crutch-to-cage capability-reversal explanation is wrong.</li>
+</ol>
+<h2>Layer 2 — Familiar Example, Break Point &amp; Transfer Check</h2>
+<ul>
+<li><strong>Familiar situation:</strong> Training wheels and speed governors on a bicycle: they keep a new rider upright, but once the rider can balance and read the road, the same hardware adds drag, blocks sharp turns, and slows the trip.</li>
+<li><strong>Where the analogy breaks:</strong> Unlike a bicycle where removing training wheels removes all safety hardware, Freehand does not remove external safety boundaries—sandboxing, OS permissions, secret isolation, and total spend budgets must still be enforced by the host environment outside the model&#x27;s control.</li>
+<li><strong>Boundary / counterexample:</strong> On lower-tier models (GPT-6 Sol, Claude Sonnet 5.5, DeepSeek V4.1 Flash), Freehand trails first-party harnesses by 5.1–6.7 pp because the model cannot yet reliably self-organize, time commands, or curate memory; additionally, Freehand relies on strong host-level sandboxing and does not solve enterprise approval workflows, multi-tenant privacy isolation, or non-shell API governance on its own.</li>
+<li><strong>Transfer puzzle:</strong> An engineering team upgrades its automated data-pipeline agent from a small 8B model to a frontier reasoning model, keeping its legacy harness with 25 custom SQL/CSV wrapper tools, a 10,000-token mandatory 7-step checklist prompt, and a hardcoded 30-second query timeout. <em>Predict two concrete regressions or cost blowups the team will see on long data jobs, and specify what they should remove versus what they must keep.</em></li>
+<li><em>Strong answer:</em> Predicts (1) polling loops and 10x token/cost blowup from the hardcoded 30s timeout interrupting multi-minute queries, and (2) context bloat / false refusals / multi-turn wrapper overhead from the 10K-token prompt and narrow tools; recommends removing A1–A3 task-solving presets (giving a model-timed shell/SQL primitive, editable transcript, and resource meter) while strictly keeping host-side read/write permissions, sandbox isolation, and hard total-budget caps.</li>
+<li><em>Common misconception:</em> Assumes adding even more specialized wrapper tools and stricter prompt checklists will make the frontier model more accurate, or conversely removes host permissions/sandboxing along with task presets.</li>
+</ul>
+<h2>Layer 3 — Technical Names &amp; Provenance</h2>
+<ul>
+<li><strong>Technical names:</strong> <strong>Crutch-to-Cage Reversal (Bitter Lesson in Agent Harnesses)</strong> (the capability crossover where upfront harness presets help weaker models (+5.1 to +6.7 pp) but constrain frontier models (+5.1 pp and -49% cost for Freehand across 11 settings)), <strong>Three Harness Intervention Axes (A1, A2, A3)</strong> (strategy guidance prompts/reminders (A1), specialized tool wrappers and fixed timeouts (A2), and passive threshold-triggered auto-compaction (A3)), <strong>Model-Controlled Bash Primitive (bash(command, timeout_s?))</strong> (a single general shell tool where the model chooses each command&#x27;s timeout and writes task-specific scripts instead of chaining narrow wrappers), <strong>Mutable Native-Schema Transcript (transcript.json)</strong> (exposing active conversation memory as an editable JSON file in the provider&#x27;s native message format so the model can prune logs or inject/remove base64 images via shell), <strong>Resource Meter (One-Line Status Footer)</strong> (per-turn telemetry reporting turn index, context size, tokens, cost, and elapsed time without prescribing actions), <strong>AgentOpt Series (Freehand, EvalOpt, SkillOpt, EnvOpt)</strong> (Microsoft Research&#x27;s 4-part agent optimization suite targeting runtime harness minimalism, preference-evolved evaluators, validation-gated skills, and RL training environments)</li>
+<li><strong>Source:</strong> <code>https://arxiv.org/html/2612.02442v1</code></li>
+<li><strong>What proof does not establish:</strong> Main body through Section 7 (Conclusion) including Tables 1–2, controlled ablations, lower-tier reversal, and qualitative case studies were read directly from arXiv HTML; Appendices A–H were truncated in fetch. The paper evaluates isolated benchmark containers and does not test regulated multi-tenant production governance, financial approval workflows, or KV-cache prefix invalidation costs under self-managed transcript edits in shared serving clusters.</li>
+</ul></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit 4189f0b on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

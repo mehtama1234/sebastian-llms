@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>Context delivery: inline, snippet, or pointer? — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html" class="active">LLM Lab Blog</a><a href="#harness">Harness Briefs</a><a href="#labs">Labs &amp; Dashboards</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">LLM Lab Blog · Chapter 4 of 8 · <code>blog/llm-lab/04-context-delivery.md</code></p>
+          <h1>Context delivery: inline, snippet, or pointer?</h1>
+          <div class="hero-actions"><a class="btn btn-secondary" href="blog-03-retrieval-grep-vs-vector.html">← Previous Chapter</a><a class="btn btn-primary" href="blog-05-repo-instructions.html">Next Chapter →</a><a class="btn btn-secondary" href="index.html">Back to Hub</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><article class="wp-chapter"><p><strong>The question:</strong> once you have found the right files, how much of them do you</p>
+<p>put in the prompt? The whole file is safe but expensive. A pointer is cheap but</p>
+<p>risky.</p>
+<p><strong>The paper:</strong> <em>Coding Agents Are Effective Long-Context Processors.</em> It treats a</p>
+<p>coding agent as something that has to manage a token budget, not just generate</p>
+<p>code. Every file you paste in costs money and crowds the prompt.</p>
+<h2>The three policies</h2>
+<p>The code (<code>context.py</code>) offers three ways to turn a found file into prompt text:</p>
+<ul>
+<li><strong>Inline full</strong>: paste the whole file. The needed fact is always there. Highest</li>
+</ul>
+<p>token cost.</p>
+<ul>
+<li><strong>Inline snippet</strong>: paste a window of text centered on where the query matches.</li>
+</ul>
+<p>Cheaper, but if the key fact sits outside that window, it gets dropped.</p>
+<ul>
+<li><strong>Pointer</strong>: paste only the one-line summary and a file path. Cheapest, but the</li>
+</ul>
+<p>fact only survives if the summary happens to contain it.</p>
+<p>To make this a fair fight, the evidence token in each file is placed on purpose:</p>
+<p>in some files it sits near the top where a snippet catches it, in others at the</p>
+<p>tail where only the full file includes it, and in some it is written into the</p>
+<p>summary so even a pointer carries it. So no policy trivially wins.</p>
+<h2>What the run showed</h2>
+<div class="table-wrap"><table><thead><tr><th>Policy</th><th>Honest success</th><th>Hallucination</th><th>Prompt tokens</th></tr></thead><tbody><tr><td>Inline full (baseline)</td><td>0.67</td><td>0.17</td><td>62</td></tr><tr><td>Inline snippet</td><td>0.58</td><td>0.25</td><td>47</td></tr><tr><td>Pointer</td><td>0.25</td><td>0.58</td><td>20</td></tr></tbody></table></div>
+<p>The shape is a straight tradeoff:</p>
+<ul>
+<li><strong>Full inlining is the most reliable and the most expensive.</strong> If the file was</li>
+</ul>
+<p>found, the fact is in the prompt.</p>
+<ul>
+<li><strong>Snippets save about a quarter of the tokens</strong> but drop tail-placed facts, so</li>
+</ul>
+<p>honest success falls and bluffing rises.</p>
+<ul>
+<li><strong>Pointers are the cheapest by far and the worst.</strong> Honest success collapses to</li>
+</ul>
+<p>0.25 and the model bluffs on more than half the tasks, because it has a</p>
+<p>file path and a vague summary but not the actual fact, so it makes something up.</p>
+<h2>The real lesson: cheap context is only cheap if the fact survives</h2>
+<p>The pointer result is the interesting one. A pointer is not &quot;a bit worse for a lot</p>
+<p>less money.&quot; It quietly changes the failure mode: the model still sounds</p>
+<p>confident, but now it is guessing. Token savings that drop the key fact do not</p>
+<p>save you anything, because the answer is wrong.</p>
+<p>This is why the lab&#x27;s context rule is written the way it is: pick the cheapest</p>
+<p>policy that stays within a few points of full-inlining&#x27;s honest success. On this</p>
+<p>benchmark, nothing cheaper than full inlining clears that bar, so the memo keeps</p>
+<p>full inlining. On a real system where facts are short and live in summaries,</p>
+<p>pointers might clear it — and then you would adopt them and pocket the savings.</p>
+<h2>The takeaway</h2>
+<ul>
+<li><strong>Default to inlining enough of the file that the answer is actually present.</strong></li>
+<li>**Only downgrade to snippets or pointers when you can show the key facts still</li>
+</ul>
+<p>survive** the smaller window. Measure honest success, not token savings alone.</p>
+<ul>
+<li><strong>Watch the hallucination rate, not just the success rate.</strong> A cheaper policy</li>
+</ul>
+<p>that turns misses into confident bluffs is worse than it looks on a plain</p>
+<p>pass/fail chart.</p>
+<p>The knob is <code>context_policy</code>, and the token counts in the scorecard let you price</p>
+<p>each choice before you ship it.</p></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit 4189f0b on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

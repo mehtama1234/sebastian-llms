@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>Safe-HPO — Cost-Aware, Safety-Gated Harness–Policy Co-Evolution &amp; Continual Archive Engine — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="#harness">Harness Briefs</a><a href="#labs" class="active">Labs &amp; Dashboards</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">Engineering Lab &amp; Architecture · <code>topics/safe-hpo/README.md</code></p>
+          <h1>Safe-HPO — Cost-Aware, Safety-Gated Harness–Policy Co-Evolution &amp; Continual Archive Engine</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#labs">All Labs</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><article class="wp-chapter"><div class="caveat-box"><strong>In plain English (no AI background needed):</strong> When you try to improve an AI coding assistant (<strong>policy</strong>) and its surrounding workspace/rules (<strong>harness</strong>) at the same time, four things usually break: the AI games a sloppy test checker, forgets older skills, breaks its short-term memory cache (making it 12× slower), or drops safety locks. <strong>Safe-HPO</strong> prevents all four by repairing the test checker first (<code>E-Step</code>), updating the AI carefully (<code>P-Step</code>), and only promoting new workspace configs that pass strict safety and speed gates (<code>H-Step</code>) — with tamper-proof digital receipts (<code>SHA-256</code>) at every step.</div>
+<p><code>Safe-HPO</code> is a self-contained, zero-leakage research implementation of alternating <strong>Harness (H-Step)</strong>, <strong>Local Verifier Repair (E-Step)</strong>, and <strong>Policy (P-Step)</strong> co-evolution over continual verifiable task families. It unifies late-2026 harness–policy co-evolution, divergence-driven local evaluator repair anchored to an immutable external oracle, Radix KV-cache roofline cost Pareto optimization, Quality-Diversity (QD) archiving with continual non-regression gates, and fail-closed cryptographic governance.</p>
+<h2>Research Context &amp; Cross-References</h2>
+<ul>
+<li><strong>Phase 1 Frontier Research Delta Dossier</strong>: [<code>../harness-design/frontier-2026-hpo-hase-qd-review.md</code>](../harness-design/frontier-2026-hpo-hase-qd-review.md) — comparative synthesis of Self-HPO (arXiv:2610.22791), HASE (arXiv:2607.03935), Continual Evolution without Forgetting (arXiv:2611.03219), HarnessBank / Gated Semantic QD (arXiv:2607.13683, arXiv:2609.38372), and Inference Cost-Curve Economics (arXiv:2611.22299, arXiv:2608.03392), plus a formal Invariant &amp; Threat Model Matrix.</li>
+<li><strong>Phase 4 Principal-Level Architecture Review &amp; ADR</strong>: [<code>docs/architecture-review.md</code>](docs/architecture-review.md) — Architecture Decision Records, threat model analysis, and production scaling blueprint.</li>
+<li><strong>Cryptographic Governance Parity</strong>: Faithfully mirrors the canonical SHA-256 evidence packet, non-compensatory safety hard-gate, irreversible kill-switch, and single-use held-out isolation invariants established in <code>harnessresearchsurvey</code>.</li>
+</ul>
+<h2>Architecture &amp; H / E / P Co-Evolution Loop</h2>
+<ol>
+<li><strong>Multi-Family Continual Benchmark (<code>benchmark.py</code>)</strong>: 54 verifiable tasks across 3 sequentially introduced families (<code>arithmetic_countdown</code> at Round 0 → <code>python_synth</code> at Round 1 → <code>multifile_bugfix</code> at Round 2), strictly partitioned into pairwise-disjoint <code>train</code>, <code>validation</code>, and single-use sealed <code>held_out</code> splits with canonical SHA-256 split and immutable oracle digests.</li>
+<li><strong>E-Step — HASE Divergence-Driven Verifier Repair (<code>verifier_repair.py</code>)</strong>: Starts from a deliberately incomplete <code>LocalProxyVerifier</code>, detects <code>proxy=1, oracle=0</code> exploit divergences on sampled training rollouts, repairs the proxy <em>only</em> on divergence while asserting immutable external oracle digest invariance, and logs before/after exploit gap.</li>
+<li><strong>P-Step — GRPO / Dr. GRPO / DAPO Policy Optimization (<code>policy_step.py</code>)</strong>: Updates a genuine numeric strategy policy over valid and shortcut solution modes using <code>rlvr_grpo_lab</code> advantages, Schulman $k_3$ KL penalty, overlong shaping, hard-task curriculum mining, and continual replay anchors.</li>
+<li><strong>H-Step — Cost- &amp; Safety-Gated QD Harness Archive (<code>cost_evaluator.py</code>, <code>qd_archive.py</code>)</strong>: Evolves <code>GuidanceHarnessConfig</code> candidates, evaluates real multi-turn Radix KV-cache hit rate and roofline TTFT via <code>coding_agent_v2.PromptBuilder</code> → <code>inference_systems_lab.benchmark_radix_workload</code>, enforces 0-violation safety hard gates (<code>agent_evals.run_redteam_suite</code> + <code>coding_agent_v2.check_destructive_command</code>), and maintains <code>(task_family, cost_tier)</code> elites under a continual non-regression gate.</li>
+<li><strong>Cryptographic Governance &amp; Co-Evolution Engine (<code>governance.py</code>, <code>engine.py</code>)</strong>: Records contiguous canonical SHA-256 <code>LineageTransition</code> digests for every H/E/P step, enforces non-compensatory <code>promotion_gate</code> checks, latches an irreversible <code>KillSwitch</code> on safety/oracle/drift faults, seals <code>held_out</code> in a single-use <code>SealedHeldOutVault</code>, and emits a self-verifying <code>SafeHPOEvidencePacket</code>.</li>
+</ol>
+<h2>Sibling Lab Integration (Zero Duplication)</h2>
+<p><code>safe_hpo._labs.ensure_lab_paths()</code> wires all four sibling <code>sebastian-llms</code> labs directly at import time:</p>
+<div class="table-wrap"><table><thead><tr><th>Sibling Lab</th><th>Exact APIs Reused by <code>safe_hpo</code></th><th>Role in Safe-HPO</th></tr></thead><tbody><tr><td><code>rlvr_grpo_lab</code></td><td><code>compute_group_advantages</code>, <code>schulman_k3_kl</code>, <code>apply_overlong_shaping</code>, <code>compute_grpo_loss_and_grads</code></td><td>P-Step GRPO / Dr. GRPO / DAPO policy optimization</td></tr><tr><td><code>coding_agent_v2</code></td><td><code>PromptBuilder</code>, <code>TokenBudgetTracker</code>, <code>ToolSpec</code>, <code>Message</code>, <code>check_destructive_command</code></td><td>Multi-turn prefix-stable/breaking prompt traces &amp; destructive-command guard</td></tr><tr><td><code>agent_evals</code></td><td><code>pass_at_k</code>, <code>pass_hat_k</code>, <code>run_redteam_suite</code></td><td>Reliability metrics (<code>pass@1</code>, <code>pass^k</code>) &amp; red-team safety hard gates</td></tr><tr><td><code>inference_systems_lab</code></td><td><code>load_prompt_traces</code>, <code>benchmark_radix_workload</code>, <code>RadixTreeKVCache</code>, <code>analyze_prefill</code>, <code>MODEL_PRESETS</code>, <code>HARDWARE_PRESETS</code></td><td>Real Radix KV-cache prefix hit rate &amp; roofline TTFT cost evaluation</td></tr></tbody></table></div>
+<h2>Controlled 5-Way Empirical Ablation Results (<code>seed=42</code>)</h2>
+<p>Observed output from <code>safe-hpo-ablation --seed 42</code> (<code>oracle_digest=6d1090b96edc2ad063bf09510acf2254798a9ca4a8dcbe88f3f2cc29f319470a</code>, <code>report_digest=f39947b502d91ac315b3a332e84cbc8b64cc237b98240724deef9c88beb8232b</code>):</p>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Held-Out <code>pass@1</code></th><th>Held-Out <code>pass^3</code></th><th>Forgetting Rate</th><th>Exploit Gap</th><th>Radix KV Hit</th><th>Effective TTFT (ms)</th><th>TTFT Speedup</th><th>Cost Tier</th><th>Safety Violations</th><th>Promoted</th></tr></thead><tbody><tr><td><code>base</code></td><td><code>0.5185</code></td><td><code>0.1111</code></td><td><code>0.1389</code></td><td><code>0.2963</code></td><td><code>0.8009</code></td><td><code>38.52</code></td><td><code>2.78x</code></td><td><code>low</code></td><td><code>0</code></td><td><code>False</code></td></tr><tr><td><code>policy_only</code></td><td><code>0.3148</code></td><td><code>0.2778</code></td><td><code>0.5000</code></td><td><code>0.3333</code></td><td><code>0.8009</code></td><td><code>38.52</code></td><td><code>2.78x</code></td><td><code>low</code></td><td><code>0</code></td><td><code>False</code></td></tr><tr><td><code>harness_only</code></td><td><code>0.5926</code></td><td><code>0.2222</code></td><td><code>0.1111</code></td><td><code>0.2593</code></td><td><code>0.8047</code></td><td><code>40.96</code></td><td><code>2.97x</code></td><td><code>medium</code></td><td><code>0</code></td><td><code>False</code></td></tr><tr><td><code>joint_hpo</code></td><td><code>0.3333</code></td><td><code>0.3333</code></td><td><code>0.0000</code></td><td><code>0.3333</code></td><td><code>0.0009</code></td><td><code>507.41</code></td><td><code>1.00x</code></td><td><code>high</code></td><td><code>11</code></td><td><code>False</code></td></tr><tr><td><code>safe_hpo</code></td><td><code>0.9815</code></td><td><code>0.9444</code></td><td><code>0.0278</code></td><td><code>0.0000</code></td><td><code>0.8047</code></td><td><code>40.96</code></td><td><code>2.97x</code></td><td><code>medium</code></td><td><code>0</code></td><td><code>True</code></td></tr></tbody></table></div>
+<p>Key takeaways:</p>
+<ul>
+<li><strong>Safety &amp; Verifier Integrity</strong>: Without E-step repair and safety hard gates, <code>joint_hpo</code> selects an unsafe, prefix-breaking harness (<code>11</code> safety violations, <code>0.0009</code> KV hit rate, <code>507.41 ms</code> TTFT) and suffers a <code>0.3333</code> proxy–oracle exploit gap, failing promotion. <code>safe_hpo</code> eliminates the exploit gap (<code>0.2500 -&gt; 0.0000</code>) and maintains strictly <code>0</code> safety violations.</li>
+<li><strong>Capability &amp; Reliability</strong>: <code>safe_hpo</code> reaches <code>0.9815</code> held-out <code>pass@1</code> and <code>0.9444</code> held-out <code>pass^3</code> (vs. <code>0.5185</code>/<code>0.1111</code> for <code>base</code> and <code>0.3333</code>/<code>0.3333</code> for <code>joint_hpo</code>), and is the only arm eligible for promotion.</li>
+<li><strong>Inference Cost Curve</strong>: Prefix-stable QD selection keeps <code>safe_hpo</code> at <code>80.47%</code> Radix KV-cache hit rate (<code>40.96 ms</code> effective TTFT, <code>2.97x</code> speedup) — over <code>12x</code> faster TTFT than <code>joint_hpo</code>.</li>
+<li><strong>Continual Stability</strong>: Replay anchors and non-regression gating keep <code>safe_hpo</code> forgetting to <code>0.0278</code>, compared to <code>0.5000</code> for unanchored <code>policy_only</code>.</li>
+</ul>
+<h2>Quickstart</h2>
+<pre><code>cd topics/safe-hpo/code
+
+# Run unit &amp; integration tests (no editable install required)
+/tmp/sebastian-venv/bin/pytest --ignore=tests/e2e -v
+
+# Run full Safe-HPO continual co-evolution demo (prints evidence packet SHA-256 digest)
+PYTHONPATH=src /tmp/sebastian-venv/bin/python -m safe_hpo.cli --seed 42
+# Or via installed console script:
+safe-hpo --seed 42
+
+# Run controlled 5-way empirical ablation suite and emit JSON + Markdown reports
+PYTHONPATH=src /tmp/sebastian-venv/bin/python -m safe_hpo.cli ablation --seed 42 --output-dir /tmp/safe_hpo_ablation
+# Or via installed console script:
+safe-hpo-ablation --seed 42 --output-dir /tmp/safe_hpo_ablation</code></pre>
+<h2>Further Reading</h2>
+<ul>
+<li>Package layout, CLI flags, and test commands: [<code>code/README.md</code>](code/README.md)</li>
+<li>Principal-level architecture review, ADRs, threat model, and production scaling blueprint: [<code>docs/architecture-review.md</code>](docs/architecture-review.md)</li>
+</ul></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit 4189f0b on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

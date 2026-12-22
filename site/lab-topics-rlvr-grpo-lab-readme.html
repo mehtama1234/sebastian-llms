@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>Project 2 — From-Scratch RLVR / GRPO &amp; Real Test-Time Scaling Lab — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="#harness">Harness Briefs</a><a href="#labs" class="active">Labs &amp; Dashboards</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">Engineering Lab &amp; Architecture · <code>topics/rlvr-grpo-lab/README.md</code></p>
+          <h1>Project 2 — From-Scratch RLVR / GRPO &amp; Real Test-Time Scaling Lab</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#labs">All Labs</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><article class="wp-chapter"><p>A self-contained, pure-NumPy implementation of <strong>Reinforcement Learning with Verifiable Rewards (RLVR)</strong> — covering <strong>GRPO</strong>, <strong>Dr. GRPO</strong>, <strong>DAPO</strong>, the <strong>Schulman $k_3$ KL estimator</strong>, <strong>reward-hacking diagnostics</strong>, and a <strong>zero-oracle-leakage Test-Time Scaling (TTS) &amp; Verifier Stack</strong> with real accuracy-vs-compute Pareto frontiers.</p>
+<h2>Why This Lane Exists</h2>
+<p>In [<code>topics/llm-developments-2026/</code>](../llm-developments-2026/), verifier and meta-verifier concepts are illustrated with simulated near-oracle attempts. This lab complements those notes (and [<code>blog/deepseek/deepseek-illustrated.html</code>](../../blog/deepseek/deepseek-illustrated.html)) with a <strong>real verifiable execution substrate</strong>, <strong>exact analytical backpropagation</strong> through a compact autoregressive neural policy, and <strong>zero coin-flip cheating</strong> in test-time scaling.</p>
+<h2>Mathematical Core</h2>
+<h3>1. Group-Relative Advantage Estimation</h3>
+<p>Given a prompt $x$ and a group of $G$ rollouts $\{y_i\}_{i=1}^G$ with verifiable rewards $\{r_i\}_{i=1}^G$:</p>
+<ul>
+<li><strong>Standard GRPO</strong>:</li>
+</ul>
+<p>$$A_i = \frac{r_i - \text{mean}(r)}{\text{std}(r) + \varepsilon}$$</p>
+<p>with per-sequence length normalization $\frac{1}{|y_i|}$.</p>
+<ul>
+<li><strong>Dr. GRPO</strong> (removes difficulty std-division bias and response-length bias):</li>
+</ul>
+<p>$$A_i = r_i - \text{mean}(r)$$</p>
+<p>with constant denominator $\frac{1}{L_{\max}}$ per sequence.</p>
+<ul>
+<li><strong>DAPO</strong>:</li>
+<li><strong>Clip-Higher</strong> asymmetric clipping: $\text{clip}(\rho_{i,t}, 1 - \epsilon_{\text{low}}, 1 + \epsilon_{\text{high}})$ with $\epsilon_{\text{high}} &gt; \epsilon_{\text{low}}$ (e.g., <code>0.2</code> vs <code>0.28</code>) to prevent entropy collapse.</li>
+<li><strong>Token-level loss</strong>: $\frac{1}{\sum_i |y_i|} \sum_{i,t} \ell_{i,t}$.</li>
+<li><strong>Dynamic sampling</strong>: filters out zero-variance groups ($\text{std}(r) = 0$) that contribute zero policy gradient signal.</li>
+<li><strong>Overlong reward shaping</strong>: soft linear penalty as sequence length approaches $L_{\max}$.</li>
+</ul>
+<h3>2. Schulman $k_3$ Unbiased Non-Negative KL Penalty</h3>
+<p>For $\Delta = \log \pi_{\text{ref}}(y_t \mid x, y_{&lt;t}) - \log \pi_\theta(y_t \mid x, y_{&lt;t})$:</p>
+<p>$$\text{KL}_{k_3}(\pi_\theta \| \pi_{\text{ref}}) = e^{\Delta} - \Delta - 1 \ge 0, \qquad \frac{\partial \text{KL}_{k_3}}{\partial \log \pi_\theta} = 1 - e^{\Delta}$$</p>
+<h3>3. Reward Hacking Diagnostics</h3>
+<p><code>CountdownEnv</code> exposes both a strict verifiable exact-match reward (<code>reward_mode=&quot;verifiable&quot;</code>, $r \in \{0, 1\}$) and an un-gated shaped proxy reward (<code>reward_mode=&quot;proxy_hacking&quot;</code>). Training under <code>proxy_hacking</code> genuinely drives proxy reward and response length upward while exact-match accuracy collapses, triggering <code>RewardHackingDetector</code>.</p>
+<h3>4. Real Test-Time Scaling &amp; Zero-Oracle-Leakage Verifier Stack</h3>
+<ul>
+<li><strong><code>extract_candidate_features</code></strong> inspects only structural/execution validity, operand coverage, token log-probs, entropy, and repetition — <strong>never reading <code>problem.target</code></strong> (verified by unit tests).</li>
+<li><strong><code>CalibratedVerifier</code></strong>: L2-regularized logistic regression + post-hoc temperature scaling fitted strictly on held-out <code>val</code> rollouts, reporting <strong>ECE</strong> and <strong>Brier score</strong>.</li>
+<li><strong><code>MetaVerifier</code></strong>: audits <code>CalibratedVerifier</code> scores for overconfident invalid syntax, structural RPN errors, high-entropy overconfidence, and consensus disagreement, triggering adaptive resampling.</li>
+<li><strong>Strategies</strong>: <code>greedy</code>, <code>majority_vote</code>, <code>verifier_best_of_n</code>, <code>meta_verifier_guided</code>, and <code>budget_forcing_refine</code>, evaluated on held-out <code>test</code> problems to produce exact non-dominated <strong>Pareto frontiers</strong> (JSON + Markdown).</li>
+</ul>
+<h2>Quickstart</h2>
+<pre><code>cd topics/rlvr-grpo-lab/code
+pytest -q
+PYTHONPATH=src python -m rlvr_grpo_lab.cli demo</code></pre>
+<p>See [<code>code/README.md</code>](code/README.md) for full module layout and CLI options.</p></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit 4189f0b on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

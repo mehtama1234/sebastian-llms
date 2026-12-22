@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>Deep Review &amp; Architectural Tie-In: *Metaharness Routing with Retort — 84% Cheaper Than Opus* (Adrian Cockcroft, Dec 4, 2026) — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="#harness" class="active">Harness Briefs</a><a href="#labs">Labs &amp; Dashboards</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">Harness Design · Deep Technical Review · <code>topics/harness-design/metaharness-routing-retort-cockcroft-2026-review.md</code></p>
+          <h1>Deep Review &amp; Architectural Tie-In: *Metaharness Routing with Retort — 84% Cheaper Than Opus* (Adrian Cockcroft, Dec 4, 2026)</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#harness">All Harness Briefs</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><article class="wp-chapter"><div class="caveat-box"><strong>Evidence pin:</strong> Full read of <a href="https://dev.to/adrianco_54/metaharness-routing-with-retort-84-cheaper-than-opus-52o3"><code>https://dev.to/adrianco_54/metaharness-routing-with-retort-84-cheaper-than-opus-52o3</code></a> (Adrian Cockcroft, published &amp; updated 2026-12-04) plus companion repository overview <a href="https://github.com/adrianco/retort"><code>https://github.com/adrianco/retort</code></a>.</div>
+<div class="caveat-box"><strong>MML Status:</strong> Paired with validated packet [<code>metaharness-routing-retort-cockcroft-2026.packet.json</code>](./metaharness-routing-retort-cockcroft-2026.packet.json) and rendered study sheet [<code>metaharness-routing-retort-cockcroft-2026-mml.md</code>](./metaharness-routing-retort-cockcroft-2026-mml.md) (<code>review_status: &quot;draft_awaiting_meaning_review&quot;</code>, <code>claims_allowed: false</code>).</div>
+<hr>
+<h2>1. Executive Summary &amp; Exact Numbers</h2>
+<p>Adrian Cockcroft wired <strong>Retort</strong> (a multi-language whole-stack benchmark measuring <code>model × thinking_level × agent × serving_layer</code> across 13 programming languages, backed by <strong>1,819 runs</strong> in <code>master.db</code>) into <strong>ruvnet&#x27;s <code>@metaharness/router</code></strong> (a zero-dependency, zero-network k-NN router) via <code>optimal.json</code> and <code>retort-route</code> (<code>metaharness-routing-dataset@1</code>).</p>
+<p>In <strong>Experiment 99</strong> (13 languages × 2 benchmarks = <strong>26 unattended runs</strong>), the routed stack passed <strong>26 / 26 on the first attempt</strong>:</p>
+<div class="table-wrap"><table><thead><tr><th>Benchmark (13 languages)</th><th><code>metaharness-routed</code> (13/13)</th><th><code>claude-haiku-5-5 @ low</code> (12/13)</th><th><code>claude-opus-5-5 @ low</code> (13/13)</th><th><code>claude-fable-5-2 @ low</code> (13/13)</th><th>Savings vs. Opus 5.5</th></tr></thead><tbody><tr><td><strong><code>rest-api-crud</code> (routine)</strong></td><td><strong><code>$0.72</code></strong> (<code>67 min</code>)</td><td><code>$0.32</code> (<code>26 min</code>, misses C# <code>0.83</code>)</td><td><code>$6.26</code> (<code>22 min</code>)</td><td><code>$12.17</code> (<code>23 min</code>)</td><td><strong>-88.5%</strong> (~1/9th)</td></tr><tr><td><strong><code>brazil-soccer-mcp</code> (hard)</strong></td><td><strong><code>$4.83</code></strong> (<code>106 min</code>)</td><td><code>$4.28</code> (<code>102 min</code>, misses C <code>0.67</code>)</td><td><code>$29.66</code> (<code>112 min</code>)</td><td><code>$70.59</code> (<code>165 min</code>)</td><td><strong>-83.7%</strong> (~1/6th; headline <strong>&quot;84%&quot;</strong>)</td></tr><tr><td><strong><code>rest-api-crud</code> ex-C# (12 langs)</strong></td><td><strong><code>$0.23</code></strong> (<code>60 min</code>, 12/12)</td><td><code>$0.31</code> (<code>25 min</code>, 12/12)</td><td><code>$5.87</code> (<code>20 min</code>, 12/12)</td><td><code>$11.42</code> (<code>22 min</code>, 12/12)</td><td><strong>-96.1%</strong> (1/25th; -25% vs. Haiku)</td></tr></tbody></table></div>
+<p><strong>Key design choices that made it work:</strong></p>
+<ol>
+<li><strong>Whole-stack candidates:</strong> Every <code>(model, thinking_level)</code> tuple is a distinct candidate (<code>Haiku 5.5 low</code> vs. <code>Haiku 5.5 high</code>).</li>
+<li><strong>Explicit zero for missing cells:</strong> Because <code>optimal.json</code> only lists passing stacks, unmeasured cells are encoded as <code>0</code> so <code>k=1</code> k-NN never borrows a neighboring language&#x27;s score for an untested model.</li>
+<li><strong>Local-first <code>$0</code> routing &amp; feed layering:</strong> On-device models (<code>Qwen3-Coder-Next 80B</code> on Go/Python and <code>ThinkingCap 27B</code> on Java via <code>oMLX</code> + <code>Hermes</code>) are priced at <code>$0</code>, and a local <code>optimal.json</code> overrides or merges with published frontier feeds.</li>
+<li><strong>Closed measurement loop:</strong> Every routed run is stored back in <code>master.db</code> and regenerates <code>optimal.json</code> with provenance (<code>path</code>, <code>SHA-256</code>, <code>generation time</code>, <code>runs behind cell</code>).</li>
+<li><strong>Honest failure triage (<code>retort diagnose</code>):</strong> <em>&quot;A genuine failure burns model time; a harness failure fails instantly for <code>$0</code>.&quot;</em></li>
+</ol>
+<hr>
+<h2>2. Where the Result Is Weaker (Cockcroft&#x27;s Own Caveats)</h2>
+<ol>
+<li><strong>Dollar-only routing sacrifices wall-clock latency:</strong> The 3 free local cells consumed <strong>44 of 67 routine minutes</strong> (<code>ThinkingCap 27B</code> took <code>27.7 min</code> on Java vs. <code>~2 min</code> for Haiku; <code>Opus 5.5</code> ran all 13 languages in <code>22 min</code>). <code>--cloud-only</code> drops local stacks when latency matters.</li>
+<li><strong>Thin-cell sample support → cost surprises &amp; brittle route flips:</strong></li>
+</ol>
+<ul>
+<li>Realized cost exceeded predicted: <strong><code>$0.72</code> vs. <code>$0.49</code></strong> routine and <strong><code>$4.83</code> vs. <code>$4.15</code></strong> hard.</li>
+<li>Routine C# (<code>GPT-5.6 Terra default</code>) cost <code>$0.49</code> against a 1-run prior of <code>$0.26</code> (and alone drove <code>$0.485 / $0.72</code> of the routine bill).</li>
+<li>Hard Erlang (<code>Haiku 5.5 low</code>) wandered for <strong>24.5 minutes and 10.5M tokens</strong> (<code>$0.93</code> vs. 3-run mean <code>$0.54</code>).</li>
+<li>On regeneration, hard Erlang immediately flipped to a <strong>1-run</strong> <code>GPT-6.2 Sol</code> cell — exactly why Cockcroft opened <code>ruvnet/metaharness#558</code> asking for <strong>evidence weighting</strong> and <strong>per-example costs</strong>.</li>
+</ul>
+<ol>
+<li><strong>Single benchmark-wide price per model:</strong> <code>@metaharness/router</code> takes one mean price per candidate across the whole benchmark rather than per-language prices.</li>
+<li><strong>Single-run routed validation (<code>n=1</code>):</strong> Fixed baselines average multiple runs (<code>13–78</code> runs), while Experiment 99 ran each routed language once — so <code>Pass^3</code> repeat reliability and safety regressions remain untested.</li>
+</ol>
+<hr>
+<h2>3. How This Unifies With Our Sovereign Agent OS v1–v3 (The 2-Level Hierarchical Router)</h2>
+<p>Cockcroft&#x27;s <strong>Retort + MetaHarness</strong> and our <strong>Sovereign Agent OS v1–v3</strong> are <strong>perfectly orthogonal complements</strong>:</p>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Retort + <code>@metaharness/router</code> (Outer / Task-Level)</th><th>Sovereign Agent OS v1–v3 (Inner / Turn-Level + Governance)</th><th>Combined 2-Level Sovereign Architecture</th></tr></thead><tbody><tr><td><strong>Routing granularity</strong></td><td><strong>Outer (Task-level):</strong> Picks <code>(model, effort, agent, serving)</code> before the run using <code>(task, language)</code> empirical history</td><td><strong>Inner (Turn-level):</strong> <code>TurnLevelModelRouter</code> + <code>ModelSwitchCostModel</code> escalates mid-run only on verifier failure/safety with KV-cache accounting</td><td><strong>Level 0</strong> picks the cheapest proven starting stack per <code>(task, language)</code>; <strong>Level 1</strong> escalates mid-run only if needed</td></tr><tr><td><strong>Runaway-token defense</strong></td><td>Hard Erlang Haiku wandered <code>24.5 min</code> / <code>10.5M tokens</code> (<code>$0.93</code>)</td><td><code>ToolOutputCapper</code> (<code>2K</code> tokens), <code>PayloadByteGovernor</code>, <code>BudgetLease</code>, <code>TrajectoryCheckpointer</code></td><td>Caps wandering runs before they blow past budget &amp; forks cleanly on verifier failure</td></tr><tr><td><strong>Statistical promotion</strong></td><td><code>n=1</code> cells can hijack routes on regeneration (<code>ruvnet/metaharness#558</code>)</td><td><code>CanaryPromotionGate</code> (<code>paired_sign_flip</code>, 95% bootstrap CI, Holm, ±10% TOST, <code>Pass^3_safe</code>)</td><td>Evidence-weighted <code>optimal.json</code>: require <code>n &gt;= 3</code> / <code>Pass^3_safe</code> LCB before flipping a route</td></tr><tr><td><strong>Safety &amp; non-compensatory gates</strong></td><td>Correctness-only unattended spec pass</td><td><code>ActionFirewall</code>, <code>PolicyEnvelope</code>, <code>correct_but_unsafe == 0</code>, red-team drills</td><td>Never route a language/task to a cheaper stack that passes specs while violating safety</td></tr><tr><td><strong>Latency &amp; multi-objective Pareto</strong></td><td>Dollar-only (<code>44/67 min</code> on local models)</td><td><code>RegimeQDArchive</code> + <code>HarnessCompiler</code> multi-objective Pareto</td><td>Joint <code>(USD, wall-clock SLA, Pass^3_safe)</code> selection with automatic <code>--cloud-only</code> fallback</td></tr><tr><td><strong>Diagnostic hygiene</strong></td><td><code>retort diagnose</code> (<code>$0</code> instant crash = harness bug vs. model-time burn = genuine failure)</td><td><code>VCRCassette</code> + <code>ShadowCanaryReplayer</code></td><td>Adopt <code>retort diagnose</code>&#x27;s <code>$0</code>-vs-model-time classifier directly into <code>agent-evals</code> &amp; <code>harnessresearchsurvey</code></td></tr></tbody></table></div>
+<hr>
+<h2>4. Concrete Next Upgrades Inspired by Retort + MetaHarness</h2>
+<ol>
+<li><strong>Evidence-Weighted Outer Task Router (<code>safe-hpo</code> + <code>coding-agents/v2</code>):</strong> Add a <code>TaskStackRouter</code> ingesting <code>optimal.json</code>-style <code>(task, language, model, effort, local_or_cloud)</code> feeds with explicit-zero missing-cell guards, <strong>Wilson/bootstrap lower-confidence-bound evidence weighting</strong> (solving <code>ruvnet/metaharness#558</code>), per-cell costs, and wall-clock SLA filtering.</li>
+<li><strong>Zero-Dollar Harness-Failure Triage (<code>agent-evals</code> + <code>harnessresearchsurvey</code>):</strong> Add a <code>diagnose_failure_class()</code> classifier separating <code>TOOLING_HARNESS_FAILURE</code> (<code>cost == $0</code>, <code>model_calls == 0</code>, instant exit) from <code>GENUINE_MODEL_FAILURE</code> so scorer/environment bugs never corrupt <code>optimal.json</code> or <code>ShadowCanaryReplayer</code>.</li>
+<li><strong>2-Level Router Benchmark:</strong> Compare <code>Static-Opus</code> vs. <code>Outer-Only (Retort/MetaHarness)</code> vs. <code>Inner-Only (Sovereign-OS-v2)</code> vs. <strong><code>2-Level Sovereign-Retort</code></strong> (outer per-language selection + inner KV-aware escalation + <code>2K</code> output cap + <code>Pass^3_safe</code> gate).</li>
+</ol></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit 4189f0b on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

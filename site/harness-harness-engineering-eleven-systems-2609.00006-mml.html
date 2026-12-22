@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>Why do eleven production coding agents all skip agent frameworks and vector code search? — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="#harness" class="active">Harness Briefs</a><a href="#labs">Labs &amp; Dashboards</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">Harness Design · MML Plain-Language Brief · <code>topics/harness-design/harness-engineering-eleven-systems-2609.00006-mml.md</code></p>
+          <h1>Why do eleven production coding agents all skip agent frameworks and vector code search?</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#harness">All Harness Briefs</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><article class="wp-chapter"><div class="caveat-box"><strong>Status:</strong> <code>draft_awaiting_meaning_review</code> · <code>claims_allowed: false</code> · <strong>Everyday words:</strong> loop, search, rules, locks, platform</div>
+<h2>Layer 1 — Everyday Puzzle &amp; Plain Answer</h2>
+<p><strong>Puzzle:</strong> Across roughly four million lines of real coding-agent code in Python, TypeScript, and Rust, why did every team build its own small loop and plain file search instead of importing a popular agent library or vector index?</p>
+<p>A coding agent needs tight control over every turn, exact line matches in fast-changing files, and hard safety locks before running commands. Big wrapper libraries hide the loop and get in the way of streaming, caching, and stop checks, while fuzzy search misses exact names right after an edit. So every real team writes a plain loop, uses exact file search, and moves rules out of text into hard locks—turning the tool into a shared platform.</p>
+<h2>5-Rung Why-Ladder (Fundamental Limit: <code>boundary_constraint</code>)</h2>
+<ol>
+<li><strong>What changed:</strong> An 83-page source-code audit of eleven production coding harnesses (Claude Code, Codex CLI, Gemini CLI, Mistral Vibe, OpenHands, Aider, Mini-SWE-Agent, Hermes, Pi, OpenCode, OpenClaw) plus Omnigent (meta-harness), diffed across a 90-day longitudinal window (April to July 2026), reveals seven canonical subsystems, two universal absences (0/11 import agentic frameworks; 0/11 use vector embeddings for code search), SKILL.md overtaking MCP (9/11 vs. 8/11), ACP harness hosting (6/11), and behavioral policy migrating from prompt prose into executable config and OS sandboxes.</li>
+<li><strong>Why it helps:</strong> Hand-rolled async loops give direct control over streaming, parallel tool batching, prompt-cache boundaries, steering queues, and verify-on-stop guards without framework indirection; deterministic code search (ripgrep, tree-sitter, glob, LSP, git status) stays instantaneously exact after every edit with zero index-staleness lag; moving policy from prompt prose to Starlark rules, lifecycle hooks, and OS sandboxes enforces boundaries that the model cannot talk its way around.</li>
+<li><strong>Why that matters:</strong> Codebases mutate on every turn and provider APIs expose low-level caching/streaming controls; any extra abstraction layer or stale index introduces hidden latency, cache misses, or un-auditable failure modes, while text-only safety rules fail under prompt injection or long-horizon drift.</li>
+<li><strong>Simple picture:</strong> Think of a busy machine shop that refuses to run its lathes through a slow middleman catalog or a blurry photo index of where parts used to sit yesterday. Every machinist walks straight to the exact bin with a checklist, keeps physical safety shields on the saw instead of sticky notes, and shares standardized tool trays across benches.</li>
+<li><strong>What would disprove it:</strong> Audit the dependency manifests and import graphs of production coding harnesses in a subsequent release wave: if a majority of top production coding agents replace hand-rolled async loops with LangChain/LangGraph/AutoGen runtimes or replace ripgrep/tree-sitter/LSP with vector-embedding code RAG as their primary code retriever, the Twin Absences finding is falsified.</li>
+</ol>
+<h2>Layer 2 — Familiar Example, Break Point &amp; Transfer Check</h2>
+<ul>
+<li><strong>Familiar situation:</strong> Web browsers evolving from simple HTML viewers into application platforms with extensions, sandboxes, and dev protocols—while still keeping hand-tuned native rendering engines instead of outsourcing their core loop to a third-party wrapper.</li>
+<li><strong>Where the analogy breaks:</strong> A web browser executes deterministic JavaScript/HTML according to a fixed spec, whereas an agent harness wraps a stochastic model whose capability curve shifts rapidly across model generations—meaning harness presets that help weaker models can become constraints on frontier models (as later shown by Freehand, arXiv:2612.02442).</li>
+<li><strong>Boundary / counterexample:</strong> The study is a static source-code audit (reading, not benchmark execution), so it describes how production harnesses are architected and how they evolve, not which design scores highest on SWE-bench or cost-per-task; pairing it with empirical benchmark studies like Freehand (2612.02442) and Safe-HPO is required to measure accuracy/cost tradeoffs.</li>
+<li><strong>Transfer puzzle:</strong> A startup plans to build an internal coding agent by wrapping LangGraph around a vector database that re-indexes the monorepo every 15 minutes, putting all safety rules inside a 4,000-word system prompt with no OS sandbox. <em>Using the findings of Barbaste et al. (2609.00006), diagnose three concrete architectural anti-patterns in this plan and name the production pattern that replaces each.</em></li>
+<li><em>Strong answer:</em> Identifies (1) framework indirection over the core loop (replace with a hand-rolled async loop controlling streaming, caching, and verify-on-stop guards), (2) stale 15-minute vector code index (replace with deterministic on-demand ripgrep/tree-sitter/glob/LSP + AGENTS.md), and (3) prompt-prose-only safety (replace with config-driven policy rules, lifecycle hooks, and OS-level sandboxing).</li>
+<li><em>Common misconception:</em> Assumes LangGraph and vector RAG are standard best practices for production coding agents because they are popular in general LLM tutorials.</li>
+</ul>
+<h2>Layer 3 — Technical Names &amp; Provenance</h2>
+<ul>
+<li><strong>Technical names:</strong> <strong>Seven Canonical Harness Subsystems</strong> (Agent Loop, LLM Integration, Tools &amp; Actions, Memory &amp; Context, Safety &amp; Permissions, Orchestration, and Extensibility (plus Interface Layer and Session Substrate)), <strong>The Twin Absences</strong> (0/11 production coding harnesses import general-purpose agentic frameworks (LangChain/LangGraph/AutoGen/CrewAI/ADK) and 0/11 use vector embeddings for code retrieval), <strong>Platform Turn &amp; Harness Mimicry</strong> (coding CLIs becoming SDKs/marketplaces with cross-vendor session importers, MDM governance, and verbatim adoption of hook/plugin formats across vendors), <strong>Meta-Harness (Omnigent)</strong> (an orchestration layer sitting above vendor harnesses behind one API, imposing uniform OS sandboxing and cross-harness policies without implementing its own editing loop), <strong>SKILL.md &amp; Deferred Loading vs. MCP</strong> (declarative capability bundles under .agents/skills/ (adopted by 9/11 harnesses, overtaking MCP&#x27;s 8/11) loaded progressively on demand), <strong>ACP (Agent Client Protocol) Harness Hosting</strong> (protocol adopted in 6/11 systems covering editor-agent boundaries, cross-vendor A2A, and hosting rival harnesses as interchangeable backends), <strong>Verify-on-Stop Guard</strong> (Hermes loop pattern that turns a text-only final answer into a continuation turn whenever code changed without fresh test verification)</li>
+<li><strong>Source:</strong> <code>https://arxiv.org/abs/2609.00006</code></li>
+<li><strong>What proof does not establish:</strong> Full abstract, complete table of contents (Sections 1–17), Sections 1–4.1, Table 1 (7 subsystems), Table 2 (broader July 2026 landscape), and verified secondary summaries of Sections 6–16 were read; Sections 5–17 body text of the 83-page HTML was truncated in fetch. The paper explicitly does not run benchmarks or rank systems by score/cost.</li>
+</ul></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit 4189f0b on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

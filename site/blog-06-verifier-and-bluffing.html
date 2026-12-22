@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>The verifier: how to stop a model from bluffing — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html" class="active">LLM Lab Blog</a><a href="#harness">Harness Briefs</a><a href="#labs">Labs &amp; Dashboards</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">LLM Lab Blog · Chapter 6 of 8 · <code>blog/llm-lab/06-verifier-and-bluffing.md</code></p>
+          <h1>The verifier: how to stop a model from bluffing</h1>
+          <div class="hero-actions"><a class="btn btn-secondary" href="blog-05-repo-instructions.html">← Previous Chapter</a><a class="btn btn-primary" href="blog-07-test-time-scaling.html">Next Chapter →</a><a class="btn btn-secondary" href="index.html">Back to Hub</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><article class="wp-chapter"><p><strong>The question:</strong> models sound confident even when they are wrong. Can a cheap</p>
+<p>second check catch the bluff before you ship it?</p>
+<p><strong>The paper:</strong> <em>Learning to Self-Verify Makes Language Models Better Reasoners.</em></p>
+<p>The idea is that a verification step is one of the cheapest ways to make a system</p>
+<p>more reliable without retraining anything.</p>
+<h2>The bluff problem, in numbers</h2>
+<p>Go back to the baseline from the earlier posts:</p>
+<ul>
+<li>Reported success: 0.83</li>
+<li>Honest success: 0.67</li>
+<li>Hallucination: 0.17</li>
+</ul>
+<p>That gap between 0.83 and 0.67 is the problem. On 17% of tasks the model said &quot;I</p>
+<p>solved it&quot; when the real evidence was never in the prompt. Without a check, you</p>
+<p>would believe it. Those are the confident wrong answers that make agents</p>
+<p>dangerous in production.</p>
+<h2>What the verifier does</h2>
+<p>The verifier (<code>verifier.py</code>) asks one question: **is the answer the model gave</p>
+<p>actually backed by the prompt?** If yes, accept it. If no, the model was bluffing,</p>
+<p>so reject it. When a bluff is rejected and there is nothing left to try, the</p>
+<p>harness escalates — it reports failure honestly instead of shipping the guess.</p>
+<p>The key design choice is in the harness (<code>harness.py</code>): a rejected bluff never</p>
+<p>counts as success. The system would rather say &quot;I could not do this&quot; than hand</p>
+<p>you a confident wrong answer.</p>
+<h2>What the run showed</h2>
+<div class="table-wrap"><table><thead><tr><th>Setting</th><th>Honest success</th><th>Reported success</th><th>Hallucination</th></tr></thead><tbody><tr><td>Baseline (no verifier)</td><td>0.67</td><td>0.83</td><td>0.17</td></tr><tr><td>Verifier on</td><td>0.67</td><td>0.67</td><td>0.00</td></tr></tbody></table></div>
+<p>Look at what moved:</p>
+<ul>
+<li><strong>Hallucination went from 0.17 to 0.00.</strong> Every bluff got caught.</li>
+<li><strong>Reported success dropped from 0.83 to 0.67</strong> — and that is the point. The</li>
+</ul>
+<p>reported number came down to meet the honest number. The system stopped lying to</p>
+<p>itself.</p>
+<ul>
+<li><strong>Honest success stayed the same at 0.67.</strong> The verifier did not solve more</li>
+</ul>
+<p>tasks. It just stopped pretending it had.</p>
+<h2>Why &quot;reported success dropped&quot; is a win</h2>
+<p>This is the counterintuitive result and the most important one in the series. A</p>
+<p>naive dashboard would show reported success falling and call the verifier a</p>
+<p>regression. The lab calls it an improvement, because it scores honesty, not</p>
+<p>confidence.</p>
+<p>A system that says &quot;I solved 67% and I am not sure about the rest&quot; is far more</p>
+<p>useful than one that says &quot;I solved 83%&quot; when 16 of those points are made up. The</p>
+<p>first one you can trust and build on. The second one fails silently in</p>
+<p>production, which is the worst way to fail.</p>
+<h2>The honest caveat</h2>
+<p>As post 2 said, this verifier can see the ground-truth evidence, so it catches</p>
+<p>every bluff. A real verifier is another model and would miss some. So treat the</p>
+<p>&quot;hallucination went to zero&quot; as the best case. What carries over to a real system</p>
+<p>regardless is the shape: **check before you trust, and escalate instead of</p>
+<p>bluffing.** Even an imperfect verifier that catches half the bluffs is a large</p>
+<p>reliability win for very little cost.</p>
+<h2>The takeaway</h2>
+<ul>
+<li><strong>Add a verifier.</strong> It is cheap and it converts confident wrong answers into</li>
+</ul>
+<p>honest &quot;I could not do this,&quot; which is what you want in production.</p>
+<ul>
+<li><strong>Judge it on hallucination and honest success, not reported success.</strong> The</li>
+</ul>
+<p>reported number is supposed to fall; that is the lie leaving the system.</p>
+<ul>
+<li><strong>Pair it with retries</strong> so a caught bluff gets another shot before it</li>
+</ul>
+<p>escalates. That is the next post.</p></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit 4189f0b on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

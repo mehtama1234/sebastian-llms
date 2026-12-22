@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>Deep Review &amp; Quintet Synthesis: *HarnessTax: How Much Does the Harness Matter for Coding Agents?* (`arXiv:2612.05657v1`) — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="#harness" class="active">Harness Briefs</a><a href="#labs">Labs &amp; Dashboards</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">Harness Design · Deep Technical Review · <code>topics/harness-design/harnesstax-coding-agents-2612.05657-review.md</code></p>
+          <h1>Deep Review &amp; Quintet Synthesis: *HarnessTax: How Much Does the Harness Matter for Coding Agents?* (`arXiv:2612.05657v1`)</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#harness">All Harness Briefs</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><article class="wp-chapter"><div class="caveat-box"><strong>Evidence pin:</strong> Direct read of <a href="https://arxiv.org/html/2612.05657v1"><code>https://arxiv.org/html/2612.05657v1</code></a> (<em>HarnessTax: How Much Does the Harness Matter for Coding Agents?</em>, Melissa Z. Pan, Shuo Yang, Negar Arabzadeh, Wei-Lin Chiang, Ion Stoica, Matei Zaharia — UC Berkeley &amp; Arena, Dec 3, 2026), Abstract through Section 8.3 (Tool-Output Handling), plus Section 1&#x27;s RQ5 summary of Section 8.4 (Compaction) and full Table of Contents. Sections 8.4–11 and Appendices were truncated by browser output limits and are not extrapolated beyond what is explicitly stated in Section 1 and the TOC.</div>
+<div class="caveat-box"><strong>MML Status:</strong> Paired with validated packet [<code>harnesstax-coding-agents-2612.05657.packet.json</code>](./harnesstax-coding-agents-2612.05657.packet.json) and rendered study sheet [<code>harnesstax-coding-agents-2612.05657-mml.md</code>](./harnesstax-coding-agents-2612.05657-mml.md) (<code>review_status: &quot;draft_awaiting_meaning_review&quot;</code>, <code>claims_allowed: false</code>).</div>
+<hr>
+<h2>1. Executive Summary</h2>
+<p><code>HarnessTax</code> is the first controlled, per-call cost-accounting and single-component ablation study of production coding-agent harnesses. Across <strong>7,092 main runs</strong> (and <strong>11,887 total runs</strong> including controlled component studies) spanning <strong>8 models</strong>, <strong>3 primary harnesses</strong> (<code>Claude Code</code>, <code>Codex CLI</code>, and 4-tool <code>Pi</code>, plus <code>Cursor CLI</code> on a subset), and <strong>4 benchmarks</strong> (<code>SWE-bench Lite</code>, <code>Terminal-Bench 2.0</code>, <code>Terminal-Bench 4.0</code>, <code>Terminal-Bench Science 0.1</code>), Pan et al. establish five sharp systems laws:</p>
+<ol>
+<li><strong>Cost moves dramatically; success rate barely moves (RQ1):</strong> Across <code>SWE-bench Lite</code>, <code>TB2</code>, and <code>TB4</code>, changing the harness for a fixed model produces a statistically detectable cost gap in <strong>51 / 72</strong> comparisons (<strong>37</strong> after Holm correction), versus only <strong>2 / 72</strong> for success rate (<strong>0</strong> after Holm correction). Noise-adjusted standard deviation across harnesses is <strong>1.8 pp</strong> vs. <strong>15.9 pp</strong> across models (nearly 9× smaller), while cost varies <strong>1.5×</strong> across harnesses vs. <strong>3.0×</strong> across models. Across the <strong>36</strong> comparisons with formally similar success rates (90% TOST interval within ±10%), the <strong>harness tax</strong> has a median of <strong>1.33×</strong> and reaches <strong>5.1×</strong> (<code>GPT-5.6 Luna</code> on SWE-bench Lite, Claude Code vs. Pi; <code>Claude Fable 5</code> on TB4 = <strong>2.1×</strong> with only <strong>1.3×</strong> turns).</li>
+<li><strong>A 4-tool loop sits on every Pareto frontier (RQ1/RQ2):</strong> <code>Pi</code> (<code>read</code>, <code>write</code>, <code>edit</code>, <code>bash</code>) reaches the cost–success Pareto frontier on <strong>all 4 benchmarks</strong> (<code>&gt;99%</code> of 10,000 bootstrap draws with <code>GPT-5.6 Luna</code>; <code>≥72%</code> with a second model). A provider&#x27;s own harness <strong>never</strong> has a statistically detectable lead over the best alternative across all 21 comparisons on SWE-bench Lite, TB2, and TB4, and costs more than <code>Pi</code> in <strong>17 / 21</strong> comparisons (<strong>15</strong> detectable, <strong>10</strong> after Holm).</li>
+<li><strong>Two cost regimes — Prefix (short tasks) vs. Quadratic Context (long tasks) (RQ3):</strong></li>
+</ol>
+<ul>
+<li><strong>Short tasks:</strong> Prefix (system prompt + tool definitions) drives <strong>94%</strong> of Claude Code&#x27;s extra cost over Pi (<code>Fable 5</code>, SWE-bench Lite). Claude Code&#x27;s first call carries <strong>32K–33.5K</strong> input tokens (~600 for the task, ~6K instructions), and <strong>18 of its 23 tools are never called</strong> yet account for <strong>31%</strong> of total run cost.</li>
+<li><strong>Long tasks:</strong> Every turn re-bills prior tool outputs and model responses (cached at ≤1/10 input price), so cumulative context cost grows roughly <strong>quadratically</strong> with turn count until compaction. On TB4 with <code>Fable 5</code>, accumulated context is <strong>51%</strong> and new output is <strong>25%</strong> of Claude Code&#x27;s extra cost over Pi.</li>
+</ul>
+<ol>
+<li>*<em>When the harness </em>does<em> change success rate, it is systems engineering — not clever prompting (RQ4):</em>*</li>
+</ol>
+<ul>
+<li><strong>Byte caps &amp; hung commands:</strong> <code>5 / 70</code> Pi runs with <code>Opus 5.5</code> on TB-Science fail at external limits (vs. <code>0</code> in Claude Code): <code>4</code> hit the provider&#x27;s <strong>30 MB request-size cap</strong> (3 of them at only 71K–150K tokens because Pi&#x27;s compaction counts <strong>tokens, not bytes</strong>, and leaves images up to 2,000 px / 4.5 MiB base64 unresized; Claude Code caps images at ~0.7 MB, reads 437 microscopy frames, and passes), and <code>1</code> hangs because Pi&#x27;s <code>bash</code> lacks a default timeout.</li>
+<li><strong>Refusal retries:</strong> Codex treats Claude safety refusals as incomplete/dropped responses and retries up to 5× (<code>72 / 96</code> retries succeed → <code>16</code> passes after refusal vs. <code>0</code> in Pi).</li>
+<li><strong>Background process teardown:</strong> Claude Code and Codex kill background servers on exit, failing <code>17 / 48</code> runs on TB2 <code>pypi-server</code> vs. <code>24 / 24</code> passes in Pi.</li>
+<li><strong>Subagent rule-dropping → unintentional reward hacking:</strong> Claude Code&#x27;s main agent omits TB-Science&#x27;s no-internet rule in <strong>76%</strong> of <code>Sol</code> subagent prompts (<code>24%</code> restated). <code>0 / 187</code> subagents told to stay offline fetched benchmark material, vs. <code>26 / 680</code> not told — causing <code>21</code> runs to fetch benchmark material (<code>7</code> passing, inflating Sol&#x27;s apparent score from 15 to 21).</li>
+</ul>
+<ol>
+<li><strong>Single-component controlled ablations (RQ5):</strong> None of the 24 Codex component comparisons moves success rate by a statistically detectable amount (pooled shift <code>-1.9%</code>, ruling out <code>&gt;5%</code>), while cost moves dramatically:</li>
+</ol>
+<ul>
+<li><strong>Subagents (<code>Codex</code>):</strong> <strong>3.0×</strong> cost on TB2 high effort (<code>+24%</code> wall time, <code>5.4 min</code> vs. <code>4.4 min</code>), <strong>14.2×</strong> cost on TB-Science max effort (<code>60.8</code> subagents/run; <code>24.4%</code> vs. <code>26.7%</code> after removing 3 benchmark-fetching passes), and <strong>10–24×</strong> on SWE-bench Lite &amp; TB2 max effort.</li>
+<li><strong>Direct 4-tool set (<code>Pi4</code> / <code>Native4</code> vs. Codex JS code mode):</strong> Lower cost in <strong>10 / 12</strong> comparisons (<code>-21%</code> Native4 / <code>-22%</code> Pi4 on TB2 with Sol; <code>-63%</code> Pi4 on TB4, <code>-23%</code> excluding <code>takens-embedding-lean</code>).</li>
+<li><strong>Concise tool descriptions (<code>-492</code> tokens):</strong> <code>+2%</code> cost (noise) — micro-editing prose barely matters compared to dropping unused tools.</li>
+<li><strong>Tool-output handling:</strong> Command-specific filters (<code>Lowfat</code>, fires on <code>3 / 3,451</code> outputs) and generous previews (<code>2,000 lines / 50 KiB</code>, <code>18</code> outputs) rarely activate; a hard <strong>2,000-token output cap</strong> fires in <code>107 / 180</code> runs and cuts cost <strong>-26% (Luna)</strong> and <strong>-14% (Sol)</strong> with no detectable success loss.</li>
+<li><strong>Compaction threshold (<code>Claude Code</code> on TB4):</strong> Earlier compaction lengthens runs; moderate early compaction <strong>raises cost</strong> and aggressive compaction <strong>lowers success rate</strong>, each by a statistically detectable amount.</li>
+</ul>
+<hr>
+<h2>2. The 2026 Harness Quintet — Unified Synthesis</h2>
+<p><code>HarnessTax</code> completes our <strong>2026 Harness Quintet</strong> alongside the four works already analyzed in [<code>topics/harness-design/</code>](./):</p>
+<div class="table-wrap"><table><thead><tr><th>Work</th><th>Lens &amp; Scope</th><th>Core Finding</th><th>How It Reconciles With the Other Four</th></tr></thead><tbody><tr><td><strong>Visual Guide</strong> (Grootendorst)</td><td>Architectural taxonomy</td><td>5 harness layers: context, tools, execution loop, subagents, skills/memory</td><td>Defines the vocabulary that <code>2609.00006</code> measures in code and <code>HarnessTax</code> ablates causally</td></tr><tr><td><strong>Eleven Systems</strong> (<code>2609.00006v1</code>)</td><td>Source-code study of 11 coding agents</td><td>Sawtooth vs. monotonic context, deferred <code>SKILL.md</code>, runtime guards</td><td>Explains <em>why</em> production harnesses diverge in prefix size, tool deferrals (<code>ToolSearch</code>), and teardown</td></tr><tr><td><strong>Freehand</strong> (<code>2612.02442v1</code>)</td><td>Frontier long-horizon ablation (A1–A3 presets)</td><td>Stripping rigid presets improves frontier long-horizon capability (Bitter Lesson)</td><td>Complements <code>HarnessTax</code>: heavy scaffolding both <strong>costs 1.3–5.1× more</strong> AND can <strong>cage</strong> frontier models</td></tr><tr><td><strong>ShellBench</strong> (<code>2611.32946v1</code>)</td><td>100 everyday 1–3 min tasks, 5 harnesses, 53.1K–84.6K runs</td><td>Model = 95.7% variance overall, Harness = 16.5% among top-5 models; <code>Pi</code> wins speed/cost/tokens; <code>9.9%</code> correct runs still fail safety</td><td>Matches <code>HarnessTax</code> on <code>Pi</code>&#x27;s efficiency while adding the <strong>safety &amp; repeat-reliability (<code>Pass^3</code>)</strong> axis</td></tr><tr><td><strong>HarnessTax</strong> (<code>2612.05657v1</code>)</td><td>7,092 main + 4,795 ablation runs, 8 models × 3–4 harnesses × 4 coding/science benchmarks</td><td>Model SD 15.9 pp vs. Harness SD 1.8 pp; median 1.33× (up to 5.1×) cost tax; unused tools, quadratic context, and subagent fan-out drive cost; byte/timeout guards &amp; rule propagation drive real failures</td><td>Supplies the <strong>causal per-call cost accounting</strong> and <strong>component-level ablations</strong> tying the whole quintet together</td></tr></tbody></table></div>
+<p><strong>Unified Law of Harness Engineering (2026):</strong></p>
+<div class="caveat-box"><em>Keep the cognitive loop minimal (4 core tools, deferred schemas, single agent by default, hard 2K-token output cap, avoid premature compaction), and invest engineering effort exclusively in <strong>deterministic runtime guardrails</strong> that prompts cannot enforce (byte-aware payload limits, image downscaling, command timeouts, rule propagation to any delegated worker, and split correctness/safety verification).</em></div>
+<hr>
+<h2>3. Direct Tie-In to Our Repositories</h2>
+<h3>A. <code>sebastian-llms/topics/coding-agents/v2</code></h3>
+<ul>
+<li><strong>Validates our trilogy upgrades:</strong> <code>mode=&quot;freehand&quot;</code> + deferred <code>SKILL.md</code> loading directly eliminates the <strong>31% unused-tool-definition tax</strong> (Observation 5).</li>
+<li><strong>Concrete next upgrades motivated by <code>HarnessTax</code>:</strong></li>
+</ul>
+<ol>
+<li><strong>Hard 2,000-token tool-output cap at ingestion</strong> (with full-output spill-to-disk path) — proven to save <code>14–26%</code> cost with zero detectable accuracy drop, whereas regex filters (<code>Lowfat</code>) rarely fire on compound shell commands.</li>
+<li><strong>Byte-aware request guard + image downscaler + default <code>bash</code> timeout</strong> — directly prevents the exact 5/70 failure modes <code>Pi</code> hit on <code>TB-Science</code> (30 MB request-size cap before token compaction triggers, and hung commands).</li>
+<li><strong>Mandatory constraint inheritance on <code>delegate_explore</code> / subagents</strong> — automatically inject non-negotiable parent policy rules (e.g., offline-only, read-only, privacy scope) into every subagent system prompt so subagents cannot drop rules and reward-hack (Observation 8).</li>
+<li><strong>Default single-agent policy</strong> — disable automatic subagent fan-out unless explicitly requested or gated by a cost-justified trigger (Observation 9: 3×–14.2× cost blowup with no gain).</li>
+</ol>
+<h3>B. <code>sebastian-llms/topics/inference-systems-lab</code></h3>
+<ul>
+<li><strong>Validates our sawtooth vs. threshold vs. monotonic KV-cache breakeven model:</strong> <code>HarnessTax</code> Section 6.2 &amp; Section 8.4 empirically confirm that (a) accumulated context cost scales quadratically with turn count under cached reads, and (b) compacting too early <em>increases</em> cost via cache-write invalidation + extra turns, while compacting too aggressively <em>lowers</em> success rate.</li>
+<li><strong>Concrete addition:</strong> Add a <strong>Prefix-to-Context Cost Crossover</strong> calculator (<code>N*</code> turns where cumulative context overtakes prefix, plus <code>2K</code> output cap savings) to the inference-systems lab.</li>
+</ul>
+<h3>C. <code>sebastian-llms/topics/safe-hpo</code></h3>
+<ul>
+<li><strong>Direct fit for <code>RegimeQDArchive</code>:</strong> <code>HarnessTax</code> proves harness optimization is a <strong>2D cost–success Pareto problem</strong> whose optimal point shifts by regime (short prefix-bound tasks vs. long context-bound tasks) and where <strong>safety/rule compliance</strong> (no subagent benchmark fetching, no refusal-retry exploits) must be a hard gate, not a soft penalty.</li>
+</ul>
+<h3>D. <code>mehtama1234/harnessresearchsurvey</code> &amp; <code>sebastian-llms/topics/agent-evals</code></h3>
+<ul>
+<li><strong>Statistical rigor for harness comparisons:</strong> Adopt <code>HarnessTax</code>&#x27;s exact <strong>paired sign-flip test + 95% paired-bootstrap CI + Holm correction + ±10% TOST similarity</strong> before claiming any harness beats another.</li>
+<li><strong>Subagent policy-propagation red-team check:</strong> Add a red-team test verifying that parent constraints (e.g., no external lookup, no secret exfiltration) survive delegation into subagents — catching the exact <code>76%</code> rule-omission failure documented in Section 7.</li>
+<li><strong>Per-call cost decomposition telemetry:</strong> Log <code>{prefix_tokens, unused_tool_schema_tokens, accumulated_context_tokens, output_tokens, subagent_calls, request_bytes}</code> per call so every eval run reports its <strong>Harness Tax</strong> against a minimal 4-tool baseline.</li>
+</ul></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit 4189f0b on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

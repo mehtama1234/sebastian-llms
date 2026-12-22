@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>Deep Technical Review &amp; Trilogy Synthesis: *Harness Engineering: Anatomy, Architecture, and Evolution of Coding Agents* (`arXiv:2609.00006v1`) — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="#harness" class="active">Harness Briefs</a><a href="#labs">Labs &amp; Dashboards</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">Harness Design · Deep Technical Review · <code>topics/harness-design/harness-engineering-eleven-systems-2609.00006-review.md</code></p>
+          <h1>Deep Technical Review &amp; Trilogy Synthesis: *Harness Engineering: Anatomy, Architecture, and Evolution of Coding Agents* (`arXiv:2609.00006v1`)</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#harness">All Harness Briefs</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><article class="wp-chapter"><div class="caveat-box"><strong>Status:</strong> <code>draft_awaiting_meaning_review</code> · <code>claims_allowed: false</code> (per [<code>AGENTS.md</code>](../../AGENTS.md))</div>
+<div class="caveat-box"><strong>Companion MML 3-Layer + 5-Rung Why-Ladder sheet:</strong> [<code>harness-engineering-eleven-systems-2609.00006-mml.md</code>](harness-engineering-eleven-systems-2609.00006-mml.md) (validated from [<code>harness-engineering-eleven-systems-2609.00006.packet.json</code>](harness-engineering-eleven-systems-2609.00006.packet.json))</div>
+<div class="caveat-box"><strong>Primary Source:</strong> Paul Barbaste, Tristan Darrigol, Germain Vu, Tom Wiltberger (Wavestone AI Lab / Inclusive Brains), <em>Harness Engineering: Anatomy, Architecture, and Evolution of Coding Agents — A Source-Code Study of Eleven Systems</em>, <a href="https://arxiv.org/abs/2609.00006"><code>arXiv:2609.00006v1</code></a> (submitted Jul 15, 2026; 83 pages, 7 figures, 18 tables) · <code>inspection_scope: &quot;selected_sections_read&quot;</code> (Abstract, full TOC, Sections 1–4.1, Tables 1–2 read directly from arXiv HTML; Sections 5–17 truncated in fetch and cross-checked with verified summaries).</div>
+<hr>
+<h2>1. Why This Paper Is the Canonical Reference of Harness Engineering</h2>
+<p>While benchmark papers report SWE-bench scores without reading code, and vendor blogs advocate heuristics without cross-system evidence, Barbaste et al. perform a <strong>4-million-LOC static source-code autopsy</strong> across <strong>11 production harnesses + 1 meta-harness</strong> in Python, TypeScript, and Rust—<strong>pinned twice across 90 days (April 2026 vs. July 2026)</strong> to measure real longitudinal evolution:</p>
+<ul>
+<li><strong>4 Provider-Native Flagships:</strong> Claude Code (Anthropic, TS), Codex CLI (OpenAI, Rust), Gemini CLI (Google, TS — v0.50.0, last major OSS state before closed-source Go Antigravity CLI), Mistral Vibe (Mistral AI, Python).</li>
+<li><strong>7 Open-Source Harnesses:</strong> OpenHands (v1.34.0, event-sourced SDK), Aider (v0.86.3.dev, 13 polymorphic edit formats), Mini-SWE-Agent (100-line research floor), Hermes (Nous Research, fastest-growing, self-improving skill loop), Pi (minimal-core countertrend), OpenCode (most-starred dedicated coding agent, client/server split), OpenClaw (multi-channel gateway contrast point).</li>
+<li><strong>1 Meta-Harness Contrast Point:</strong> <strong>Omnigent</strong> (Databricks, Apache-2.0, June 2026) — orchestrates 11 vendor harnesses behind one common API with uniform OS sandboxing and cross-harness policies, implementing no editing loop of its own.</li>
+</ul>
+<p><strong>Core Thesis:</strong> <em>&quot;In the first half of 2026, the coding harness completed a turn from tool to platform.&quot;</em></p>
+<hr>
+<h2>2. The Seven Canonical Subsystems (Minimal vs. Maximal Observed Form)</h2>
+<p>Every coding harness—from a 90-line scaffold to a million-line CLI—takes a position on <strong>7 subsystems</strong> plus <strong>2 cross-cutting surfaces</strong> (<em>Interface Layer</em>: TUI/IDE/SDK/server; <em>Session Substrate</em>: transcripts/resume/fork):</p>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Subsystem</th><th>Minimal Observed Form</th><th>Maximal Observed Form</th></tr></thead><tbody><tr><td><strong>D1</strong></td><td><strong>Agent Loop</strong></td><td>Mini-SWE-Agent: linear <code>while</code> over one <code>bash</code> tool</td><td>OpenHands: event-sourced conversation engine over persistent event log with parallel action batches</td></tr><tr><td><strong>D2</strong></td><td><strong>LLM Integration</strong></td><td>Mini-SWE-Agent: one LiteLLM call, one Jinja template</td><td>Hermes: 5 owned transports, 29 provider profiles; Codex: server-delivered model catalog + per-model prompts</td></tr><tr><td><strong>D3</strong></td><td><strong>Tools &amp; Actions</strong></td><td>Mini-SWE-Agent: <code>bash</code> only</td><td>Claude Code: 43 typed tools with deferred loading; Codex: tool calls as V8-executed code</td></tr><tr><td><strong>D4</strong></td><td><strong>Memory &amp; Context</strong></td><td>Mini-SWE-Agent: unbounded linear history</td><td>Codex: agent-maintained cross-session memory pipeline; Gemini CLI: graph-based context distillation</td></tr><tr><td><strong>D5</strong></td><td><strong>Safety &amp; Permissions</strong></td><td>Mini-SWE-Agent: cost &amp; step limits</td><td>Codex: 4-layer stack (Starlark execution policy + lifecycle hooks + Guardian LLM approval reviewer + 3-platform native OS sandbox)</td></tr><tr><td><strong>D6</strong></td><td><strong>Orchestration</strong></td><td>Aider: none (single-agent by design)</td><td>Claude Code: recursive composition + context forking + coordinator mode; Omnigent: cross-vendor meta-layer</td></tr><tr><td><strong>D7</strong></td><td><strong>Extensibility</strong></td><td>Mini-SWE-Agent: Python structural typing</td><td>Pi: everything-is-an-extension runtime; Codex: marketplace-distributed plugins</td></tr></tbody></table></div>
+<hr>
+<h2>3. Five Headline Empirical Findings</h2>
+<h3>3.1 The Twin Absences (Verified Twice Across ~4M LOC &amp; 12 Trees)</h3>
+<ol>
+<li><strong>Zero Agentic Frameworks (<code>0/11</code>):</strong> Across Python, TypeScript, and Rust, <strong>not a single production coding harness imports a general-purpose agentic framework</strong> (LangChain, LangGraph, AutoGen, CrewAI, Pydantic AI, Genkit, Semantic Kernel, Google ADK—even Gemini CLI uses neither of Google&#x27;s own). Ironically, the term <em>&quot;harness engineering&quot;</em> was popularized inside LangChain, which responded not by lobbying for library adoption but by shipping a harness of its own (<em>Deep Agents</em>).</li>
+<li><strong>Zero Vector Embeddings for Code Retrieval (<code>0/11</code>):</strong> Every coding harness uses <strong>deterministic, on-demand retrieval</strong>—<code>ripgrep</code>, <code>tree-sitter</code>, <code>glob</code>, auto-discovered Markdown context files (<code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>CONTEXT.md</code>), LSP diagnostics, and <code>git status</code>. The sole default embedding store in the corpus (<code>OpenClaw</code>&#x27;s <code>sqlite-vec</code> KNN + <code>FTS5/BM25</code>) is for <strong>conversation memory only</strong>, never source code.</li>
+</ol>
+<h3>3.2 Extensibility Resolved: <code>SKILL.md</code> Overtakes MCP; ACP Gains Harness Hosting</h3>
+<ul>
+<li><strong><code>SKILL.md</code> skills (<code>9/11</code>) beat MCP (<code>8/11</code>):</strong> Converged on <code>.agents/skills/</code> with <strong>deferred/progressive loading</strong>, conditional activation, trust tiers, and the corpus&#x27;s first agent-authored skills (Hermes).</li>
+<li><strong>ACP (<code>6/11</code>) gained a third role — Harness Hosting:</strong> Beyond editor–agent boundaries and cross-vendor A2A (Gemini CLI), OpenHands now runs Claude Code, Codex, or Gemini CLI as interchangeable step backends via ACP.</li>
+</ul>
+<h3>3.3 Ninety Days of Longitudinal Evolution (April → July 2026)</h3>
+<ul>
+<li><strong>Convergence became direct imitation (&quot;harness mimicry&quot;):</strong> Codex adopted Claude Code&#x27;s hook vocabulary verbatim and shipped an importer for Claude Code&#x27;s sessions and settings; OpenHands reads Claude Code&#x27;s plugin format.</li>
+<li><strong>Behavioral policy migrated out of prompt prose into configuration:</strong> Codex&#x27;s execution policy moved to <strong>Starlark</strong> (not TOML or prompt text), paired with lifecycle hooks, Guardian LLM approval reviewer, and cross-platform native OS sandboxes (Gemini CLI became the second cross-platform sandboxer).</li>
+<li><strong>Safety as Architecture:</strong> Hermes enforces a policy floor that survives <code>YOLO</code> mode; OpenCode uses syntax-aware command permissioning; OpenClaw uses scope-based authorization.</li>
+</ul>
+<h3>3.4 Notable Patterns Cataloged (29 Total, 12 New in July Edition)</h3>
+<p>Standout patterns directly relevant to our engineering work:</p>
+<ul>
+<li><strong>Verify-on-stop guard (Hermes):</strong> Intercepts a text-only final answer and forces a continuation turn whenever code changed without fresh verification.</li>
+<li><strong>Lineage compaction (Hermes)</strong> &amp; <strong>Session-tree version control (Pi)</strong> &amp; <strong>Anchored incremental summaries (OpenCode)</strong>.</li>
+<li><strong>Bit-perfect prefixes (Hermes)</strong> &amp; <strong>Modular assembly with cache boundary (Claude Code)</strong> &amp; <strong>Cache-dialect fanout</strong>.</li>
+<li><strong>Log-as-queue loop (OpenCode)</strong> &amp; <strong>Functional core with steering queues (Pi)</strong>.</li>
+</ul>
+<h3>3.5 The Platform Turn &amp; Meta-Harness Layer</h3>
+<p>Coding harnesses have become <strong>platforms with switching costs</strong>: importable SDKs, skill/plugin marketplaces with supply-chain trust tiers, cross-vendor session importers, MDM enterprise governance, agent-as-a-model OpenAI-compatible endpoints, and <strong>Omnigent</strong> sitting <em>above</em> vendor harnesses to arbitrage proprietary runtimes under one uniform sandbox and policy plane.</p>
+<hr>
+<h2>4. The Complete 2026 Harness Trilogy: Reconciling All Three Landmarks</h2>
+<p>We now have three complementary 2026 landmarks in <code>topics/harness-design/</code>—and reading them together resolves every apparent contradiction:</p>
+<div class="table-wrap"><table><thead><tr><th>Lens</th><th><strong>Barbaste et al. (<code>2609.00006</code>, Jul 2026)</strong></th><th>*<em>Grootendorst (</em>Visual Guide<em>, Nov 30, 2026)</em>*</th><th>*<em>Zeng et al. (</em>Freehand<em>, <code>2612.02442</code>, Dec 1, 2026)</em>*</th></tr></thead><tbody><tr><td><strong>Method</strong></td><td>83-page static source-code audit of 11 harnesses + Omnigent + 90-day diff</td><td>Illustrated 5-snapshot progression (<code>TinyAgent</code> → <code>Pi</code> → <code>OpenCode</code> → <code>Hermes</code> → <code>OpenClaw</code>)</td><td>Controlled empirical benchmarks across 5 domains, 3 frontier + 3 lower-tier models</td></tr><tr><td><strong>Core Thesis</strong></td><td>Harnesses turned from <strong>tools into platforms</strong> (7 subsystems, Twin Absences, policy in config)</td><td>Same ReAct loop; UX/memory/steering/skill layers differentiate production harnesses</td><td><strong>Crutch-to-Cage Reversal:</strong> upfront A1–A3 presets help weaker models (+5.1–6.7 pp) but hurt frontier models (-5.1 pp, +96% cost)</td></tr><tr><td><strong>Where They Agree</strong></td><td>No agentic frameworks; no code vector RAG; <strong>safety/sandboxing must be architectural, not prompt prose</strong></td><td>Permission-locked <code>Plan Mode</code> (<code>plan.md</code>-only) and <code>Code Mode (CodeAct)</code> beat complex planners/wrappers</td><td>Host-side permissions, sandboxing, and total budgets stay with the host; return strategy/tools/memory to frontier models</td></tr><tr><td><strong>Where They Tension</strong></td><td>Documents 23–43 typed tools, multi-stage compactors, and growing platform surfaces</td><td>Celebrates rich tool/memory/sleep-consolidation ergonomics</td><td>Shows those exact A1–A3 presets <strong>cost +49% more and score -5.1 pp lower</strong> once model capability crosses the frontier threshold</td></tr></tbody></table></div>
+<p><strong>The Unifying Synthesis (Interview &amp; Research Gold):</strong></p>
+<div class="caveat-box"><strong>Separate the Harness into Two Planes:</strong></div>
+<div class="caveat-box">1. <strong>The Platform &amp; Governance Plane (Keep &amp; Strengthen — <code>2609.00006</code> + <code>harnessresearchsurvey</code> + <code>Safe-HPO</code>):</strong> Hand-rolled async loop, deterministic code search, host OS/microVM sandboxing, config-driven permission policies (<code>Plan Mode</code>, Starlark/policy floor), privacy boundaries (<code>Main</code> vs. <code>Group</code>), deferred <code>SKILL.md</code> loading, verify-on-stop guards, cryptographic SHA-256 governance, and meta-harness routing.</div>
+<div class="caveat-box">2. <strong>The Task-Solving Preset Plane (Shrink as Models Scale — <code>Freehand 2612.02442</code>):</strong> Prescriptive workflow prose (A1), narrow single-step tool wrappers &amp; hardcoded timeouts (A2), and blind threshold auto-compaction (A3). Keep as an <strong>adaptive crutch</strong> for smaller/local models (e.g., Qwen3-8B / <code>Self-HPO</code>), and shed into <strong>Freehand mode</strong> (<code>bash(command, timeout_s?)</code> + mutable <code>transcript.json</code> + resource meter) for frontier models.</div>
+<hr>
+<h2>5. Direct Tie-In to Our Repositories (<code>sebastian-llms</code> &amp; <code>harnessresearchsurvey</code>)</h2>
+<h3>Where Our Stack Already Matches <code>2609.00006</code>&#x27;s Production Findings</h3>
+<div class="table-wrap"><table><thead><tr><th><code>2609.00006</code> Finding</th><th>Our Implementation</th><th>Status</th></tr></thead><tbody><tr><td><strong>Twin Absence #1:</strong> 0/11 agentic frameworks</td><td>Zero-framework hand-rolled Python across <code>coding-agents/v1</code>, <code>coding-agents/v2</code>, <code>safe-hpo</code>, <code>finance_harness</code></td><td><strong>Aligned</strong></td></tr><tr><td><strong>Twin Absence #2:</strong> 0/11 code vector RAG</td><td>Deterministic lexical/symbol retrieval + <code>delegate_explore</code> + <code>AGENTS.md</code></td><td><strong>Aligned</strong></td></tr><tr><td><strong>Policy in code/config, not prose</strong></td><td><code>Plan Mode</code> (<code>plan.md</code>-only lock), <code>SessionPrivacyGateway</code>, <code>ProposalModeRuntime</code>, <code>KillSwitch</code>, <code>GatedQDArchive</code></td><td><strong>Aligned</strong></td></tr><tr><td><strong>Bit-perfect cache prefixes</strong></td><td>Prefix-stable prompt builder in <code>coding-agents/v2</code> + <code>RadixKVCache</code> cost evaluator in <code>inference-systems-lab</code> &amp; <code>safe-hpo</code></td><td><strong>Aligned (and empirically quantified!)</strong></td></tr><tr><td><strong>Steering queues (Pi)</strong></td><td><code>get_steering_messages</code> / <code>get_follow_up_messages</code> in <code>coding_agent_v2/loop.py</code></td><td><strong>Implemented (<code>3b5c34e</code>)</strong></td></tr><tr><td><strong>Agent-authored skills (Hermes) + Gating</strong></td><td><code>GatedSkillBank</code> in <code>safe_hpo/skill_distiller.py</code> (improves on Hermes with continual non-regression &amp; safety gates)</td><td><strong>Implemented (<code>3b5c34e</code>)</strong></td></tr><tr><td><strong>Scope-based privacy (OpenClaw)</strong></td><td><code>SessionPrivacyGateway</code> + <code>cross_session_privacy_leakage</code> red-team suite</td><td><strong>Implemented (<code>3b5c34e</code>)</strong></td></tr></tbody></table></div>
+<h3>Concrete Gaps Surfaced by <code>2609.00006</code> + <code>Freehand</code> (<code>2612.02442</code>)</h3>
+<ol>
+<li><strong>Verify-on-Stop Guard (<code>coding-agents/v2</code>):</strong> Borrow Hermes&#x27;s signature guard—if any file was mutated since the last passing test run, intercept text-only termination / <code>finish</code> and inject a continuation turn requiring fresh verification.</li>
+<li><strong>Deferred <code>SKILL.md</code> Progressive Loader (<code>coding-agents/v2</code> + <code>safe-hpo</code>):</strong> Load only skill names/1-line triggers into the static prefix and hydrate full skill bodies on demand, preserving <code>Freehand</code>-level tiny static prefixes while keeping <code>GatedSkillBank</code> capabilities.</li>
+<li><strong><code>mode=&quot;freehand&quot;</code> + Sawtooth <code>transcript.json</code> KV-Cache Breakeven (<code>coding-agents/v2</code> + <code>inference-systems-lab</code> + <code>safe-hpo</code>):</strong> Add <code>Freehand</code> mode (<code>bash(command, timeout_s?)</code> + mutable <code>transcript.json</code> + 1-line resource meter) alongside <code>&quot;build&quot;</code> and <code>&quot;plan&quot;</code>, benchmark monotonic vs. threshold vs. sawtooth KV-cache economics, and make <code>harness_regime</code> (<code>crutch_structured</code> vs. <code>freehand_minimal</code>) an evolvable axis in <code>Safe-HPO</code>&#x27;s QD archive.</li>
+</ol></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit 4189f0b on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>Architectural Review &amp; Synthesis: *A Visual Guide to Agent Harnesses* (Maarten Grootendorst, Nov 30, 2026) — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="#harness" class="active">Harness Briefs</a><a href="#labs">Labs &amp; Dashboards</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">Harness Design · Deep Technical Review · <code>topics/harness-design/visual-guide-to-agent-harnesses-review.md</code></p>
+          <h1>Architectural Review &amp; Synthesis: *A Visual Guide to Agent Harnesses* (Maarten Grootendorst, Nov 30, 2026)</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#harness">All Harness Briefs</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><article class="wp-chapter"><div class="caveat-box"><strong>Status:</strong> <code>draft_awaiting_meaning_review</code> · <code>claims_allowed: false</code> (per [<code>AGENTS.md</code>](../../AGENTS.md))</div>
+<div class="caveat-box"><strong>Companion MML 3-Layer + 5-Rung Why-Ladder sheet:</strong> [<code>visual-guide-to-agent-harnesses-mml.md</code>](visual-guide-to-agent-harnesses-mml.md) (validated from [<code>visual-guide-to-agent-harnesses.packet.json</code>](visual-guide-to-agent-harnesses.packet.json))</div>
+<div class="caveat-box"><strong>Source pinned:</strong> <code>https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-agent-harnesses</code> (published 2026-11-30; <code>inspection_scope: &quot;selected_sections_read&quot;</code> — grounded strictly in indexed verbatim excerpts because direct Substack HTML fetch was blocked).</div>
+<hr>
+<h2>1. Executive Takeaway</h2>
+<p>Maarten Grootendorst&#x27;s visual anatomy compares <strong>five pinned open-source agent harness snapshots</strong> in ascending order of architectural complexity:</p>
+<div class="table-wrap"><table><thead><tr><th>Snapshot</th><th>Role / Layer</th><th>Core Architectural Thesis</th></tr></thead><tbody><tr><td><strong>TinyAgent <code>v0.1.1</code></strong></td><td>Educational baseline (<em>An Illustrated Guide to AI Agents</em>)</td><td>Minimal <strong>ReAct</strong> loop (<code>Reason -&gt; Call a tool -&gt; Observe</code>), no server, no chat connectors.</td></tr><tr><td><strong>Pi <code>v1.2.0</code></strong></td><td>Minimal production coding CLI (~100K+ LOC, no server, 4 default tools: <code>read</code>, <code>write</code>, <code>edit</code>, <code>bash</code>)</td><td>Establishes the production baseline adopted by all larger harnesses: <strong>surgical edits, truncation, compaction</strong> (triggers at 184k tokens, keeps last 20k verbatim, supports git-like turn branching), and <strong>mid-run steering</strong> (<code>getSteeringMessages()</code> vs. <code>getFollowUpMessages()</code>).</td></tr><tr><td><strong>OpenCode <code>v2.0.29</code></strong></td><td>Decoupled multi-client coding harness (similar LOC to Pi)</td><td>Decouples the loop from the terminal via a <strong>shared HTTP server + SQLite (<code>opencode.db</code>)</strong>; introduces <strong>permission-gated Plan Mode</strong> (<code>edit</code> blocked for everything except <code>plan.md</code>), <strong>Code Mode (CodeAct)</strong> for multi-tool script chaining, and <strong>subagents as context compression</strong>.</td></tr><tr><td><strong>Hermes <code>0e427d7</code></strong></td><td>Coding core + Personal Assistant layer</td><td>Adds multi-chat gateway (Slack, WhatsApp, etc.), &gt;50 tools (21 default tool schemas), &gt;50 skills, approval judge, parallel workers, pluggable sandboxes, early compaction, and <strong>automatic Skill Learning</strong> (a review agent triggers after &gt;10 tool calls to compress traces into reusable skills).</td></tr><tr><td><strong>OpenClaw <code>v2026.10.3</code></strong></td><td>Always-on multi-channel Personal Assistant (&gt;30 chat channels)</td><td>Spends a similar initial prompt token budget to Hermes, but flips the allocation: only <strong>7 default core tools</strong> while investing tokens in workspace files (<code>SOUL.md</code>, <code>MEMORY.md</code>, rules). Adds a <strong>Main vs. Group session privacy gateway</strong> and <strong>nightly 3-stage &quot;sleep&quot; memory consolidation</strong> (daily logs + 30-day recency decay + MMR deduplication/reranking -&gt; <code>light</code> / <code>deep</code> / <code>REM</code> into <code>MEMORY.md</code>).</td></tr></tbody></table></div>
+<p><strong>Core insight:</strong> <em>&quot;The LLM is at the center of the harness, but the harness does not alter it. Instead, it is everything around the LLM that turns it from a great chatbot into something that interacts with the world.&quot;</em> Every one of the five frameworks still runs the exact same 2022 <strong>ReAct</strong> loop—the massive behavioral differences come entirely from <strong>how context is budgeted, compressed, isolated, persisted, steered, and permission-locked</strong>.</p>
+<hr>
+<h2>2. Six Standout Production Patterns (First-Principles Analysis)</h2>
+<h3>Pattern 1: Pre-Turn Context Budget Allocation (<code>Tool Schemas</code> vs. <code>Workspace Files</code>)</h3>
+<p>Before the user types a single word, a harness pre-spends part of the context window. Grootendorst highlights a sharp contrast:</p>
+<ul>
+<li><strong>Hermes</strong> spends its initial token budget heavily on <strong>tool schemas</strong> (21 default tools).</li>
+<li><strong>OpenClaw</strong> spends roughly the same token budget, but exposes only <strong>7 core tools</strong> and invests those tokens in <strong>workspace identity/memory files</strong> (<code>SOUL.md</code>, <code>MEMORY.md</code>, rules).</li>
+</ul>
+<p><strong>First-principles link to our <code>inference-systems-lab</code> &amp; <code>safe-hpo</code>:</strong></p>
+<ul>
+<li>Both pre-turn blocks sit at the <strong>start of the prompt prefix</strong>. As long as they remain static across turns, SGLang/vLLM <strong>Radix KV-cache</strong> amortizes their prefill cost to near-zero (verified in our <code>inference-systems-lab</code> prefix-stable benchmark: <code>0.80+</code> KV hit rate and <code>~3x</code> TTFT reduction).</li>
+<li>However, dynamically mutating <code>MEMORY.md</code> or swapping tool schemas mid-session <strong>invalidates the KV prefix</strong> and forces full prefill recomputation.</li>
+</ul>
+<h3>Pattern 2: Compaction with Verbatim Tail + Git-Style Branching (<code>Pi</code>)</h3>
+<ul>
+<li>Pi compacts at <strong>184k tokens</strong>, summarizing older turns via an LLM while preserving the <strong>most recent 20k tokens verbatim</strong> so active edit context is never blurred.</li>
+<li>Persisting the tree of turns allows <strong>reverting to an earlier turn and branching</strong>, just like <code>git</code>.</li>
+<li><strong>Subtle systems tradeoff (not covered in the guide):</strong> Compaction rewrites the conversation prefix, causing a <strong>one-time KV-cache miss</strong>—so compacting too early (like Hermes) trades more frequent cache invalidations for lower per-turn decode memory, whereas compacting late (like Pi at 184k) maximizes prefix hits until a single large reset.</li>
+</ul>
+<h3>Pattern 3: Mid-Run Steering (<code>getSteeringMessages()</code> vs. <code>getFollowUpMessages()</code>) (<code>Pi</code>)</h3>
+<ul>
+<li>Pi distinguishes two user-intervention hooks:</li>
+<li><code>getSteeringMessages()</code>: checked <strong>inside the active inner loop</strong> right before returning parallel tool outputs to the LLM, allowing the user to redirect an in-flight run without killing it.</li>
+<li><code>getFollowUpMessages()</code>: queued until the agent would otherwise terminate.</li>
+<li><strong>Architectural gap in our <code>coding-agents/v2</code>:</strong> Our <code>CodingAgentV2</code> loop is currently batch/non-interactive (<code>run(task)</code> -&gt; <code>AgentResult</code>). Adding a clean <code>SteeringChannel</code> hook between tool execution and the next model call is a minimal, high-leverage upgrade.</li>
+</ul>
+<h3>Pattern 4: Permission-Gated Modes Instead of Separate Planner Architectures (<code>OpenCode</code>)</h3>
+<ul>
+<li>Rather than building a separate planning graph/state machine, OpenCode keeps the <strong>exact same ReAct loop</strong> for both Build Mode and Plan Mode—Plan Mode simply <strong>blocks the <code>edit</code> tool for every path except <code>plan.md</code></strong>.</li>
+<li><strong>Why this matters:</strong> Hard capability boundaries are simpler, easier to audit, and more reliable than prompt-only instructions (&quot;please only plan, do not edit code&quot;). This directly mirrors the fail-closed boundary philosophy in <code>harnessresearchsurvey</code> (<code>ProposalModeRuntime</code> having no execution authority) and our <code>coding-agents/v1</code> + <code>v2</code> permission gates.</li>
+</ul>
+<h3>Pattern 5: Two Complementary Ways to Shrink Context — <code>Subagents</code> and <code>Code Mode (CodeAct)</code> (<code>OpenCode</code>)</h3>
+<ol>
+<li><strong>Subagents as Context Compression:</strong> Instead of letting repository search dump thousands of tokens into the main thread and cleaning up later with lossy compaction, spin up a focused subagent for a folder/file, return <strong>only its summary</strong>, and <strong>throw away its noisy search context</strong>.</li>
+<li><strong>Code Mode (CodeAct):</strong> Instead of waiting one tool call per LLM turn, let the model write <strong>one short executable script</strong> (e.g., Python) that chains multiple tool calls and returns only the final output—cutting sequential round-trip latency and intermediate token bloat.</li>
+</ol>
+<ul>
+<li><strong>Security implication (from our <code>Safe-HPO</code> &amp; <code>coding-agents/v2</code> threat model):</strong> Code Mode shifts the security perimeter from <em>per-tool-call argument validation</em> to <em>script sandbox containment</em> (AST/import allowlist + subprocess/Docker/Firecracker isolation), which is why our Tier-5 adversarial hardening in <code>safe-hpo</code> (<code>benchmark.py</code> sandbox escapes) matters so much.</li>
+</ul>
+<h3>Pattern 6: Two Distinct Long-Horizon Memory Architectures (<code>Hermes</code> vs. <code>OpenClaw</code>)</h3>
+<ul>
+<li><strong>Procedural Skill Learning (<code>Hermes</code>):</strong> Dumping recurring workflows into <code>MEMORY.md</code> creates noise. Instead, a review agent triggers after any session with <strong>&gt;10 tool calls</strong>, inspects the trace, and distills multi-step patterns (e.g., &gt;10 calls -&gt; 3 calls) into a reusable skill (combining <strong>Voyager</strong> skill libraries + <strong>Reflexion</strong>).</li>
+<li><strong>Declarative Episodic Consolidation (<code>OpenClaw</code>):</strong> Always-on multi-week agents lose facts to compaction. OpenClaw writes daily logs, retrieves with <strong>30-day recency decay + Maximal Marginal Relevance (MMR)</strong> deduplication/reranking, and runs a nightly 3-stage <strong>&quot;sleep&quot;</strong> cycle (<code>light</code> = score daily logs, <code>deep</code> = extract important facts, <code>REM</code> = consolidate into <code>MEMORY.md</code>)—while enforcing a <strong>Main Session (DMs) vs. Group Session</strong> privacy boundary.</li>
+</ul>
+<hr>
+<h2>3. Cross-Repo Matrix: Grootendorst&#x27;s 5 Harnesses vs. Our Stack</h2>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Pi / OpenCode / Hermes / OpenClaw (Visual Guide)</th><th>Our Stack (<code>coding-agents/v2</code>, <code>agent-evals</code>, <code>inference-systems-lab</code>, <code>safe-hpo</code>, <code>harnessresearchsurvey</code>)</th><th>Gap &amp; Who Is Ahead</th></tr></thead><tbody><tr><td><strong>Core Loop &amp; Steering</strong></td><td>ReAct + mid-run <code>getSteeringMessages()</code> (Pi) + HTTP/SQLite session server (OpenCode)</td><td>Multi-turn <code>CodingAgentV2</code> loop with <code>max_steps</code> &amp; token budget, but no HTTP/SQLite daemon or mid-run steering hook</td><td><strong>Guide ahead</strong> on interactive UX &amp; client-server persistence</td></tr><tr><td><strong>Context Compression</strong></td><td>184k/20k compaction + git branching (Pi); disposable search subagents (OpenCode)</td><td>Prefix-stable prompt layout + structured compaction (<code>coding_agent_v2</code>), no disposable subagent spawner yet</td><td><strong>Guide ahead</strong> on subagent-as-compression &amp; turn branching</td></tr><tr><td><strong>Tool Execution</strong></td><td>4–21+ tools, <code>Code Mode / CodeAct</code> (OpenCode), permission-locked <code>Plan Mode</code> (OpenCode)</td><td>Unified-diff + AST patcher with atomic rollback, <code>SubprocessSandbox</code> + <code>DockerSandbox</code>, no <code>Plan Mode</code> lock or <code>Code Mode</code></td><td><strong>Guide ahead</strong> on <code>Plan Mode</code> &amp; <code>CodeAct</code>; <strong>We are ahead</strong> on atomic patch rollback &amp; AST sandbox hardening</td></tr><tr><td><strong>Long-Horizon Memory &amp; Skill Learning</strong></td><td>&gt;10-tool trace-to-skill compression (Hermes); 30-day decay + MMR + 3-stage sleep into <code>MEMORY.md</code> (OpenClaw); Main/Group privacy boundary</td><td>BPE working memory + procedural repair records (<code>coding-agents/v1</code>), Gated QD harness archive (<code>safe-hpo</code>)</td><td><strong>Guide ahead</strong> on episodic sleep consolidation &amp; privacy gateway; <strong>We are ahead</strong> on <strong>non-regression gating</strong> (preventing bad skills/memories from causing catastrophic forgetting!)</td></tr><tr><td><strong>Evaluation, Anti-Leakage &amp; Co-Evolution</strong></td><td>Not covered (descriptive architecture guide only)</td><td>Full <code>agent_evals</code> (<code>pass@k</code>, <code>pass^k</code>, Cohen&#x27;s $\kappa$, 5-class prompt-injection red-team), HASE divergence-driven verifier repair, GRPO/DAPO policy co-evolution (<code>safe-hpo</code>), SHA-256 governance &amp; sealed <code>held_out</code> vaults (<code>harnessresearchsurvey</code>)</td><td><strong>We are far ahead</strong> — Grootendorst&#x27;s guide shows <em>how production harnesses are built</em>, while our stack proves <em>how to measure, govern, and co-evolve them without leakage or reward hacking</em></td></tr><tr><td><strong>Inference Economics</strong></td><td>Notes prompt token counts (Hermes tools vs. OpenClaw files)</td><td>Full Radix KV-cache simulator, prefill/decode Roofline modeling, and Speculative Decoding/MTP (<code>inference-systems-lab</code>) wired directly into <code>Safe-HPO</code> H-step selection</td><td><strong>We are far ahead</strong> — we quantify the exact KV-cache &amp; TTFT cost of every harness design choice</td></tr></tbody></table></div>
+<hr>
+<h2>4. High-Leverage Design Upgrades for Our Stack</h2>
+<p>If we want <code>coding-agents/v2</code> and <code>safe-hpo</code> to absorb the best production ergonomics from Grootendorst&#x27;s guide <em>without</em> losing our cryptographic safety, anti-forgetting, and KV-cache guarantees, these <strong>5 targeted upgrades</strong> have the highest interview and systems leverage:</p>
+<ol>
+<li><strong>Permission-Locked <code>Plan Mode</code> (<code>coding-agents/v2</code>)</strong>: Add a single mode flag that restricts <code>PatchTool</code> / <code>write_file</code> to <code>plan.md</code> while keeping the exact same <code>CodingAgentV2</code> loop—zero extra planner complexity, 100% auditable.</li>
+<li><strong>Mid-Run Steering Hook (<code>coding-agents/v2</code>)</strong>: Add optional <code>get_steering_messages()</code> (checked inside the loop before tool outputs return to the provider) and <code>get_follow_up_messages()</code> (checked before loop exit) while keeping prefix-stability accounting intact.</li>
+<li><strong>Disposable Search Subagent (<code>coding-agents/v2</code> + <code>inference-systems-lab</code>)</strong>: Add a <code>delegate_explore()</code> tool that runs a bounded read-only subagent, discards its trace, and returns only a compact summary—then benchmark main-context token savings vs. extra subagent prefill cost in <code>inference-systems-lab</code>.</li>
+<li><strong>Gated Trace-to-Skill Distillation (<code>safe-hpo</code> H-step)</strong>: Combine <strong>Hermes&#x27;s &gt;10-tool skill extraction</strong> with <strong>Safe-HPO&#x27;s continual non-regression gate</strong>—extract candidate skills from long traces, <em>but</em> only promote a skill into the archive if it reduces tool turns on <code>validation</code> with zero regressions on prior task families and zero safety violations.</li>
+<li><strong>Session Privacy Boundary (<code>coding-agents/v2</code> + <code>agent-evals</code>)</strong>: Adopt <strong>OpenClaw&#x27;s Main vs. Group session isolation</strong> and add a cross-session leakage red-team test to <code>agent_evals</code> verifying private session memory can never enter shared/group prompts.</li>
+</ol>
+<hr>
+<h2>5. Honest Evidence Boundary</h2>
+<ul>
+<li><strong>What this review establishes:</strong> Accurate structural mapping of the five snapshots (<code>TinyAgent v0.1.1</code>, <code>Pi v1.2.0</code>, <code>OpenCode v2.0.29</code>, <code>Hermes 0e427d7</code>, <code>OpenClaw v2026.10.3</code>) as documented in the indexed excerpts of Grootendorst&#x27;s Nov 30, 2026 guide, plus concrete architectural alignment against our verified <code>sebastian-llms</code> and <code>harnessresearchsurvey</code> codebases.</li>
+<li><strong>What this review does NOT establish:</strong> Because direct Substack HTML fetch was blocked (<code>inspection_scope: &quot;selected_sections_read&quot;</code>), any unindexed figures, exact token-count tables, or secondary sections not present in the indexed excerpts were intentionally excluded rather than guessed.</li>
+</ul></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit 4189f0b on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

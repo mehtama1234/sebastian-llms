@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>Why does measured per-language stack routing cut coding-agent bills by 84% vs. Opus—and where do thin-sample routes still fail? — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="#harness" class="active">Harness Briefs</a><a href="#labs">Labs &amp; Dashboards</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">Harness Design · MML Plain-Language Brief · <code>topics/harness-design/metaharness-routing-retort-cockcroft-2026-mml.md</code></p>
+          <h1>Why does measured per-language stack routing cut coding-agent bills by 84% vs. Opus—and where do thin-sample routes still fail?</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#harness">All Harness Briefs</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><article class="wp-chapter"><div class="caveat-box"><strong>Status:</strong> <code>draft_awaiting_meaning_review</code> · <code>claims_allowed: false</code> · <strong>Everyday words:</strong> job, worker, record, price, clock, sample</div>
+<h2>Layer 1 — Everyday Puzzle &amp; Plain Answer</h2>
+<p><strong>Puzzle:</strong> In Adrian Cockcroft&#x27;s Experiment 99 (retort + @metaharness/router across 13 programming languages and 2 coding benchmarks), why does routing each language to the cheapest empirically passing (model, thinking-level, local/cloud) stack pass 26/26 runs for 1/6 to 1/9 the cost of Opus 5.5, and what statistical and latency limits weaken that headline?</p>
+<p>No single worker is the cheapest choice for every job. By keeping a record of which worker finished each kind of job on the first try, a simple picker can send easy jobs to free or cheap workers and pay for a pricey worker only on the few jobs where cheap ones failed. That cuts the total bill to a sixth or a ninth of using one top worker everywhere. Yet if a record only has one past try, prices can jump unexpectedly, and free local workers can run much slower on the clock.</p>
+<h2>5-Rung Why-Ladder (Fundamental Limit: <code>sample_support</code>)</h2>
+<ol>
+<li><strong>What changed:</strong> Cockcroft connected retort&#x27;s measured multi-language coding database (1,819 runs across 13 languages and 2 specs: routine rest-api-crud and hard 12-capability brazil-soccer-mcp) via optimal.json and retort-route into ruvnet&#x27;s zero-dependency k-NN @metaharness/router (k=1, one-hot language vectors, explicit 0 for unmeasured cells, quality bar = 1.00, local Mac models priced at $0), then executed all 26 routed cells unattended in Experiment 99.</li>
+<li><strong>Why it helps:</strong> All 26/26 routed runs passed on the first attempt for $0.72 routine vs. $6.26 for Claude Opus 5.5 @ low (cheapest fixed 13/13 cloud model; 88.5% cheaper, ~1/9) and $4.83 hard vs. $29.66 for Opus 5.5 @ low (83.7% cheaper, ~1/6; 1/15–1/17 vs. Fable 5.2 @ low). Haiku 5.5 @ low was cheaper overall ($0.32 / $4.28) but missed routine C# (0.83) and hard C (0.67); routing paid only ~$0.40–$0.55 extra to cover those exact failing cells while offloading Go, Java, and Python routine runs to $0 local models (Qwen3-Coder-Next 80B, ThinkingCap 27B).</li>
+<li><strong>Why that matters:</strong> Task-level routing succeeds by exploiting massive per-language capability heterogeneity, but without enough repeated runs per cell (sample support), single-run noise causes both cost surprises ($0.72 actual vs. $0.49 predicted routine; $4.83 vs. $4.15 hard; Erlang Haiku wandering 24.5 min / 10.5M tokens) and brittle route flips (hard Erlang flipping to a 1-run GPT-6.2 Sol cell on regeneration).</li>
+<li><strong>Simple picture:</strong> Imagine hiring contractors for 13 different home repairs using a notebook of past results. Instead of paying one master contractor for all 13 rooms, you use a cheap handyman on the 12 rooms they always ace and hire the specialist only for the tricky electrical room—just be careful not to trust a contractor&#x27;s price after seeing only one lucky job.</li>
+<li><strong>What would disprove it:</strong> Repeat Experiment 99 with &gt;=5 trials per cell across all 13 languages and both benchmarks: if a single fixed cloud model matches 13/13 unattended pass rate at equal or lower total cost than the evidence-weighted routed stack, or if routed Pass@1 drops below Opus 5.5 when single-run cells are re-tested, then the per-language routing advantage is falsified.</li>
+</ol>
+<h2>Layer 2 — Familiar Example, Break Point &amp; Transfer Check</h2>
+<ul>
+<li><strong>Familiar situation:</strong> Dispatching packages across 13 delivery zones using a rate sheet built from past delivery logs: cheap local couriers handle the easy zones for free, a budget carrier handles most cities, and an expensive express courier is hired only for the one rural zone where the budget carrier kept missing deadlines.</li>
+<li><strong>Where the analogy breaks:</strong> Unlike fixed postal rates, coding-agent run costs are heavy-tailed stochastic variables (a single Haiku Erlang run wandered to 10.5M tokens and $0.93 vs. a 3-run mean of $0.54), and free local models trade dollars for steep wall-clock delays (44 of 67 routine minutes went to 3 local cells, including 27.7 min for Java vs. ~2 min on Haiku).</li>
+<li><strong>Boundary / counterexample:</strong> Experiment 99 ran only 1 routed trial per language (26 runs total), used a single benchmark-wide mean price per model rather than per-language prices, optimized dollars without latency constraints, and did not evaluate non-compensatory safety/red-team criteria or within-run turn-level escalation.</li>
+<li><strong>Transfer puzzle:</strong> A polyglot engineering org adopts a task-level router trained on 1-run-per-language benchmark logs with dollar-only minimization, and suddenly sees 25-minute CI timeouts on Java and erratic model flips after a single expensive TypeScript run. <em>Using Cockcroft&#x27;s Retort findings and our Sovereign OS v2/v3 gates, list three concrete upgrades that keep the ~80%+ cost savings while eliminating latency blowups and single-run route flapping.</em></li>
+<li><em>Strong answer:</em> Recommends (1) evidence-weighted promotion (require n&gt;=3 / Pass^3 lower confidence bound + paired bootstrap/TOST before switching routes so 1-run cells cannot hijack routing), (2) per-cell cost + latency SLA constraints (e.g., --cloud-only or Pareto cost-latency scoring so 27.7-min local models do not breach CI timeouts), and (3) inner turn-level guardrails (2K-token output cap + turn/token budget + KV-aware escalation) to stop 10.5M-token wandering runs.</li>
+<li><em>Common misconception:</em> Assumes a 1-run 100% pass cell in optimal.json is statistically reliable and that dollar-only routing is safe for latency-sensitive CI pipelines.</li>
+</ul>
+<h2>Layer 3 — Technical Names &amp; Provenance</h2>
+<ul>
+<li><strong>Technical names:</strong> <strong>Whole-Stack Routing (optimal.json -&gt; @metaharness/router)</strong> (routing over (model, thinking_level, agent, serving) tuples using empirical pass labels (k=1, one-hot language, explicit 0 for missing cells, bar=1.00)), <strong>Headline Cost Reduction (83.7%–88.5% vs. Opus 5.5 @ low)</strong> (26/26 first-attempt passes for $0.72 routine (vs. $6.26 Opus 5.5, $12.17 Fable 5.2) and $4.83 hard (vs. $29.66 Opus 5.5, $70.59 Fable 5.2)), <strong>Thin-Cell Prediction Error &amp; Route Instability</strong> (realized cost exceeded predicted ($0.72 vs. $0.49 routine; $4.83 vs. $4.15 hard) due to 1-run C# pricing ($0.49 vs. $0.26) and a 10.5M-token Erlang outlier ($0.93 vs. $0.54)), <strong>Dollar-vs-Latency Pareto Trade-Off</strong> ($0 local models cut routine 12-language cost 25% below Haiku ($0.23 vs. $0.31) but drove 44/67 routine minutes (vs. 22 min Opus 5.5); --cloud-only restores speed), <strong>Tooling-vs-Genuine Failure Triage (retort diagnose)</strong> (genuine model failures burn model time/tokens, whereas harness/scorer bugs fail instantly for $0)</li>
+<li><strong>Source:</strong> <code>https://dev.to/adrianco_54/metaharness-routing-with-retort-84-cheaper-than-opus-52o3</code></li>
+<li><strong>What proof does not establish:</strong> Full DEV Community post and all four result tables were read verbatim (plus GitHub README summary of adrianco/retort). Individual raw run logs inside master.db and upstream ruvnet/metaharness#558 were not directly inspected; routed results represent n=1 run per language rather than multi-repeat Pass^3 distributions.</li>
+</ul></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit 4189f0b on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

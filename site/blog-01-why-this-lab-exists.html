@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>Why this lab exists and how it works — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html" class="active">LLM Lab Blog</a><a href="#harness">Harness Briefs</a><a href="#labs">Labs &amp; Dashboards</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">LLM Lab Blog · Chapter 1 of 8 · <code>blog/llm-lab/01-why-this-lab-exists.md</code></p>
+          <h1>Why this lab exists and how it works</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="blog-02-how-the-benchmark-works.html">Next Chapter →</a><a class="btn btn-secondary" href="index.html">Back to Hub</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><article class="wp-chapter"><h2>The problem</h2>
+<p>There is a big pile of 2026 papers about how to make language-model agents</p>
+<p>better. Some say lexical search beats vector search. Some say repo instruction</p>
+<p>files help. Some say a verifier stops mistakes. Some say running the model many</p>
+<p>times and picking the best answer is worth the extra cost.</p>
+<p>Reading them is easy. Deciding what to actually build is hard. Papers disagree,</p>
+<p>each one tests on its own setup, and none of them tell you what to do in <em>your</em></p>
+<p>harness.</p>
+<p>So instead of writing another summary, I built a small lab that runs these ideas</p>
+<p>as real experiments and scores them. The rule is simple: an idea only gets</p>
+<p>adopted if it makes the harness measurably better, not just because a paper</p>
+<p>liked it.</p>
+<h2>What the lab is</h2>
+<p>The lab lives in <code>topics/llm-developments-2026/code/</code>. It does one thing: it takes a</p>
+<p>fixed set of tasks over a small code repo, runs them under many different</p>
+<p>harness settings, and reports which settings won.</p>
+<p>A &quot;harness setting&quot; is a bundle of choices:</p>
+<ul>
+<li>how to search the repo (lexical, vector, or both)</li>
+<li>how to put search results into the prompt (whole file, a snippet, or a pointer)</li>
+<li>whether to load repo instruction files (none, one root file, or nested files)</li>
+<li>whether to check the answer with a verifier before trusting it</li>
+<li>whether to try several times and pick the best</li>
+</ul>
+<p>All of these live in one small object called <code>HarnessConfig</code>. Every experiment</p>
+<p>is just &quot;change one setting, rerun the tasks, compare the scores.&quot;</p>
+<h2>The five questions it answers</h2>
+<p>Each question maps to one real paper and one setting in the code:</p>
+<div class="table-wrap"><table><thead><tr><th>Question</th><th>Paper</th><th>Setting</th></tr></thead><tbody><tr><td>Is plain text search enough, or do you need embeddings?</td><td>Is Grep All You Need?</td><td><code>retrieval_mode</code></td></tr><tr><td>Should results go in the prompt whole, or as a pointer?</td><td>Coding Agents Are Effective Long-Context Processors</td><td><code>context_policy</code></td></tr><tr><td>Do repo instruction files help or just cost tokens?</td><td>Evaluating AGENTS.md</td><td><code>instruction_mode</code></td></tr><tr><td>Can a cheap check stop the model from making things up?</td><td>Learning to Self-Verify</td><td><code>verifier_enabled</code></td></tr><tr><td>Do more attempts beat one attempt?</td><td>PaCoRe / Share More, Search Less</td><td><code>candidate_count</code>, <code>max_retries</code></td></tr></tbody></table></div>
+<h2>How a single run works</h2>
+<p>For one task and one setting, the lab does this:</p>
+<ol>
+<li><strong>Search</strong> the repo for the task&#x27;s query and take the top few files.</li>
+<li><strong>Assemble</strong> those files into a prompt, following the context policy.</li>
+<li><strong>Answer</strong>: a simulated model reads the prompt and either finds the needed</li>
+</ol>
+<p>fact or bluffs.</p>
+<ol>
+<li><strong>Verify</strong> (optional): a checker asks &quot;is this answer actually backed by the</li>
+</ol>
+<p>prompt?&quot; If not, it retries or gives up honestly.</p>
+<ol>
+<li><strong>Score</strong>: record whether the answer was really correct, whether the model</li>
+</ol>
+<p>bluffed, how many tokens it cost, and where it failed if it failed.</p>
+<p>Run that for every task and every setting, add up the scores, and you get a</p>
+<p>scorecard. Compare scorecards and you get a decision.</p>
+<h2>What &quot;better&quot; means here</h2>
+<p>The lab is strict about one thing: it separates <strong>what the model claimed</strong> from</p>
+<p><strong>what was actually true</strong>.</p>
+<ul>
+<li><em>Reported success</em>: the model said it solved the task.</li>
+<li><em>Honest success</em>: the answer was really backed by the repo.</li>
+<li><em>Hallucination</em>: the model claimed success but had no real evidence.</li>
+</ul>
+<p>A setting that raises reported success while also raising hallucinations is not</p>
+<p>better. It is just more confident. The lab only rewards honest success and</p>
+<p>punishes bluffing. That single distinction drives every recommendation in this</p>
+<p>series.</p>
+<h2>How to run it yourself</h2>
+<pre><code>cd topics/llm-developments-2026/code
+python -m venv .venv &amp;&amp; .venv/bin/pip install numpy pytest
+.venv/bin/python -m pytest -q
+.venv/bin/python -m llm_dev_2026.cli            # the full scorecard
+.venv/bin/python -m llm_dev_2026.memo_cli       # the plain-language memo</code></pre>
+<p>The next post explains how the made-up repo and the simulated model work, and</p>
+<p>why using a simulation is the honest choice here rather than a shortcut.</p></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit 4189f0b on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

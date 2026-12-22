@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>Why does the same language model act completely differently inside different agent harnesses? — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="#harness" class="active">Harness Briefs</a><a href="#labs">Labs &amp; Dashboards</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">Harness Design · MML Plain-Language Brief · <code>topics/harness-design/visual-guide-to-agent-harnesses-mml.md</code></p>
+          <h1>Why does the same language model act completely differently inside different agent harnesses?</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#harness">All Harness Briefs</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><article class="wp-chapter"><div class="caveat-box"><strong>Status:</strong> <code>draft_awaiting_meaning_review</code> · <code>claims_allowed: false</code> · <strong>Everyday words:</strong> desk, notes, doors, helper, rules</div>
+<h2>Layer 1 — Everyday Puzzle &amp; Plain Answer</h2>
+<p><strong>Puzzle:</strong> If five coding and assistant tools all run the same language model inside the same repeat-and-check loop, why do they behave so differently in real work?</p>
+<p>The model itself does not change, so every difference comes from the desk, notes, doors, helpers, and rules around it. A harness decides what fills the desk before you type, which doors stay locked, when old notes get trimmed, and when a side helper handles messy search. When the work outgrows one short chat, those choices—not the model alone—decide whether the worker stays focused or drowns in clutter.</p>
+<h2>5-Rung Why-Ladder (Fundamental Limit: <code>information</code>)</h2>
+<ol>
+<li><strong>What changed:</strong> Production harnesses (Pi, OpenCode, Hermes, OpenClaw) keep the same core reason-act-observe loop as TinyAgent, but add distinct surrounding controls: compaction with recent-turn preservation, mid-run user steering, database-backed client-server state, permission-locked Plan Mode, Code Mode script chaining, disposable search subagents, trace-to-skill compression, and private-vs-group session isolation with nightly memory consolidation.</li>
+<li><strong>Why it helps:</strong> Each control directly governs what tokens enter the finite working window and which side effects are physically allowed: subagents discard noisy exploration traces before returning a short summary, Code Mode collapses many sequential tool round-trips into one script execution, Plan Mode blocks edits outside plan.md without adding planner code, and session separation stops private notes from entering group chats.</li>
+<li><strong>Why that matters:</strong> A language model&#x27;s context window is a hard finite information channel and every round-trip adds waiting time and token cost; without active filtering, trimming, isolation, and permission locks, long multi-step or multi-day sessions fill the desk with stale search output, leak private state across rooms, or trigger unwanted file edits.</li>
+<li><strong>Simple picture:</strong> Imagine two cooks with identical skill working from the same recipe book. One works on a tiny counter piled with dirty bowls and open drawers; the other uses a prep helper to wash and chop off-site, locks the stove during menu planning, keeps a clean daily notebook, and writes down short house recipes whenever a dish takes more than ten steps.</li>
+<li><strong>What would disprove it:</strong> Run the exact same base model on identical multi-file coding and multi-day assistant tasks under TinyAgent versus Pi/OpenCode/Hermes/OpenClaw; if task completion, token count, and privacy leakage stay identical regardless of compaction, subagent isolation, Code Mode, and permission locks, then surrounding harness controls are not the causal driver.</li>
+</ol>
+<h2>Layer 2 — Familiar Example, Break Point &amp; Transfer Check</h2>
+<ul>
+<li><strong>Familiar situation:</strong> A shared workshop where the same carpenter works differently depending on bench space, locked tool cabinets during blueprint review, an apprentice who fetches parts and returns only the needed bolt, and a binder of short checklists written after long jobs.</li>
+<li><strong>Where the analogy breaks:</strong> Unlike a human carpenter who retains long-term episodic memory inside their head across days, a language model has zero persistent memory outside the prompt tokens assembled by the harness at each turn—and every token re-injected into the prompt also changes KV-cache prefix reuse and latency.</li>
+<li><strong>Boundary / counterexample:</strong> Harness controls cannot invent reasoning capability absent from the base model, and overly aggressive compaction, premature skill extraction, or prefix-breaking dynamic prompt edits can degrade accuracy or destroy KV-cache prefix reuse.</li>
+<li><strong>Transfer puzzle:</strong> A team builds a customer-support agent that handles both private billing tickets and public community-forum replies in one shared session, lets the agent call 40 tools one-by-one during multi-step refunds, and appends every raw log search directly into the main conversation. <em>Predict two concrete failure modes this harness will hit and name which harness controls from the guide prevent them.</em></li>
+<li><em>Strong answer:</em> Predicts (1) private billing data leaking into public forum replies due to missing Main-vs-Group session isolation, and (2) context bloat + high round-trip latency from raw search logs and sequential tool calls; recommends a multi-channel privacy gateway, disposable search subagents, and Code Mode script chaining.</li>
+<li><em>Common misconception:</em> Assumes upgrading the base LLM alone will stop cross-channel leakage and eliminate context clutter without changing the surrounding harness.</li>
+</ul>
+<h2>Layer 3 — Technical Names &amp; Provenance</h2>
+<ul>
+<li><strong>Technical names:</strong> <strong>ReAct Loop</strong> (the repeat-and-check cycle of reasoning, calling a tool, and observing the output used across TinyAgent, Pi, OpenCode, Hermes, and OpenClaw), <strong>Compaction</strong> (summarizing older conversation turns to free desk space while keeping the most recent turns verbatim (e.g., Pi compacting at 184k tokens while keeping the latest 20k)), <strong>Mid-Run Steering (getSteeringMessages vs. getFollowUpMessages)</strong> (injecting a user redirect inside the active tool loop before results return to the model, versus queuing a follow-up after the run stops), <strong>Permission-Gated Plan Mode</strong> (keeping the exact same loop while locking the edit tool to plan.md only so the model cannot touch code until Build Mode), <strong>Code Mode (CodeAct)</strong> (letting the model write one short executable script to chain multiple tool calls in a single turn instead of waiting one tool per turn), <strong>Subagent Context Compression</strong> (spinning up a focused side helper whose noisy search trace is thrown away after it returns a short summary to the main agent), <strong>Trace-to-Skill Compression</strong> (Hermes triggering a review agent after sessions with &gt;10 tool calls to distill repeated multi-step flows into reusable skills), <strong>Multi-Channel Privacy Gateway &amp; Sleep Memory Consolidation (MMR + 30-day decay)</strong> (OpenClaw separating Main personal sessions from Group sessions and running nightly light/deep/REM passes over daily logs into MEMORY.md)</li>
+<li><strong>Source:</strong> <code>https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-agent-harnesses</code></li>
+<li><strong>What proof does not establish:</strong> Direct full-page HTML fetch was blocked by Substack, so synthesis is grounded strictly in indexed verbatim excerpts from the Nov 30, 2026 post; the guide is a qualitative source-code architecture comparison of 5 snapshots and does not report controlled benchmark pass@1, KV-cache hit-rate, or continual-forgetting numbers.</li>
+</ul></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit 4189f0b on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

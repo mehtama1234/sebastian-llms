@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>Inference &amp; Serving Systems Lab — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="#harness">Harness Briefs</a><a href="#labs" class="active">Labs &amp; Dashboards</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">Engineering Lab &amp; Architecture · <code>topics/inference-systems-lab/README.md</code></p>
+          <h1>Inference &amp; Serving Systems Lab</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#labs">All Labs</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><article class="wp-chapter"><p>A pure-Python + NumPy systems engineering lab covering the three foundational pillars of modern LLM inference serving:</p>
+<ol>
+<li><strong>Roofline &amp; KV-Cache Memory Modeling</strong> (<code>roofline.py</code>) — Exact KV-cache / recurrent-state byte accounting across MHA, GQA, DeepSeek MLA, and Hybrid Gated DeltaNet; prefill (compute-bound) vs. decode (memory-bandwidth-bound) arithmetic intensity; analytical batch-size crossover $B^*$; VRAM capacity $B_{\max}(S)$; and an empirical NumPy GEMV vs. GEMM roofline knee probe.</li>
+<li><strong>SGLang-Style Radix Tree KV Cache</strong> (<code>radix_cache.py</code>) — Compressed radix trie KV-cache manager with edge splitting, edge coalescing, request pinning, strict LRU leaf eviction, and multi-turn coding-agent workload benchmarks comparing <strong>prefix-stable</strong> vs. <strong>prefix-breaking</strong> prompt layouts.</li>
+<li><strong>Lossless Speculative Decoding &amp; Multi-Token Prediction (MTP)</strong> (<code>speculative.py</code>) — Exact Leviathan et al. (2023) / DeepSeek-V3 MTP draft-verify rejection sampling with exact single-step marginal proofs, multi-step Monte Carlo TV + pure-NumPy chi-squared equivalence tests, and analytical speedup modeling.</li>
+</ol>
+<hr>
+<h2>Key Equations &amp; Design Notes</h2>
+<h3>1. KV-Cache &amp; Recurrent-State Footprint (Contract 1)</h3>
+<p>Matching the byte accounting in <code>topics/architecture-advances-2026/</code> (<code>BF16_BYTES = 2</code> or configurable <code>dtype_bytes</code>):</p>
+<div class="table-wrap"><table><thead><tr><th>Attention Family</th><th>Formula (bytes)</th><th>Scaling in $S$</th></tr></thead><tbody><tr><td><strong>MHA</strong></td><td>$2 \cdot L \cdot n_q \cdot d_h \cdot S \cdot B \cdot b$</td><td>$O(S)$</td></tr><tr><td><strong>GQA</strong></td><td>$2 \cdot L \cdot n_{kv} \cdot d_h \cdot S \cdot B \cdot b$</td><td>$O(S)$ (reduced by $n_q / n_{kv}$)</td></tr><tr><td><strong>MLA</strong> (DeepSeek-V2/V3)</td><td>$L \cdot (d_c + d_R) \cdot S \cdot B \cdot b$</td><td>$O(S)$ (compressed latent + decoupled RoPE)</td></tr><tr><td><strong>Hybrid Gated DeltaNet</strong></td><td>$L_{\text{lin}} \cdot n_{lh} \cdot d_k \cdot d_v \cdot B \cdot b_{\text{state}} + L_{\text{attn}} \cdot \text{KV}_{\text{attn}}(S, B)$</td><td>$O(1)$ linear state + $O(S)$ sparse full-attn</td></tr></tbody></table></div>
+<p>*<em>Roofline &amp; Batch-Size Crossover $B^</em>$**:</p>
+<ul>
+<li>Accelerator ridge point: $I_{\text{ridge}} = \frac{\text{Peak FLOP/s}}{\text{Peak HBM Bandwidth (B/s)}}$ (e.g., $\approx 295.2$ FLOP/B on H100 SXM).</li>
+<li>Decode step arithmetic intensity at batch $B$ and context $S$:</li>
+</ul>
+<p>$$I_{\text{decode}}(B, S) = \frac{B \cdot f_1(S)}{W_{\text{active}} + B \cdot k_1(S)}$$</p>
+<ul>
+<li>Setting $I_{\text{decode}}(B^*, S) = I_{\text{ridge}}$ gives:</li>
+</ul>
+<p>$$B^*(S) = \frac{I_{\text{ridge}} \cdot W_{\text{active}}}{f_1(S) - I_{\text{ridge}} \cdot k_1(S)}$$</p>
+<p>When $f_1(S) \le I_{\text{ridge}} \cdot k_1(S)$ (e.g., MHA at long context), $B^<em> = \infty$: decode remains memory-bandwidth-bound at </em>every* batch size.</p>
+<h3>2. SGLang-Style Radix Tree KV Cache (Contract 2)</h3>
+<ul>
+<li><strong>Compressed edges</strong>: each node stores a <code>tuple[int, ...]</code> of token IDs; partial matches split edges, and evicting/unpinning a sibling coalesces single-child unpinned internal nodes back into a single edge.</li>
+<li><strong>Pinning &amp; LRU eviction</strong>: active in-flight requests increment <code>ref_count</code>; eviction strictly removes unpinned leaves (<code>ref_count == 0 and not children</code>) by minimum <code>(last_access_step, node_id)</code>, raising <code>EvictionError</code> cleanly (with full structural rollback) if capacity cannot be freed.</li>
+<li><strong>Coding-Agent Prompt Layouts</strong>: ingests Contract 2 JSON/JSONL turn traces (<code>session_id</code>, <code>turn_index</code>, <code>layout_mode</code>, <code>prefix_text</code>, <code>full_prompt_text</code>, <code>segments</code>, <code>compacted</code>) exported by <code>topics/coding-agents/v2/</code> or generated via <code>generate_coding_agent_workload(...)</code>, wired directly into <code>roofline.analyze_prefill</code> to quantify TTFT savings.</li>
+</ul>
+<h3>3. Exact Lossless Speculative Decoding &amp; DeepSeek-V3 MTP</h3>
+<p>Given target distribution $p(x)$ and draft distribution $q(x)$ (or position-dependent MTP head $q_i(x)$):</p>
+<ul>
+<li>Accept draft token $\tilde{x} \sim q$ with probability $\min\!\left(1, \frac{p(\tilde{x})}{q(\tilde{x})}\right)$.</li>
+<li>On rejection, draw a corrected token from the exact residual distribution:</li>
+</ul>
+<p>$$p&#x27;_{\text{res}}(x) = \frac{\max(0, p(x) - q(x))}{\sum_{x&#x27;} \max(0, p(x&#x27;) - q(x&#x27;))}$$</p>
+<ul>
+<li>Single-step marginal identity (holds even when $q(x) = 0$ where $p(x) &gt; 0$):</li>
+</ul>
+<p>$$P_{\text{spec}}(x) = \min(p(x), q(x)) + (1 - \beta) \frac{\max(0, p(x) - q(x))}{1 - \beta} = p(x), \quad \beta = \sum_x \min(p(x), q(x)) = 1 - \text{TV}(p, q)$$</p>
+<ul>
+<li>Expected tokens per verification step and wall-clock speedup (draft cost ratio $c = T_{\text{draft}} / T_{\text{target}}$):</li>
+</ul>
+<p>$$\mathbb{E}[\text{tokens}] = \frac{1 - \beta^{K+1}}{1 - \beta}, \qquad \text{Speedup} = \frac{1 - \beta^{K+1}}{(1 - \beta)(c K + 1)}$$</p>
+<p>In DeepSeek-V3 MTP, draft heads share backbone hidden states ($c \ll 1$), enabling deeper $K^*$ and higher speedup than standalone draft models.</p>
+<hr>
+<h2>Cross-References</h2>
+<ul>
+<li><strong>Contract 1 (KV-Cache Byte Accounting)</strong>: [<code>topics/architecture-advances-2026/</code>](../architecture-advances-2026/) — MLA compressed KV latent + decoupled RoPE and Gated DeltaNet $O(1)$ recurrent state.</li>
+<li><strong>Contract 2 (Multi-Turn Coding-Agent Prompt Traces)</strong>: [<code>topics/coding-agents/v2/</code>](../coding-agents/v2/) — Prefix-stable vs. prefix-breaking prompt layout traces consumed directly by <code>radix_cache.load_prompt_traces</code>.</li>
+</ul>
+<hr>
+<h2>Quickstart</h2>
+<pre><code>cd topics/inference-systems-lab/code
+pytest -v
+PYTHONPATH=src python -m inference_systems_lab.cli demo</code></pre>
+<p>See [<code>code/README.md</code>](code/README.md) for full CLI flags and module layout.</p></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit 4189f0b on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

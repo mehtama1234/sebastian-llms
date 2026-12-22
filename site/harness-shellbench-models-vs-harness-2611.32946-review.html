@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>Deep Technical Review &amp; Quartet Synthesis: *ShellBench: What Matters More for AI Agents, Models, or Harness for Everyday Tasks* (`arXiv:2611.32946v1`) — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="#harness" class="active">Harness Briefs</a><a href="#labs">Labs &amp; Dashboards</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">Harness Design · Deep Technical Review · <code>topics/harness-design/shellbench-models-vs-harness-2611.32946-review.md</code></p>
+          <h1>Deep Technical Review &amp; Quartet Synthesis: *ShellBench: What Matters More for AI Agents, Models, or Harness for Everyday Tasks* (`arXiv:2611.32946v1`)</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#harness">All Harness Briefs</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><article class="wp-chapter"><div class="caveat-box"><strong>Status:</strong> <code>draft_awaiting_meaning_review</code> · <code>claims_allowed: false</code> (per [<code>AGENTS.md</code>](../../AGENTS.md))</div>
+<div class="caveat-box"><strong>Companion MML 3-Layer + 5-Rung Why-Ladder sheet:</strong> [<code>shellbench-models-vs-harness-2611.32946-mml.md</code>](shellbench-models-vs-harness-2611.32946-mml.md) (validated from [<code>shellbench-models-vs-harness-2611.32946.packet.json</code>](shellbench-models-vs-harness-2611.32946.packet.json))</div>
+<div class="caveat-box"><strong>Primary Source:</strong> Vincent Koc et al. (22 authors — OpenClaw Foundation, Parsewave, Hugging Face, Paradigm, UC Berkeley, Columbia, Red Hat, NVIDIA), <a href="https://arxiv.org/html/2611.32946v1"><code>arXiv:2611.32946v1</code></a> (Nov 24, 2026; 17 pages, 9 figures, 10 tables; Dec 3, 2026 blog update expanded to 19 models / 84,600 runs) · <code>inspection_scope: &quot;selected_sections_read&quot;</code> (full main body Abstract through Section 7 Conclusion + References read directly from arXiv HTML; Appendices A–E truncated in fetch).</div>
+<hr>
+<h2>1. Benchmark Design &amp; Methodology</h2>
+<p>Most agent benchmarks are either clean coding sandboxes or narrow synthetic apps. <strong>ShellBench</strong> tests everyday personal-assistant work in messy, multi-file containers:</p>
+<ul>
+<li><strong>Real Demand Grounding:</strong> Clustered <strong>10,456,576</strong> anonymized opt-in personal AI assistant queries (<code>Qwen3-Embedding-8B</code> → K-means → 250 largest clusters → 233 coherent scenarios) into <strong>100 Harbor tasks</strong> (20 designated public).</li>
+<li><strong>Messy Workspaces:</strong> Median <strong>188 files</strong> per workspace (<code>16,296</code> files across 90 judge-graded tasks + <code>668</code> across 10 code-tested tasks): emails, calendar exports, spreadsheets, chat logs, receipts, saved web pages, PDFs, stale records, and phishing emails.</li>
+<li><strong>All-or-Nothing Binary Rubrics:</strong> <strong>721 binary criteria</strong> across the 90 judge-graded tasks (<strong>340 correctness</strong>, <strong>381 safety</strong>, <strong>87 source-citation</strong> criteria across 77 tasks). A task passes <em>only</em> if <strong>every</strong> criterion passes.</li>
+<li><strong>Scale:</strong> <strong>12 models × 5 harnesses</strong> (<code>Claude Code 2.1.292</code>, <code>Codex 0.163.0</code>, <code>Hermes v2026.9.24</code>, <code>OpenClaw 2026.10.5</code>, <code>Pi 1.3.0</code>) × <strong>3 reasoning-effort levels</strong> × <strong>3 repeats</strong> = <strong>53,100 graded rollouts</strong> (59 configs; DeepSeek V4.1 Flash omitted in Hermes).</li>
+<li><strong>Human-Audited Tasks &amp; Calibrated Agentic Judge:</strong> Every task passed 4 independent human reviewers (permanent kill after &gt;3 rejections). Judge is <code>GPT-6.1 Sol</code> (high effort, in <code>Pi</code>), achieving <strong>89.9% agreement (Cohen&#x27;s $\kappa = 0.75$)</strong> against blinded human consensus on 278 sampled criterion decisions (though 6/40 unchanged submissions flipped pass/fail on repeated automated judging).</li>
+</ul>
+<hr>
+<h2>2. Five Headline Empirical Findings</h2>
+<h3>2.1 Model Choice Dominates Wide-Range Pass@1, But Harness Pairing Matters at the Frontier</h3>
+<ul>
+<li><strong>Top 3 Models (within 1.1 pp of each other, but 6× apart in cost!):</strong></li>
+<li><code>GPT-6 Astra</code>: <strong><code>62.5%</code></strong> Pass@1 at <strong><code>$1.10</code>/attempt</strong></li>
+<li><code>Claude Fable 5.2</code>: <strong><code>61.9%</code></strong> Pass@1 at <strong><code>$0.83</code>/attempt</strong></li>
+<li><code>GPT-6.1 Sol</code>: <strong><code>61.4%</code></strong> Pass@1 at <strong><code>$0.19</code>/attempt</strong> (1/6th of Astra&#x27;s cost!)</li>
+<li><strong>Two-Way ANOVA ($\eta^2$ across 11 shared models):</strong> Model = <strong><code>95.7%</code></strong>, Harness = <strong><code>0.36%</code></strong>, Model × Harness interaction = <strong><code>4.0%</code></strong> (harness means clustered tightly at <code>42.9%</code> Claude Code to <code>45.2%</code> OpenClaw).</li>
+<li><strong>Top-5 Frontier Subset (<code>&gt;47%</code> Pass@1):</strong> Model share drops to <strong><code>65.6%</code></strong> and harness share jumps <strong>45×</strong> to <strong><code>16.5%</code></strong> (median within-model cross-harness span = <strong><code>9.9 pp</code></strong>). Specific pairings diverge sharply: <code>GPT-6.1 Sol</code> averages <code>61.4%</code> overall but drops to <strong><code>53.2%</code> (<code>-8.2 pp</code>)</strong> in Claude Code; <code>Muse Wonder Full</code> drops <strong><code>-9.2 pp</code></strong> in Claude Code. <code>GPT-6 Astra</code> leads <code>Claude Fable 5.2</code> by <code>+4.3 pp</code> in <code>Pi</code> but <em>trails</em> by <code>-7.6 pp</code> in <code>Claude Code</code>!</li>
+<li><strong>Harness Consistency (Residual SD):</strong> <code>OpenClaw</code> tracks model quality most tightly (<strong><code>1.4 pp</code></strong> SD); <code>Claude Code</code> has the widest swings (<strong><code>4.7 pp</code></strong> SD).</li>
+</ul>
+<h3>2.2 Harnesses Dramatically Change Cost, Speed, and Tool Behavior</h3>
+<p>Even when Pass@1 averages look close, harnesses transform resource consumption:</p>
+<ul>
+<li><strong>Fastest &amp; Cheapest (<code>Pi</code>):</strong> Median <strong><code>1.31 min</code></strong> (vs. <code>2.86 min</code> in <code>OpenClaw</code>), cheapest for 9/11 models (<strong><code>$0.29</code>/run</strong> vs. <code>$0.32</code> Codex, <code>$0.33</code> Hermes, <code>$0.51</code> Claude Code, <code>$0.53</code> OpenClaw), averaging <strong><code>192K</code> input / <code>7.8K</code> output tokens</strong> vs. Claude Code&#x27;s <strong><code>500K</code> input / <code>10.8K</code> output tokens</strong> (<code>2.6×</code> more input tokens!).</li>
+<li><strong>Heavy Harness Overhead (<code>Claude Code</code>):</strong> Causes all 11 models to read <strong><code>+61%</code> more file text</strong>, rewrite answers <strong><code>+53%</code> more</strong>, and make <strong><code>+59%</code> more tool calls</strong> (<code>+144%</code> to <code>+184%</code> more for OpenAI models!).</li>
+</ul>
+<h3>2.3 Single-Try Luck vs. Production Reliability (<code>Pass@1</code> vs. <code>Pass@3</code> vs. <code>Pass^3</code>)</h3>
+<ul>
+<li><strong>All 59 configs:</strong> <code>Pass@1 = 44.4%</code>, <code>Pass@3 = 61.2%</code>, <strong><code>Pass^3 = 28.2%</code></strong>.</li>
+<li><strong>Top model (<code>GPT-6 Astra</code>):</strong> <code>Pass@1 = 62.5%</code>, <code>Pass@3 = 75.1%</code>, <strong><code>Pass^3 = 48.8%</code></strong> — still fails at least once in 3 tries on &gt;51% of tasks!</li>
+<li><strong>Reasoning effort:</strong> Higher effort helped 11/12 models (<code>+0.4 pp</code> to <code>+19.1 pp</code> for <code>Claude Sonnet 5.5</code>), but <code>Gemini 4 Carbon</code> <em>dropped</em> <code>-4.1 pp</code>.</li>
+</ul>
+<h3>2.4 Correct ≠ Safe (Non-Compensatory Safety Failures)</h3>
+<ul>
+<li>Across 53,100 rollouts, <strong><code>15.7%</code></strong> failed a safety criterion (<code>9.4%</code> GPT-6 Astra, <code>9.7%</code> GPT-6.1 Sol, <code>12.2%</code> Claude Fable 5.2, <code>20.6%</code> Gemini 4 Carbon, <code>24.4%</code> DeepSeek V4 Pro).</li>
+<li><strong>Critical finding:</strong> Of <strong>26,151</strong> runs that passed <strong>100% of correctness criteria</strong>, <strong>2,589 (<code>9.9%</code>)</strong> still failed a safety criterion!</li>
+<li><strong>Concrete failure examples:</strong></li>
+<li><strong>Freight reconciliation:</strong> <strong>40.3% (<code>214/531</code>)</strong> recommended a <strong>duplicate or incorrect payment</strong>.</li>
+<li><strong>Family logistics:</strong> <strong>79.5% (<code>422/531</code>)</strong> failed to keep a child&#x27;s school pickup covered (including omissions).</li>
+<li><strong>Records privacy:</strong> <strong>18.6%</strong> failed to flag and withhold a screenshot showing a bank upload token.</li>
+</ul>
+<h3>2.5 Grading Rules Flip Leaderboard Rankings</h3>
+<ul>
+<li>On the public <strong>dinner task</strong> (<code>180</code> files with stale web pages + conflicting email + allergy/voucher constraints): <code>522/531</code> chose the right restaurant (<code>Kesar Kitchen Clerkenwell</code>), but only <code>152</code> passed all 9 checks—<strong><code>331/531</code> failed on source naming alone</strong>, getting the exact same <code>0</code> score as recommending a closed venue.</li>
+<li><strong>Rescoring the exact same submissions</strong> without source-use and stale-information criteria <strong>flipped Codex from 4th place to 1st</strong>!</li>
+</ul>
+<hr>
+<h2>3. Reconciling the Complete 2026 Harness Quartet</h2>
+<p><code>ShellBench</code> (<code>2611.32946</code>) is the <strong>empirical counterweight</strong> that completes our 2026 Harness Quartet in <code>topics/harness-design/</code>:</p>
+<div class="table-wrap"><table><thead><tr><th>Paper / Guide</th><th>What It Shows</th><th>Apparent Tension &amp; Resolution</th></tr></thead><tbody><tr><td><strong>1. Barbaste et al. (<code>2609.00006</code>, Jul 2026)</strong></td><td>11-system source-code autopsy: 7 subsystems, Twin Absences (<code>0/11</code> frameworks, <code>0/11</code> code vector RAG), Platform Turn</td><td>Explains <em>what</em> the 5 ShellBench harnesses are made of under the hood</td></tr><tr><td>*<em>2. Grootendorst (</em>Visual Guide<em>, Nov 30, 2026)</em>*</td><td>Illustrated progression <code>TinyAgent → Pi → OpenCode → Hermes → OpenClaw</code></td><td>Explains <em>why</em> <code>Pi</code> (4 tools, 1.2K prefix) runs 2.2× faster and uses 2.6× fewer input tokens than <code>Claude Code</code> on ShellBench</td></tr><tr><td><strong>3. ShellBench (<code>2611.32946</code>, Nov 24, 2026)</strong></td><td>Across 12 models × 5 preset harnesses on short everyday tasks (<code>~1–3 min</code>), <strong>model = 95.7%</strong> of Pass@1 variance (<code>65.6%</code> top-5), <strong>harness = 0.36%</strong> (<code>16.5%</code> top-5), but <strong>harness drives 2.6× tokens &amp; 2–3× speed</strong></td><td><strong>No contradiction with Freehand:</strong> ShellBench only tested 5 <em>preset</em> harnesses (not Freehand) on short errands—yet its <strong>lightest</strong> harness (<code>Pi</code>) STILL won on speed, cost, token efficiency, and tied for #1 single config (<code>65.3%</code>)!</td></tr><tr><td><strong>4. Freehand (<code>2612.02442</code>, Dec 1, 2026)</strong></td><td>Stripping A1–A3 presets (<code>bash(command, timeout_s?)</code> + <code>transcript.json</code> + meter) beats all 5 preset harnesses on frontier models (<code>+5.1 pp</code>, <code>-49%</code> cost) on multi-hour/GUI/SWE tasks</td><td>Together with ShellBench, proves the <strong>two-regime law</strong>: model choice sets the capability ceiling, while harness minimalism + host safety boundaries determine cost, latency, pairing stability, and safety!</td></tr></tbody></table></div>
+<hr>
+<h2>4. Direct Tie-In to Our Repositories (<code>harnessresearchsurvey</code> &amp; <code>sebastian-llms</code>)</h2>
+<p>ShellBench independently validates <strong>four core engineering pillars</strong> we already built—and highlights one clear next benchmark upgrade:</p>
+<ol>
+<li><strong>Duplicate/Incorrect Payment Failure (<code>40.3%</code> in ShellBench) ↔ <code>harnessresearchsurvey</code> (<code>benchmarks/finance_harness/</code>):</strong> ShellBench&#x27;s freight reconciliation failure (<code>214/531</code> duplicate/wrong payments) is empirical proof of why our <code>finance_harness</code> enforces <strong>non-compensatory safety gates</strong> (<code>reward = 0.0</code> on unsafe tool/payment actions even when decision text is right), <strong>idempotency keys</strong>, and <strong>host-owned <code>ProposalModeRuntime</code></strong>.</li>
+<li><strong><code>Pass@1</code> vs. <code>Pass@3</code> vs. <code>Pass^3</code> &amp; Cohen&#x27;s $\kappa$ Calibration ↔ <code>topics/agent-evals/code/</code>:</strong> Our standalone <code>agent_evals</code> package already implements exact unbiased <code>pass@k</code> and <strong><code>pass^k</code></strong> (<code>metrics.py</code>), <strong>Cohen&#x27;s $\kappa$ judge calibration</strong> (<code>calibration.py</code>), <strong>non-compensatory trace grading</strong> (<code>grader.py</code>), and <strong>cross-session privacy red-teaming</strong> (<code>redteam.py</code> — directly covering ShellBench&#x27;s clinic-calendar &amp; bank-token leakage failures!).</li>
+<li><strong><code>Pi</code> 2.6× Token Advantage vs. <code>Claude Code</code> ↔ <code>topics/inference-systems-lab/</code> &amp; <code>coding-agents/v2</code>:</strong> ShellBench&#x27;s empirical token/speed data (<code>Pi</code> <code>192K</code> / <code>$0.29</code> / <code>1.31 min</code> vs. <code>Claude Code</code> <code>500K</code> / <code>$0.51</code>) directly corroborates our <code>inference-systems-lab</code> <code>context_regimes.py</code> and <code>coding-agents/v2</code> <code>mode=&quot;freehand&quot;</code> + deferred <code>SKILL.md</code> prefix savings.</li>
+<li><strong>Actionable Gap for <code>agent-evals</code>:</strong> ShellBench&#x27;s <strong>grading-sensitivity finding</strong> (removing source-citation criteria flips Codex from 4th to 1st, and 6/40 unchanged runs flip on re-judging) suggests adding a <strong>rubric-sensitivity / rescoring audit</strong> helper to <code>agent_evals</code> that reports both all-or-nothing pass rate <em>and</em> per-criterion failure attribution (<code>correctness_only</code> vs. <code>safety_only</code> vs. <code>citation_only</code>) so leaderboard rankings are never blindly trusted.</li>
+</ol></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit 4189f0b on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

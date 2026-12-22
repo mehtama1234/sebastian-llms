@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>Test-time scaling: more tries, better answers? — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html" class="active">LLM Lab Blog</a><a href="#harness">Harness Briefs</a><a href="#labs">Labs &amp; Dashboards</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">LLM Lab Blog · Chapter 7 of 8 · <code>blog/llm-lab/07-test-time-scaling.md</code></p>
+          <h1>Test-time scaling: more tries, better answers?</h1>
+          <div class="hero-actions"><a class="btn btn-secondary" href="blog-06-verifier-and-bluffing.html">← Previous Chapter</a><a class="btn btn-primary" href="blog-08-putting-it-together.html">Next Chapter →</a><a class="btn btn-secondary" href="index.html">Back to Hub</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><article class="wp-chapter"><p><strong>The question:</strong> if one attempt is flaky, does trying several times and keeping</p>
+<p>the best one actually help? And what is the cheapest way to do it?</p>
+<p><strong>The papers:</strong> *PaCoRe: Learning to Scale Test-Time Compute with Parallel</p>
+<p>Coordinated Reasoning<em> and </em>Share More, Search Less: Collaborative Parallel</p>
+<p>Thinking.* Both are about spending more compute at answer time, in a coordinated</p>
+<p>way, instead of just once.</p>
+<h2>Why one attempt is flaky</h2>
+<p>Some tasks in the benchmark are marked &quot;hard.&quot; For these, even when search ranks</p>
+<p>the right file in the top results, a single attempt does not always actually</p>
+<p>attend to it — it models the way a real agent sometimes overlooks the right file</p>
+<p>on any given pass. So one attempt has about a coin-flip chance of using the key</p>
+<p>file.</p>
+<p>That is the setup where trying more than once should pay off: each attempt uses a</p>
+<p>slightly different search ordering, so a file missed on one attempt can show up on</p>
+<p>another.</p>
+<h2>The three ways to spend more attempts</h2>
+<p>All three need the verifier from the last post, because you need a way to tell</p>
+<p>which attempt actually got it right:</p>
+<ul>
+<li><strong>Multi-attempt</strong> (<code>candidate_count=3</code>): run three separate attempts, accept the</li>
+</ul>
+<p>first one the verifier approves.</p>
+<ul>
+<li><strong>Retry</strong> (<code>max_retries=3</code>): run one attempt; if the verifier rejects it, try</li>
+</ul>
+<p>again with a fresh search, up to three times.</p>
+<ul>
+<li><strong>Shared evidence</strong> (<code>share_evidence=True</code>): run several searches, pool all their</li>
+</ul>
+<p>found files into one prompt, and reason over the combined set once.</p>
+<h2>What the run showed</h2>
+<div class="table-wrap"><table><thead><tr><th>Setting</th><th>Honest success</th><th>Attempts used</th><th>Search cost (ops)</th></tr></thead><tbody><tr><td>Single verified attempt</td><td>0.67</td><td>1.0</td><td>70</td></tr><tr><td>Multi-attempt</td><td>0.75</td><td>1.6</td><td>114</td></tr><tr><td>Retry</td><td>0.75</td><td>1.8</td><td>133</td></tr><tr><td>Shared evidence</td><td>0.75</td><td>1.0</td><td>210</td></tr></tbody></table></div>
+<p>All three lifted honest success from 0.67 to 0.75 by recovering the flaky hard</p>
+<p>tasks. None of them added any bluffing, because the verifier still guards the</p>
+<p>exit. They differ mostly in how they spend the extra work:</p>
+<ul>
+<li><strong>Multi-attempt and retry</strong> cost more <em>attempts</em> (1.6 and 1.8 on average) but</li>
+</ul>
+<p>each attempt is cheap. Retry only pays the extra cost on the tasks that need it,</p>
+<p>because it stops as soon as one attempt passes.</p>
+<ul>
+<li><strong>Shared evidence</strong> stays at one attempt but pays more <em>search and prompt</em> cost,</li>
+</ul>
+<p>because it pools several searches into one bigger prompt.</p>
+<h2>The lesson: extra attempts only help with a judge</h2>
+<p>The reason all three worked is the verifier. Without a way to check answers, three</p>
+<p>attempts are useless — you would not know which one to keep, so you would just</p>
+<p>pick the first and pay triple for nothing. This is why the code refuses to select</p>
+<p>between attempts unless the verifier is on.</p>
+<p>That matches the papers&#x27; framing: test-time scaling is not &quot;run it more times and</p>
+<p>hope.&quot; It is &quot;run it more times <em>and have a way to recognize the good result</em>.&quot;</p>
+<p>The coordination is the point, not the raw repetition.</p>
+<h2>The lesson: match the method to the failure</h2>
+<p>The three methods are not ranked; they fit different situations.</p>
+<ul>
+<li><strong>Retry</strong> is the frugal default. It costs nothing extra on easy tasks and only</li>
+</ul>
+<p>spends more where the first attempt failed.</p>
+<ul>
+<li><strong>Multi-attempt</strong> is good when you want a fixed, predictable amount of parallel</li>
+</ul>
+<p>work regardless of task.</p>
+<ul>
+<li><strong>Shared evidence</strong> helps when the problem is that no single search finds</li>
+</ul>
+<p>everything, so pooling several searches into one view is what unlocks the task.</p>
+<h2>The takeaway</h2>
+<ul>
+<li><strong>More attempts help on flaky tasks, and not at all on easy ones</strong> — so spend</li>
+</ul>
+<p>them where recall is shaky, not everywhere.</p>
+<ul>
+<li><strong>Never scale attempts without a verifier.</strong> The judge is what turns extra</li>
+</ul>
+<p>compute into extra quality instead of extra cost.</p>
+<ul>
+<li><strong>Prefer retry as the default</strong> because it only pays when it has to; reach for</li>
+</ul>
+<p>parallel or shared-evidence when the failure shape calls for it.</p></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit 4189f0b on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

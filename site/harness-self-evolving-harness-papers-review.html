@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>Deep Review: Self-Evolving Harness Papers — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="#harness" class="active">Harness Briefs</a><a href="#labs">Labs &amp; Dashboards</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">Harness Design · Deep Technical Review · <code>topics/harness-design/self-evolving-harness-papers-review.md</code></p>
+          <h1>Deep Review: Self-Evolving Harness Papers</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#harness">All Harness Briefs</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><article class="wp-chapter"><p>Reviewed papers:</p>
+<ul>
+<li><code>2607.13285v1.pdf</code>: Harness Handbook: Making Evolving Agent Harnesses Readable, Navigable, and Editable</li>
+<li><code>2607.26598v1.pdf</code>: Living-Harness Is an Interactive-Agent Evolver</li>
+<li><code>2608.05446v1.pdf</code>: EvoHarness-RL: Learning Self-Evolving Runtime Harness for Long-Horizon LLM Agents</li>
+</ul>
+<p>Reviewed on: August 9, 2026</p>
+<h2>Executive Takeaway</h2>
+<p>These three papers push the harness-design track beyond &quot;agent loop plus tools&quot;.</p>
+<p>Together, they say a serious coding-agent harness needs three deeper layers:</p>
+<ol>
+<li>A behavior map that links requested behavior to source code.</li>
+<li>A procedural memory layer that turns repeated failures into reusable repairs.</li>
+<li>A runtime state interface that separates what the agent believes, what progress it has made, and what experience it can reuse.</li>
+</ol>
+<p>For our <code>coding-agent-v1</code>, the practical lesson is:</p>
+<p>Do not jump straight to autonomous self-improvement. First implement the missing substrate:</p>
+<ul>
+<li>behavior-indexed repository understanding</li>
+<li>explicit handoff and progress state</li>
+<li>failure-pattern memory</li>
+<li>validation and planner miss tracking</li>
+<li>eval-driven update proposals</li>
+</ul>
+<p>That gives us the engineering foundation for future self-evolving harness work without building an unsafe or unreviewable auto-editing loop too early.</p>
+<h2>Paper 1: Harness Handbook</h2>
+<p>File:</p>
+<ul>
+<li><code>harness-design/2607.13285v1.pdf</code></li>
+</ul>
+<p>Core idea:</p>
+<ul>
+<li>Harness evolution is blocked by behavior localization.</li>
+<li>A request says what behavior should change, but the repo is organized by files, functions, and modules.</li>
+<li>The missing layer is a behavior-centered map from system behavior to implementation sites.</li>
+</ul>
+<p>The paper proposes:</p>
+<ul>
+<li>Harness Handbook: a behavior-centric representation of a harness codebase</li>
+<li>Behavior-Guided Progressive Disclosure: a navigation workflow from high-level behavior to specific code locations</li>
+<li>automatic synchronization between handbook entries and current source locations</li>
+</ul>
+<p>The handbook has three levels:</p>
+<ul>
+<li>L1: system overview</li>
+<li>L2: component or stage overview</li>
+<li>L3: source-backed unit details</li>
+</ul>
+<p>It also keeps a state-register view for cross-stage state relationships.</p>
+<p>Why this matters:</p>
+<ul>
+<li>Coding agents often fail before editing because they edit the wrong place or miss one of several related locations.</li>
+<li>Search and repo maps help, but they remain code-centric.</li>
+<li>A behavior map makes the agent start from &quot;what behavior am I changing?&quot; instead of &quot;what keyword should I grep?&quot;</li>
+</ul>
+<p>Evaluation claim:</p>
+<ul>
+<li>Tested on Codex and Terminus-2 harness modification requests.</li>
+<li>Handbook-assisted planning improved plan quality and reduced token use.</li>
+<li>Reported overall win-rate gains were 10.0 percentage points on Codex and 18.9 percentage points on Terminus-2.</li>
+<li>Planner token use dropped by 12.7% for Codex and 8.6% for Terminus-2.</li>
+<li>The biggest gains came from cross-file and search-hostile requests.</li>
+</ul>
+<p>Most important implementation lesson for us:</p>
+<ul>
+<li>Add a behavior index before trying to add smarter planning.</li>
+</ul>
+<p>For <code>coding-agent-v1</code>, this means we should create a lightweight version of Harness Handbook:</p>
+<ul>
+<li>list the harness behaviors</li>
+<li>map each behavior to modules/functions</li>
+<li>expose this map to planner selection</li>
+<li>keep the source anchors revalidated</li>
+</ul>
+<p>Example behavior entries:</p>
+<ul>
+<li>task classification</li>
+<li>validation command selection</li>
+<li>permission gating</li>
+<li>session persistence</li>
+<li>eval comparison</li>
+<li>baseline promotion</li>
+<li>resume flow</li>
+</ul>
+<p>This should become a concrete implementation surface, not just documentation.</p>
+<h2>Paper 2: Living-Harness</h2>
+<p>File:</p>
+<ul>
+<li><code>harness-design/2607.26598v1.pdf</code></li>
+</ul>
+<p>Core idea:</p>
+<ul>
+<li>Agents may recover inside one episode, but the same failure can recur later because the correction does not update the persistent harness.</li>
+<li>A harness should turn evaluated failures into persistent procedural repairs.</li>
+</ul>
+<p>The paper proposes:</p>
+<ul>
+<li>Living-Harness: a rollout, evaluate, update loop</li>
+<li>fixed tools and base context</li>
+<li>evolving episodic memory</li>
+<li>evolving state graph</li>
+<li>domain-level Evolution-SOP that governs bounded updates</li>
+</ul>
+<p>The important separation:</p>
+<ul>
+<li>frozen: tools and base context</li>
+<li>evolving: memory and workflow state</li>
+</ul>
+<p>This matters because it keeps adaptation bounded. The system learns from failures, but it does not freely rewrite its operational boundary.</p>
+<p>The two persistent stores are:</p>
+<ul>
+<li>episodic memory: trigger conditions, failure patterns, recovery actions</li>
+<li>state graph: state nodes, repair edges, transition rules</li>
+</ul>
+<p>Evaluation claim:</p>
+<ul>
+<li>Tested on interactive task benchmarks derived from tau2-Bench and MultiWOZ-2.4.</li>
+<li>Reported average Pass@1 improved to 83.09 on tau2-Bench and 65.50 on MultiWOZ-2.4.</li>
+<li>The paper reports around 10 point gains over strongest interactive baselines.</li>
+<li>Ablations show the Evolution-SOP caused the largest drop when removed, with memory and state graph also contributing.</li>
+<li>The evolved harness state transferred across model backbones through retrieval-only reuse.</li>
+</ul>
+<p>Most important implementation lesson for us:</p>
+<ul>
+<li>Do not merely save session logs.</li>
+<li>Convert repeated failures into structured repair records that future runs can retrieve.</li>
+</ul>
+<p>For <code>coding-agent-v1</code>, this suggests adding a <code>FailureMemory</code> or <code>ProceduralRepair</code> layer:</p>
+<ul>
+<li>trigger: when this issue appears</li>
+<li>failure pattern: what went wrong</li>
+<li>recovery action: what should be tried next</li>
+<li>affected task class</li>
+<li>validation evidence</li>
+<li>source locations</li>
+<li>confidence or support count</li>
+</ul>
+<p>Example repair records:</p>
+<ul>
+<li>&quot;For rename tasks where tests import the module but do not mention the old symbol, use module-aware validation fallback.&quot;</li>
+<li>&quot;For passive failure reports, diagnose before editing.&quot;</li>
+<li>&quot;For ambiguous feature requests, prefer inspection plus plan over direct edit.&quot;</li>
+</ul>
+<p>This is directly aligned with our current roadmap around planner misses and validation misses.</p>
+<h2>Paper 3: EvoHarness-RL</h2>
+<p>File:</p>
+<ul>
+<li><code>harness-design/2608.05446v1.pdf</code></li>
+</ul>
+<p>Core idea:</p>
+<ul>
+<li>Long-horizon agents need external state, but they also need to learn when to use that state.</li>
+<li>The harness should expose a compact runtime state interface, and the agent should coordinate with it through a small action protocol.</li>
+</ul>
+<p>The paper proposes:</p>
+<ul>
+<li>EvoHarness-RL</li>
+<li>BPE state abstraction: Belief, Progress, Experience</li>
+<li>compact harness actions: track, commit, recall, note</li>
+<li>supervised training to teach harness actions</li>
+<li>GRPO to optimize when harness access is worth the cost</li>
+</ul>
+<p>The BPE split is the most useful part for our implementation.</p>
+<p>Belief:</p>
+<ul>
+<li>what the agent currently thinks is true about the repo, tests, failures, and files</li>
+</ul>
+<p>Progress:</p>
+<ul>
+<li>what has been done, what is pending, and where the task is blocked</li>
+</ul>
+<p>Experience:</p>
+<ul>
+<li>reusable lessons from prior tasks, failures, evals, and repairs</li>
+</ul>
+<p>Evaluation claim:</p>
+<ul>
+<li>Tested on ALFWorld with Qwen3-8B.</li>
+<li>Prompt-time BPE improved frozen inference behavior.</li>
+<li>SFT improved harness-call use.</li>
+<li>GRPO reached 96.9% success on seen tasks and 86.6% on unseen tasks.</li>
+<li>Ablations showed that removing Belief, Progress, or Experience hurt performance.</li>
+</ul>
+<p>Most important implementation lesson for us:</p>
+<ul>
+<li>Structure our runtime memory as Belief, Progress, and Experience before worrying about RL.</li>
+</ul>
+<p>For <code>coding-agent-v1</code>, this maps cleanly:</p>
+<ul>
+<li>Belief: workspace summary, discovered files, current failure evidence, inferred task facts</li>
+<li>Progress: task plan, completed actions, changed files, validation status, next step</li>
+<li>Experience: prior failure patterns, planner misses, validation misses, successful repair recipes</li>
+</ul>
+<p>The compact action protocol also maps cleanly:</p>
+<ul>
+<li>track: inspect repo or focused source/test state</li>
+<li>commit: persist plan/progress/validation state</li>
+<li>recall: retrieve relevant prior repairs or behavior-map entries</li>
+<li>note: write a new insight from the current run</li>
+</ul>
+<p>We do not need RL now. But we should design the state and actions so the harness could become trainable or optimizable later.</p>
+<h2>Combined Architecture Lesson</h2>
+<p>The three papers fit together like this:</p>
+<ol>
+<li>Harness Handbook tells us how to find where behavior lives in code.</li>
+<li>Living-Harness tells us how to turn evaluated failures into persistent procedural repairs.</li>
+<li>EvoHarness-RL tells us how to structure runtime state so the agent can use it during long-horizon work.</li>
+</ol>
+<p>Together, they imply this architecture:</p>
+<pre><code>User Request
+  -&gt; Task Classifier
+  -&gt; Behavior Index / Harness Handbook
+  -&gt; Planner
+  -&gt; BPE Runtime State
+       Belief: repo and failure facts
+       Progress: plan and execution status
+       Experience: prior repairs and lessons
+  -&gt; Tool Runtime
+  -&gt; Validation
+  -&gt; Artifact Store
+  -&gt; Failure / Success Analysis
+  -&gt; Procedural Repair Proposal
+  -&gt; Human-reviewed or policy-gated update</code></pre>
+<p>That is the right north star for our remaining implementation.</p>
+<h2>How This Changes Our Roadmap</h2>
+<p>The prior execution plan was directionally right:</p>
+<ul>
+<li>planner separation</li>
+<li>handoff and resume</li>
+<li>compaction</li>
+<li>eval expansion</li>
+<li>artifact contracts</li>
+</ul>
+<p>These papers make three additions important.</p>
+<h2>Addition 1: Behavior Index Before Model Planner</h2>
+<p>Before adding a model-backed planner, add a behavior-index layer.</p>
+<p>Reason:</p>
+<ul>
+<li>The Handbook paper shows the planner performs better when it navigates by behavior first.</li>
+</ul>
+<p>Implementation:</p>
+<ul>
+<li>create a behavior map for <code>coding-agent-v1</code></li>
+<li>map behavior names to source modules and functions</li>
+<li>use the behavior map during planning and review</li>
+<li>revalidate anchors against the current source</li>
+</ul>
+<h2>Addition 2: Failure Memory Before Self-Editing</h2>
+<p>Before allowing the harness to evolve itself, add structured failure memory.</p>
+<p>Reason:</p>
+<ul>
+<li>Living-Harness shows the value comes from bounded procedural repair, not raw logs.</li>
+</ul>
+<p>Implementation:</p>
+<ul>
+<li>define failure records</li>
+<li>capture planner misses and validation misses</li>
+<li>store repair suggestions</li>
+<li>retrieve relevant repairs in later plans</li>
+<li>keep actual harness edits human-reviewed for now</li>
+</ul>
+<h2>Addition 3: BPE Memory Model For Resume</h2>
+<p>Before building deep context compaction, organize memory into Belief, Progress, and Experience.</p>
+<p>Reason:</p>
+<ul>
+<li>EvoHarness-RL shows that long-horizon state works better when the external state has clear functional roles.</li>
+</ul>
+<p>Implementation:</p>
+<ul>
+<li>update working memory to expose belief/progress/experience fields</li>
+<li>make handoff artifacts use the same structure</li>
+<li>make compaction preserve these fields</li>
+</ul>
+<h2>Recommended Updated Build Order</h2>
+<p>The new best order is:</p>
+<ol>
+<li>implement behavior index for <code>coding-agent-v1</code></li>
+<li>refactor planner to consume behavior-index evidence</li>
+<li>introduce BPE-shaped working memory</li>
+<li>add explicit handoff artifacts using BPE fields</li>
+<li>add context compaction over BPE fields</li>
+<li>add failure memory for planner and validation misses</li>
+<li>expand evals to cover behavior localization, resume, and validation selection</li>
+<li>document artifact contracts and review commands</li>
+</ol>
+<p>This is a better order than planner-only refactoring because the planner needs better behavioral evidence, not just cleaner interfaces.</p>
+<h2>Specific Implementation Implications</h2>
+<h2>1. Add <code>behavior_index.py</code></h2>
+<p>Purpose:</p>
+<ul>
+<li>maintain behavior-to-code mappings for the harness itself</li>
+</ul>
+<p>Initial entries:</p>
+<ul>
+<li><code>task_classification</code></li>
+<li><code>task_planning</code></li>
+<li><code>validation_selection</code></li>
+<li><code>permission_decisions</code></li>
+<li><code>tool_execution</code></li>
+<li><code>session_persistence</code></li>
+<li><code>handoff_and_resume</code></li>
+<li><code>eval_execution</code></li>
+<li><code>eval_comparison</code></li>
+<li><code>baseline_promotion</code></li>
+<li><code>failure_memory</code></li>
+</ul>
+<p>Each entry should include:</p>
+<ul>
+<li>behavior id</li>
+<li>description</li>
+<li>source files</li>
+<li>important functions or classes</li>
+<li>related state</li>
+<li>validation tests</li>
+<li>last verified status</li>
+</ul>
+<h2>2. Add Planner Evidence From The Behavior Index</h2>
+<p>Purpose:</p>
+<ul>
+<li>make task planning behavior-aware</li>
+</ul>
+<p>The planner should be able to say:</p>
+<ul>
+<li>this request affects <code>validation_selection</code></li>
+<li>likely source files are <code>agent_loop.py</code>, <code>planner.py</code>, and <code>test_agent_loop.py</code></li>
+<li>related eval surface is <code>eval_harness.py</code></li>
+</ul>
+<p>This directly implements the Harness Handbook lesson at small scale.</p>
+<h2>3. Reshape Working Memory Into BPE</h2>
+<p>Purpose:</p>
+<ul>
+<li>make long-running state easier to reason about</li>
+</ul>
+<p>Suggested shape:</p>
+<pre><code>belief:
+  repo facts
+  relevant files
+  current failure evidence
+  inferred task facts
+
+progress:
+  task plan
+  completed actions
+  changed files
+  validation state
+  blocker
+  next step
+
+experience:
+  recalled repair records
+  prior similar tasks
+  planner warnings
+  validation warnings</code></pre>
+<h2>4. Add Procedural Repair Records</h2>
+<p>Purpose:</p>
+<ul>
+<li>turn recurring misses into reusable harness knowledge</li>
+</ul>
+<p>Suggested fields:</p>
+<pre><code>repair_id
+task_class
+trigger_condition
+failure_pattern
+recommended_recovery
+source_evidence
+validation_evidence
+support_count
+status</code></pre>
+<p>Status values:</p>
+<ul>
+<li><code>candidate</code></li>
+<li><code>accepted</code></li>
+<li><code>rejected</code></li>
+<li><code>retired</code></li>
+</ul>
+<p>For now, acceptance should be human-reviewed or test-gated. Do not let the harness freely edit its own rules.</p>
+<h2>5. Expand Evals Around The New Ideas</h2>
+<p>New eval categories:</p>
+<ul>
+<li>behavior localization: can the planner identify the right harness component?</li>
+<li>planner miss memory: does a known prior miss improve later planning?</li>
+<li>validation miss memory: does the harness avoid repeating bad validation choices?</li>
+<li>BPE resume: can a resumed run continue from structured belief/progress/experience?</li>
+<li>handoff fidelity: does the handoff preserve enough state for a fresh session?</li>
+</ul>
+<h2>What To Avoid</h2>
+<p>Avoid these mistakes:</p>
+<ul>
+<li>building autonomous self-editing before failure memory and evals are stable</li>
+<li>treating all prior runs as raw context instead of structured experience</li>
+<li>adding a model planner before giving it behavior-level navigation</li>
+<li>making the behavior index a stale doc with no source-anchor checks</li>
+<li>optimizing for benchmark scores before artifact review is clear</li>
+</ul>
+<h2>Best Near-Term Milestone</h2>
+<p>The next strong milestone should be:</p>
+<p><code>behavior-index-and-bpe-memory</code></p>
+<p>It should deliver:</p>
+<ul>
+<li>behavior index for the harness</li>
+<li>planner use of behavior-index evidence</li>
+<li>BPE-shaped working memory</li>
+<li>handoff artifact using BPE fields</li>
+<li>tests for behavior localization and BPE resume</li>
+</ul>
+<p>That milestone directly combines all three papers while staying implementable in the current repo.</p>
+<h2>Bottom Line</h2>
+<p>These papers do not say &quot;make the agent more autonomous immediately.&quot;</p>
+<p>They say:</p>
+<ul>
+<li>make behavior easier to locate</li>
+<li>make state easier to reuse</li>
+<li>make failures become structured repair knowledge</li>
+<li>make runtime memory explicit enough to support long-horizon work</li>
+</ul>
+<p>For <code>coding-agent-v1</code>, the right next implementation move is a behavior index plus BPE memory and handoff support. That is the practical bridge from the current harness to a serious self-evolving harness later.</p></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit 4189f0b on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

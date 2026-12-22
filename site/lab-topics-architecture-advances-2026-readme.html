@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>Architecture Advances 2026 — Modern LLM Architecture Micro-Lab — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="#harness">Harness Briefs</a><a href="#labs" class="active">Labs &amp; Dashboards</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">Engineering Lab &amp; Architecture · <code>topics/architecture-advances-2026/README.md</code></p>
+          <h1>Architecture Advances 2026 — Modern LLM Architecture Micro-Lab</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#labs">All Labs</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><article class="wp-chapter"><p>Self-contained pure-NumPy implementations (plus optional PyTorch/HF parity tools) of modern LLM architectural primitives in <code>code/src/arch_adv_2026/</code>.</p>
+<h2>New Micro-Lab Modules</h2>
+<ol>
+<li><strong>True DeepSeek Multi-Head Latent Attention (<code>arch_adv_2026.mla</code>)</strong></li>
+</ol>
+<ul>
+<li>Compressed KV latent $c^{KV} = h W^{DKV} \in \mathbb{R}^{d_c}$ and optional compressed query latent $c^Q = h W^{DQ} \in \mathbb{R}^{d_q}$.</li>
+<li><strong>Decoupled RoPE</strong> with per-head $q^R$ and shared single-head $k^R$.</li>
+<li>Both <strong>materialized prefill</strong> (<code>forward_materialized</code>) and <strong>decode-time weight absorption</strong> (<code>forward_absorbed</code> / <code>decode_step_absorbed</code>, absorbing $W^{UK}$ into $W^{UQ}$ and $W^{UV}$ into $W^O$ so $k^C, v^C$ are never materialized during decode).</li>
+<li>Numerical equivalence verification (<code>verify_absorption_equivalence</code>) and Contract 1 KV-cache byte footprint benchmark (<code>kv_cache_bytes_mha</code>, <code>kv_cache_bytes_gqa</code>, <code>kv_cache_bytes_mla</code>, <code>benchmark_kv_cache_footprint</code>).</li>
+</ul>
+<ol>
+<li><strong>True DSA Lightning Indexer (<code>arch_adv_2026.dsa_indexer</code>)</strong></li>
+</ol>
+<ul>
+<li>MQA-style Lightning Indexer projecting $q^I_{t,j}$, shared $k^I_s$, and head weights $w^I_{t,j}$ with ReLU scoring $I_{t,s} = \sum_j w^I_{t,j} \text{ReLU}(q^I_{t,j} \cdot k^I_s)$ and strict causal top-$k$ selection (<code>select_topk_causal</code>).</li>
+<li><strong>Detached KL-divergence distillation</strong> (<code>distill_lightning_indexer</code>) with analytical backpropagation in pure NumPy: Stage 1 (dense warm-up with frozen main attention) aligns the indexer with L1-normalized summed dense attention weights, followed by Stage 2 (sparse attention over top-$k$ selected keys).</li>
+</ul>
+<ol>
+<li><strong>DeepSeekMoE + Gated DeltaNet (<code>arch_adv_2026.moe_and_hybrid</code>)</strong></li>
+</ol>
+<ul>
+<li><strong>DeepSeekMoE</strong> (<code>DeepSeekMoELayer</code>): shared + fine-grained routed SwiGLU experts with biased top-$K$ selection, unbiased gating weights, and DeepSeek-V3 <strong>auxiliary-loss-free bias load balancing</strong> ($b_i \leftarrow b_i - \gamma \cdot \text{sign}(c_i - \bar{c})$) without gradient interference.</li>
+<li><strong>Gated DeltaNet</strong> (<code>GatedDeltaNetLayer</code>): recurrent state $S_t = \alpha_t (I - \beta_t k_t k_t^T) S_{t-1} + \beta_t k_t v_t^T$ with both step-by-step recurrent (<code>forward_recurrent</code> / <code>decode_step</code>) and exact chunkwise/parallel WY (<code>forward_chunkwise</code> / <code>forward_parallel</code>) forms, constant $O(1)$ per-token decode state size, and Contract 1 hybrid memory accounting (<code>hybrid_memory_bytes</code>).</li>
+</ul>
+<h2>CLI Demos</h2>
+<p>Run from the repository root with an absolute <code>PYTHONPATH</code>:</p>
+<pre><code>PYTHONPATH=$PWD/topics/architecture-advances-2026/code/src python -m arch_adv_2026.mla
+PYTHONPATH=$PWD/topics/architecture-advances-2026/code/src python -m arch_adv_2026.dsa_indexer
+PYTHONPATH=$PWD/topics/architecture-advances-2026/code/src python -m arch_adv_2026.moe_and_hybrid</code></pre>
+<p>All three CLIs also support <code>--json</code> and are registered under <code>[project.scripts]</code> in <code>code/pyproject.toml</code> (<code>arch-adv-2026-mla</code>, <code>arch-adv-2026-dsa-indexer</code>, <code>arch-adv-2026-moe-hybrid</code>).</p>
+<h2>Running Tests</h2>
+<pre><code>PYTHONPATH=$PWD/topics/architecture-advances-2026/code/src pytest -q topics/architecture-advances-2026/code/tests</code></pre></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit 4189f0b on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

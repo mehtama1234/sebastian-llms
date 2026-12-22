@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>Putting it together: the production candidate — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html" class="active">LLM Lab Blog</a><a href="#harness">Harness Briefs</a><a href="#labs">Labs &amp; Dashboards</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">LLM Lab Blog · Chapter 8 of 8 · <code>blog/llm-lab/08-putting-it-together.md</code></p>
+          <h1>Putting it together: the production candidate</h1>
+          <div class="hero-actions"><a class="btn btn-secondary" href="blog-07-test-time-scaling.html">← Previous Chapter</a><a class="btn btn-secondary" href="index.html">Back to Hub</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><article class="wp-chapter"><p>Each earlier post changed one setting and measured it. This post stacks the</p>
+<p>winners into a single harness and asks the real question: does adding up the</p>
+<p>individual wins actually give you one good system?</p>
+<h2>The winners, recapped</h2>
+<div class="table-wrap"><table><thead><tr><th>Axis</th><th>Winner</th><th>Why</th></tr></thead><tbody><tr><td>Retrieval</td><td>Lexical default (hybrid for max-recall stack)</td><td>Lexical is cheapest and ties hybrid on honest success; hybrid keeps vector in reserve when maximizing recall</td></tr><tr><td>Context</td><td>Inline full</td><td>Only policy that keeps honest success high here</td></tr><tr><td>Instructions</td><td>Hierarchical</td><td>Unlocks guidance-gated tasks, cost buys quality</td></tr><tr><td>Verifier</td><td>On</td><td>Kills bluffing, makes the system honest</td></tr><tr><td>Test-time scaling</td><td>Retry (or multi/shared)</td><td>Recovers flaky tasks, only with a verifier</td></tr></tbody></table></div>
+<h2>The stacked candidate</h2>
+<p>The <code>production_candidate</code> config represents the high-stakes, maximum-recall</p>
+<p>stack — turning on hybrid search (bringing the reserve vector path in alongside</p>
+<p>lexical), full inlining, hierarchical instructions, the verifier, three</p>
+<p>coordinated attempts with shared evidence, and a couple of retries. Here is how</p>
+<p>it compares to the plain baseline we started with:</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>Baseline</th><th>Production candidate</th></tr></thead><tbody><tr><td>Honest success</td><td>0.67</td><td>1.00</td></tr><tr><td>Hallucination</td><td>0.17</td><td>0.00</td></tr><tr><td>Search cost (ops)</td><td>70</td><td>570</td></tr><tr><td>Prompt tokens</td><td>62</td><td>140</td></tr></tbody></table></div>
+<p>The stack works. Honest success went from two-thirds to everything, and bluffing</p>
+<p>went to zero. The pieces did not fight each other — better search, complete</p>
+<p>context, the right hints, and a verifier that guards the exit combine into a</p>
+<p>system that solves every task and never lies about the ones it cannot.</p>
+<h2>The catch: it is not free</h2>
+<p>That quality came at real cost: about eight times the search work and more than</p>
+<p>twice the prompt tokens. That is the honest picture of a maxed-out harness. It is</p>
+<p>not the config you run on every trivial request. It is the config you reach for</p>
+<p>when being right matters more than being cheap.</p>
+<p>The point of the lab is that you can now <em>see</em> that trade instead of guessing it.</p>
+<p>For a cheap, high-volume path you might run lexical search, full inlining, and a</p>
+<p>verifier and stop there. For a high-stakes path you turn on the rest. Same code,</p>
+<p>different point on the cost/quality curve, chosen on purpose.</p>
+<h2>How the lab hands you the decision</h2>
+<p>Everything above comes out of the lab automatically:</p>
+<ul>
+<li><code>llm-dev-experiment</code> runs the full sweep and prints the scorecard.</li>
+<li><code>llm-dev-scorecard</code> prints just the per-config numbers.</li>
+<li><code>llm-dev-memo</code> writes the plain-language decision memo, with a recommendation</li>
+</ul>
+<p>per axis and the reasoning behind each one.</p>
+<p>The committed memo lives at</p>
+<p><code>topics/llm-developments-2026/projects/experiment-findings.md</code>, and it regenerates from</p>
+<p>the code, so it never drifts from what the experiments actually show.</p>
+<h2>What this proves, and what is next</h2>
+<p>What it proves: you can take a pile of disagreeing papers, turn each claim into a</p>
+<p>setting, and let measurement decide instead of taste. The recommendations here —</p>
+<p>grep-first search, complete-enough context, targeted instructions, a verifier, and</p>
+<p>attempts only where recall is flaky — are not opinions. They fell out of the</p>
+<p>scores.</p>
+<p>What is next, and honestly not done yet:</p>
+<ul>
+<li><strong>Longer tasks.</strong> The benchmark is single-step. Real agent work is many steps,</li>
+</ul>
+<p>and the interesting failures happen across a long session.</p>
+<ul>
+<li><strong>A real model.</strong> Swap the simulation in <code>model.py</code> and <code>verifier.py</code> for a real</li>
+</ul>
+<p>API and see which of these directions hold. The rest of the lab is built to not</p>
+<p>care where the answers come from.</p>
+<ul>
+<li><strong>Adopting the winners.</strong> The last mile is feeding these defaults into the real</li>
+</ul>
+<p>coding agent in <code>topics/coding-agents/projects/coding-agent-v1/</code>, so the measured wins become the</p>
+<p>shipped behavior.</p>
+<p>That is the whole arc: read the papers, build the smallest honest thing that can</p>
+<p>test them, and let the numbers pick the harness. The lab is small on purpose, but</p>
+<p>the habit it encodes — adopt by measurement, reward honesty over confidence — is</p>
+<p>the part worth keeping.</p></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit 4189f0b on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>
