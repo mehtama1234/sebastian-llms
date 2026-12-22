@@ -811,15 +811,29 @@ function renderPareto() {
   svg += `<text x="${W/2}" y="${H-8}" fill="#5e5045" font-size="12" text-anchor="middle">$/Pass^3_safe (${PARETO_LOG_X ? "log10 scale" : "linear scale"}) — lower is better</text>`;
   svg += `<text x="16" y="${H/2}" fill="#5e5045" font-size="12" text-anchor="middle" transform="rotate(-90 16 ${H/2})">Pass^3_safe — higher is better</text>`;
 
-  // Points
+  // Points with collision-free staggered labels
+  const placed = [];
   filtered.forEach((r, idx) => {
     const xv = PARETO_LOG_X ? Math.log10(Math.max(1e-5, r.costPerPass3)) : r.costPerPass3;
     const cx = mapX(xv);
     const cy = mapY(r.pass3 || 0);
     const fill = r.safeGate ? PILLAR_COLORS[r.pillar] : "#7a4b2a";
-    const stroke = r.safeGate ? "#ffffff" : "#7a4b2a";
-    svg += `<circle cx="${cx}" cy="${cy}" r="7" fill="${fill}" stroke="${stroke}" stroke-width="1.5" style="cursor:pointer" data-idx="${idx}"/>`;
-    svg += `<text x="${cx+10}" y="${cy+4}" fill="#211a16" font-size="10.5" font-family="monospace">${r.name}</text>`;
+    const stroke = r.safeGate ? "#fbf8f2" : "#211a16";
+    const lx = cx > W - 210 ? cx - 10 : cx + 10;
+    const anchor = cx > W - 210 ? "end" : "start";
+    let ly = cy + 4;
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const collides = placed.some(p => Math.abs(p.x - lx) < 175 && Math.abs(p.y - ly) < 15);
+      if (!collides) break;
+      ly += (attempt % 2 === 0 ? 15 : -15) * (Math.floor(attempt / 2) + 1);
+      ly = Math.max(18, Math.min(H - 36, ly));
+    }
+    placed.push({ x: lx, y: ly });
+    if (Math.abs(ly - (cy + 4)) > 6) {
+      svg += `<line x1="${cx}" y1="${cy}" x2="${lx}" y2="${ly - 3}" stroke="#8a7968" stroke-width="1" stroke-dasharray="2 2"/>`;
+    }
+    svg += `<circle cx="${cx}" cy="${cy}" r="6.5" fill="${fill}" stroke="${stroke}" stroke-width="1.5" style="cursor:pointer" data-idx="${idx}"/>`;
+    svg += `<text x="${lx}" y="${ly}" text-anchor="${anchor}" fill="#211a16" font-size="10.5" font-family="monospace">${r.name}</text>`;
   });
   svg += `</svg>`;
   wrap.innerHTML = svg;

@@ -20,6 +20,13 @@ Welcome — **no AI background is required**. Every deck, dashboard, whitepaper,
 - **[Unified Flagship Whitepaper (v1 → v7)](sovereign-agent-os-whitepaper.md)** — the complete end-to-end story in 3 layers: 2-minute plain-English summary, 12-station architecture walkthrough, and verified SHA-256 benchmark ledger.
 - **[Telemetry Cockpit (14 Tabs)](sovereign_os_cockpit.html)** — deep interactive Pareto frontiers, Harness Tax waterfalls, KV-cache heatmaps, and `master.db` receipts.
 
+## Verified Empirical Findings & Surveys (Coffee & Cream HTML + 2.5D Diagrams)
+
+- **[Findings · Epoch 3 Dual-Channel Benchmark](epoch3_benchmark.md)** — `28,653` → `2,688` tokens (`-90.62%` vs. Epoch 1, Holm `p = 0.0003`), `$0.0255/Pass^3_safe`, `216` certified omitted callbacks, `0` unsafe.
+- **[Findings · Frozen-Backbone Activation Contexts](activation_context_benchmark.md)** — `+39.59 pp` over text truncation, `129.83x` compaction speedup, `38/38` frozen tensors bit-exact, `32/32` tamper probes passed.
+- **[Findings · Human Sense-Making Benchmark](sensemaking_benchmark.md)** — `2.45x` trace compression and `100%` Top-3 high-risk recall vs. `0%` for flat logs.
+- **[2026 Startups & Open-Source Harnesses Survey](startups-and-oss-harnesses-2026-survey-review.md)** — comparative landscape of CLI agents, sandboxes, observability, and how Sovereign Agent OS extends them.
+
 ## DeepSeek Visual Explainers
 
 - **[DeepSeek V3 → V3.2, illustrated](deepseek-illustrated.html)** — a picture-first walk through Raschka's DeepSeek review, with detailed SVG diagrams for MLA, DSA sparse attention, verifiers, RL reward routing, and mHC (includes a 60-second LLM primer).

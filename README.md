@@ -51,7 +51,7 @@ docker compose up --build
 
 ## Live Full-Stack Web App (`app/`)
 
-The thin FastAPI backend (`app.main:app`) wires directly into real `coding_agent_v2`, `safe_hpo.mission_control_generator`, and read-only `topics/safe-hpo/results/master.db`, serving a zero-build, zero-CDN dark-mode web frontend:
+The thin FastAPI backend (`app.main:app`) wires directly into real `coding_agent_v2`, `safe_hpo.mission_control_generator`, and read-only `topics/safe-hpo/results/master.db`, serving a zero-build, zero-CDN Sense-to-Silicon Coffee & Cream web frontend:
 
 - **Live Run Studio & Streaming SSE Swimlane** (`POST /api/runs`, `GET /api/runs/{id}/stream`, `GET /api/runs/{id}/swimlane`): Executes real `CodingAgentV2` runs with `ExecutableDecisionGraph` / `CertifiedCallbackSubstitution` and `ActionFirewall`, folding routine noise pills while highlighting `CALLBACK_OMITTED` certificates and `FIREWALL_BLOCK` events in real time.
 - **Interactive Blast-Radius Diff & Approval Queue** (`POST /api/runs/{id}/approve`): Ranks proposed hunks via `CodeGraphEngine` impact slices and lets reviewers approve, reject, or edit hunks through `SovereignWorkbench`.

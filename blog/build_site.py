@@ -55,6 +55,13 @@ EXTRA_HTML: list[tuple[str, str]] = [
 AUX_ASSETS: tuple[str, ...] = (
     "harnessmm-recursive-efficiency-2610.32813.packet.json",
     "programmable-latent-context-2612.15697.packet.json",
+    "startups-and-oss-harnesses-2026-survey.packet.json",
+    "visual-guide-to-agent-harnesses.packet.json",
+    "freehand-bitter-lesson-2612.02442.packet.json",
+    "harness-engineering-eleven-systems-2609.00006.packet.json",
+    "harnesstax-coding-agents-2612.05657.packet.json",
+    "shellbench-models-vs-harness-2611.32946.packet.json",
+    "metaharness-routing-retort-cockcroft-2026.packet.json",
 )
 
 _LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
@@ -66,11 +73,31 @@ def out_name(md_name: str) -> str:
     return "index.html" if md_name == "README.md" else md_name.replace(".md", ".html")
 
 
-# Companion markdown docs linked from the whitepapers (rendered into site/ without cluttering nav)
+from s2s_diagrams import PAGE_DIAGRAMS
+
+# Companion markdown docs linked from the whitepapers & empirical findings (rendered into site/)
 AUX_PAGES: list[tuple[str, str]] = [
     ("architecture-review.md", "Safe-HPO Architecture Review & ADR"),
     ("epoch3-north-star-edg-and-latent-context-review.md", "Epoch 3 North Star Synthesis"),
     ("frontier-2026-hpo-hase-qd-review.md", "Frontier 2026 HPO/HASE/QD Review"),
+    ("startups-and-oss-harnesses-2026-survey-review.md", "2026 Startups & OSS Harnesses Survey"),
+    ("startups-and-oss-harnesses-2026-survey-mml.md", "MML · 2026 Startups & OSS Survey"),
+    ("visual-guide-to-agent-harnesses-review.md", "Review · Visual Guide to Agent Harnesses"),
+    ("freehand-bitter-lesson-2612.02442-review.md", "Review · Freehand & Bitter Lesson (2612.02442)"),
+    ("harness-engineering-eleven-systems-2609.00006-review.md", "Review · Eleven Harness Systems (2609.00006)"),
+    ("harnesstax-coding-agents-2612.05657-review.md", "Review · Harness Tax (2612.05657)"),
+    ("shellbench-models-vs-harness-2611.32946-review.md", "Review · ShellBench Models vs Harness (2611.32946)"),
+    ("metaharness-routing-retort-cockcroft-2026-review.md", "Review · MetaHarness Routing + Retort"),
+    ("visual-guide-to-agent-harnesses-mml.md", "MML · Visual Guide to Agent Harnesses"),
+    ("freehand-bitter-lesson-2612.02442-mml.md", "MML · Freehand & Bitter Lesson"),
+    ("harness-engineering-eleven-systems-2609.00006-mml.md", "MML · Eleven Harness Systems"),
+    ("harnesstax-coding-agents-2612.05657-mml.md", "MML · Harness Tax"),
+    ("shellbench-models-vs-harness-2611.32946-mml.md", "MML · ShellBench"),
+    ("metaharness-routing-retort-cockcroft-2026-mml.md", "MML · MetaHarness Routing + Retort"),
+    ("AGENTS.md", "Repository Plain-Language Standard (AGENTS.md)"),
+    ("epoch3_benchmark.md", "Findings · Epoch 3 Dual-Channel Benchmark"),
+    ("activation_context_benchmark.md", "Findings · Frozen-Backbone Activation Contexts"),
+    ("sensemaking_benchmark.md", "Findings · Human Sense-Making Benchmark"),
     ("01-coding-agents-mml.md", "MML Brief 01 · Coding Agents"),
     ("02-model-architecture-mml.md", "MML Brief 02 · Model Architecture"),
     ("03-inference-memory-mml.md", "MML Brief 03 · Inference & Memory"),
@@ -80,7 +107,7 @@ AUX_PAGES: list[tuple[str, str]] = [
     ("07-finance-governance-mml.md", "MML Brief 07 · Finance Governance"),
 ]
 
-# Sources are grouped topically (blog/llm-lab, blog/deepseek, safe-hpo, harness-design);
+# Sources are grouped topically (blog/llm-lab, blog/deepseek, safe-hpo, harness-design, arch-adv);
 # the rendered site stays flat, so pages are referenced by basename everywhere.
 _SRC_DIRS = (
     "",
@@ -90,6 +117,8 @@ _SRC_DIRS = (
     "../topics/safe-hpo/docs",
     "../topics/safe-hpo/docs/mml-packets",
     "../topics/harness-design",
+    "../topics/architecture-advances-2026/results",
+    "..",
 )
 
 
@@ -128,6 +157,8 @@ def render_inline(text: str) -> str:
                 href = _NAME_MAP[basename] + (sep + frag if sep else "")
             elif basename in _EXTRA_SET:
                 href = basename + (sep + frag if sep else "")
+            elif base_part in ("./", "."):
+                href = "index.html"
         return f'<a href="{href}">{label}</a>'
 
     # `label`/`href` were escaped above; unescape the couple of entities links use.
@@ -152,23 +183,29 @@ def render_table(rows: list[str]) -> str:
     return "".join(out)
 
 
-def markdown_to_html(md: str) -> str:
+def markdown_to_html(md: str, diagram_html: str = "") -> str:
     lines = md.split("\n")
     out: list[str] = []
     i = 0
     n = len(lines)
+    diagram_placed = False
     while i < n:
         line = lines[i]
 
-        # Fenced code block.
+        # Fenced code block (replace ```mermaid with handcrafted 2.5D SVG when available).
         if line.startswith("```"):
+            lang = line[3:].strip().lower()
             code: list[str] = []
             i += 1
             while i < n and not lines[i].startswith("```"):
                 code.append(html.escape(lines[i]))
                 i += 1
             i += 1  # skip closing fence
-            out.append(f"<pre><code>{chr(10).join(code)}</code></pre>")
+            if lang == "mermaid" and diagram_html and not diagram_placed:
+                out.append(diagram_html)
+                diagram_placed = True
+            else:
+                out.append(f"<pre><code>{chr(10).join(code)}</code></pre>")
             continue
 
         # Table: a header row followed by a |---| separator.
@@ -185,6 +222,9 @@ def markdown_to_html(md: str) -> str:
         if m:
             level = len(m.group(1))
             out.append(f"<h{level}>{render_inline(m.group(2))}</h{level}>")
+            if level == 1 and diagram_html and not diagram_placed and "```mermaid" not in md:
+                out.append(diagram_html)
+                diagram_placed = True
             i += 1
             continue
 
@@ -238,48 +278,58 @@ PAGE_TEMPLATE = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <style>
-:root {{ --ink:#1f2328; --muted:#59636e; --line:#d8dee4; --accent:#8a5a2b; --bg:#fbf9f6; --card:#fff; --code:#f3efe9; }}
-* {{ box-sizing: border-box; }}
+:root {{ --ink:#211a16; --muted:#5e5045; --line:#dccfba; --accent:#7a4b2a; --espresso:#3a2e26; --bg:#f4ede1; --card:#fbf8f2; --code:#ece4d5; }}
+* {{ box-sizing: border-box; accent-color: #3a2e26; }}
 body {{ margin:0; background:var(--bg); color:var(--ink);
   font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; }}
-.wrap {{ display:flex; gap:0; max-width:1100px; margin:0 auto; }}
-nav {{ width:260px; flex:none; padding:32px 20px; border-right:1px solid var(--line);
-  position:sticky; top:0; align-self:flex-start; height:100vh; overflow:auto; }}
-nav h2 {{ font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:0 0 14px; }}
+.wrap {{ display:flex; gap:0; max-width:1180px; margin:0 auto; }}
+nav {{ width:268px; flex:none; padding:28px 18px; border-right:1px solid var(--line);
+  background:var(--bg); position:sticky; top:0; align-self:flex-start; height:100vh; overflow:auto; }}
+nav h2 {{ font-size:12px; font-family:ui-monospace,Menlo,Consolas,monospace; text-transform:uppercase;
+  letter-spacing:.08em; color:var(--muted); margin:0 0 14px; display:flex; align-items:center; gap:8px; }}
 nav a {{ display:block; padding:6px 10px; margin:2px 0; border-radius:7px; color:var(--ink);
-  text-decoration:none; font-size:14px; }}
+  text-decoration:none; font-size:13.5px; }}
 nav a:hover {{ background:var(--code); }}
-nav a.active {{ background:var(--accent); color:#fff; }}
-main {{ flex:1; min-width:0; padding:40px 48px 80px; }}
-article {{ max-width:720px; }}
-h1 {{ font-size:30px; line-height:1.25; margin:0 0 24px; }}
-h2 {{ font-size:22px; margin:36px 0 12px; padding-bottom:6px; border-bottom:1px solid var(--line); }}
-h3 {{ font-size:17px; margin:26px 0 8px; }}
-p {{ margin:14px 0; }}
-a {{ color:var(--accent); }}
-code {{ background:var(--code); padding:2px 6px; border-radius:5px; font-size:14px;
+nav a.active {{ background:var(--espresso); color:var(--card); font-weight:600; }}
+main {{ flex:1; min-width:0; padding:32px 40px 80px; }}
+article {{ max-width:800px; background:var(--card); border:1.5px solid var(--ink);
+  border-radius:10px; padding:34px 40px 42px; box-shadow:7px 7px 0 var(--line); }}
+h1,h2,h3 {{ font-family:Georgia,"Times New Roman",serif; color:var(--ink); }}
+h1 {{ font-size:30px; line-height:1.2; margin:0 0 20px; }}
+h2 {{ font-size:22px; margin:34px 0 12px; padding-bottom:6px; border-bottom:1px solid var(--line); }}
+h3 {{ font-size:17px; margin:24px 0 8px; color:var(--espresso); }}
+p {{ margin:13px 0; }}
+a {{ color:var(--accent); text-decoration:underline; text-underline-offset:2px; }}
+code {{ background:var(--code); color:var(--ink); padding:2px 6px; border-radius:5px; font-size:13.5px;
   font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }}
-pre {{ background:#2b2620; color:#f5efe6; padding:16px 18px; border-radius:10px; overflow:auto; }}
+pre {{ background:var(--code); color:var(--ink); border:1px solid var(--line); padding:14px 16px; border-radius:8px; overflow:auto; font-size:13px; }}
 pre code {{ background:none; color:inherit; padding:0; }}
-blockquote {{ margin:18px 0; padding:10px 18px; border-left:4px solid var(--accent);
-  background:var(--card); color:var(--muted); border-radius:0 8px 8px 0; }}
-table {{ border-collapse:collapse; width:100%; margin:18px 0; font-size:14.5px; }}
-th,td {{ border:1px solid var(--line); padding:8px 12px; text-align:left; }}
-thead th {{ background:var(--code); }}
+blockquote {{ margin:18px 0; padding:12px 18px; border-left:4px solid var(--accent);
+  background:var(--bg); color:var(--muted); border-radius:0 8px 8px 0; }}
+table {{ border-collapse:collapse; width:100%; margin:18px 0; font-size:14px; display:block; overflow-x:auto; }}
+th,td {{ border:1px solid var(--line); padding:8px 11px; text-align:left; }}
+thead th {{ background:var(--code); color:var(--ink); font-weight:600; }}
 ul,ol {{ padding-left:22px; }}
 li {{ margin:5px 0; }}
-.pager {{ display:flex; justify-content:space-between; margin-top:56px; padding-top:20px;
+figure.s2s-figure {{ margin:22px 0; padding:14px 16px; background:var(--bg); border:1.4px solid var(--ink);
+  border-radius:8px; box-shadow:5px 5px 0 var(--line); }}
+figure.s2s-figure svg {{ width:100%; height:auto; display:block; }}
+.s2s-fig-head {{ display:flex; justify-content:space-between; font-family:ui-monospace,Menlo,Consolas,monospace;
+  font-size:10.5px; letter-spacing:.07em; color:var(--muted); padding-bottom:8px; margin-bottom:8px;
+  border-bottom:1px solid var(--line); text-transform:uppercase; }}
+figure.s2s-figure figcaption {{ margin-top:10px; font-size:13px; color:var(--muted); }}
+.pager {{ display:flex; justify-content:space-between; margin-top:44px; padding-top:18px;
   border-top:1px solid var(--line); font-size:14px; }}
-.pager a {{ text-decoration:none; }}
+.pager a {{ text-decoration:none; font-weight:600; }}
 .pager span {{ color:var(--muted); }}
-@media (max-width:820px) {{ .wrap {{ flex-direction:column; }} nav {{ width:auto; height:auto; position:static;
-  border-right:none; border-bottom:1px solid var(--line); }} main {{ padding:28px 22px 60px; }} }}
+@media (max-width:860px) {{ .wrap {{ flex-direction:column; }} nav {{ width:auto; height:auto; position:static;
+  border-right:none; border-bottom:1px solid var(--line); }} main {{ padding:20px 16px 56px; }} article {{ padding:22px 18px; }} }}
 </style>
 </head>
 <body>
 <div class="wrap">
 <nav>
-<h2>2026 LLM lab</h2>
+<h2><svg viewBox="0 0 22 22" width="16" height="16" fill="none" aria-hidden="true"><polygon points="11,2 20,6.5 11,11 2,6.5" fill="#f3e7d5" stroke="#7a4b2a" stroke-width="1.5"/><polygon points="2,6.5 11,11 11,19.5 2,15" fill="#ece4d5" stroke="#211a16" stroke-width="1.3"/><polygon points="20,6.5 11,11 11,19.5 20,15" fill="#e3b98f" stroke="#211a16" stroke-width="1.3"/></svg>Sovereign OS Hub</h2>
 {navlinks}
 </nav>
 <main><article>
@@ -304,7 +354,7 @@ def _navlinks(active: str) -> str:
 
 def build() -> None:
     SITE_DIR.mkdir(exist_ok=True)
-    # Copy hand-authored rich HTML pages verbatim.
+    # Copy hand-authored rich HTML pages & companion JSON packets verbatim.
     for name in [n for n, _ in EXTRA_HTML] + list(AUX_ASSETS):
         src = _src(name)
         if src.exists():
@@ -314,7 +364,7 @@ def build() -> None:
         src = _src(md)
         if not src.exists():
             continue
-        body = markdown_to_html(src.read_text())
+        body = markdown_to_html(src.read_text(), diagram_html=PAGE_DIAGRAMS.get(md, ""))
         prev_html = ""
         next_html = ""
         if idx > 0:
@@ -340,7 +390,7 @@ def build() -> None:
         src = _src(md)
         if not src.exists():
             continue
-        body = markdown_to_html(src.read_text())
+        body = markdown_to_html(src.read_text(), diagram_html=PAGE_DIAGRAMS.get(md, ""))
         page = PAGE_TEMPLATE.format(
             title=title,
             navlinks=navlinks_for(md),
