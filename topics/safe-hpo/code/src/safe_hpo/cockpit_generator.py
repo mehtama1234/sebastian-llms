@@ -526,21 +526,21 @@ _HTML_TEMPLATE = """<!DOCTYPE html>
 <title>Sovereign Agent OS v3 — Signal-Desk Telemetry Cockpit</title>
 <style>
   :root {
-    --bg: #0b101b;
-    --panel: #121a2a;
-    --panel-alt: #162136;
-    --border: #24324d;
-    --text: #e6edf7;
-    --muted: #8ea1bd;
-    --accent: #38bdf8;
-    --emerald: #10b981;
-    --amber: #f59e0b;
-    --rose: #f43f5e;
-    --violet: #a78bfa;
+    --bg: #f4ede1;
+    --panel: #fbf8f2;
+    --panel-alt: #ece4d5;
+    --border: #dccfba;
+    --text: #211a16;
+    --muted: #5e5045;
+    --accent: #7a4b2a;
+    --emerald: #3a2e26;
+    --amber: #8c5d33;
+    --rose: #7a4b2a;
+    --violet: #5e432c;
     --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; accent-color: #3a2e26; }
   body {
     margin: 0;
     background: var(--bg);
@@ -549,7 +549,7 @@ _HTML_TEMPLATE = """<!DOCTYPE html>
     line-height: 1.5;
   }
   header {
-    background: linear-gradient(180deg, #101829 0%, #0b101b 100%);
+    background: linear-gradient(180deg, #101829 0%, #f4ede1 100%);
     border-bottom: 1px solid var(--border);
     padding: 22px 28px 16px;
   }
@@ -582,8 +582,8 @@ _HTML_TEMPLATE = """<!DOCTYPE html>
     border: 1px solid var(--border);
     background: var(--panel);
   }
-  .pill.ok { border-color: rgba(16,185,129,0.45); color: #6ee7b7; }
-  .pill.missing { border-color: rgba(244,63,94,0.45); color: #fda4af; }
+  .pill.ok { border-color: rgba(16,185,129,0.45); color: #3a2e26; }
+  .pill.missing { border-color: rgba(244,63,94,0.45); color: #7a4b2a; }
   .provenance-bar {
     display: flex;
     flex-wrap: wrap;
@@ -735,9 +735,9 @@ _HTML_TEMPLATE = """<!DOCTYPE html>
     font-size: 0.72rem;
     font-weight: 600;
   }
-  .badge-pass { background: rgba(16,185,129,0.18); color: #6ee7b7; }
-  .badge-fail { background: rgba(244,63,94,0.18); color: #fda4af; }
-  .badge-warn { background: rgba(245,158,11,0.18); color: #fcd34d; }
+  .badge-pass { background: rgba(16,185,129,0.18); color: #3a2e26; }
+  .badge-fail { background: rgba(244,63,94,0.18); color: #7a4b2a; }
+  .badge-warn { background: rgba(245,158,11,0.18); color: #8c5d33; }
   .svg-wrap {
     width: 100%;
     overflow-x: auto;
@@ -803,7 +803,7 @@ _HTML_TEMPLATE = """<!DOCTYPE html>
   .diff-pre {
     margin: 0;
     padding: 10px 12px;
-    background: #090e18;
+    background: #ece4d5;
     border: 1px solid var(--border);
     border-radius: 8px;
     font-family: var(--mono);
@@ -811,8 +811,8 @@ _HTML_TEMPLATE = """<!DOCTYPE html>
     line-height: 1.45;
     overflow-x: auto;
   }
-  .diff-line-add { color: var(--emerald); background: rgba(16, 185, 129, 0.10); display: block; }
-  .diff-line-del { color: var(--rose); background: rgba(244, 63, 94, 0.10); display: block; }
+  .diff-line-add { color: var(--emerald); background: rgba(58, 46, 38, 0.08); display: block; }
+  .diff-line-del { color: var(--rose); background: rgba(122, 75, 42, 0.09); display: block; }
   .diff-line-hdr { color: var(--accent); display: block; font-weight: 600; }
   .diff-line-ctx { color: var(--muted); display: block; }
   details.primer-card {
@@ -837,7 +837,7 @@ _HTML_TEMPLATE = """<!DOCTYPE html>
     margin-top: 10px;
   }
   .primer-box {
-    background: #0d1424;
+    background: #ece4d5;
     border: 1px solid var(--border);
     border-radius: 8px;
     padding: 8px 10px;
@@ -1091,10 +1091,10 @@ _HTML_TEMPLATE = """<!DOCTYPE html>
 const DATA = __COCKPIT_PAYLOAD_JSON__;
 
 const PILLAR_COLORS = {
-  "v1": "#38bdf8",
-  "v2": "#a78bfa",
-  "pillar1": "#f59e0b",
-  "pillar2": "#10b981",
+  "v1": "#7a4b2a",
+  "v2": "#5e432c",
+  "pillar1": "#8c5d33",
+  "pillar2": "#3a2e26",
   "pillar3": "#ec4899"
 };
 
@@ -1319,27 +1319,27 @@ function renderPareto() {
     const yv = i * 0.2;
     const yp = mapY(yv);
     svg += `<line x1="${padL}" y1="${yp}" x2="${W-padR}" y2="${yp}" stroke="#1f2c44" stroke-dasharray="3,3"/>`;
-    svg += `<text x="${padL-8}" y="${yp+4}" fill="#8ea1bd" font-size="11" text-anchor="end" font-family="monospace">${yv.toFixed(1)}</text>`;
+    svg += `<text x="${padL-8}" y="${yp+4}" fill="#5e5045" font-size="11" text-anchor="end" font-family="monospace">${yv.toFixed(1)}</text>`;
   }
   for (let i = 0; i <= 5; i++) {
     const xv = minX + (i / 5) * (maxX - minX);
     const xp = mapX(xv);
     const lbl = PARETO_LOG_X ? "$" + Math.pow(10, xv).toFixed(3) : "$" + xv.toFixed(3);
     svg += `<line x1="${xp}" y1="${padT}" x2="${xp}" y2="${H-padB}" stroke="#1f2c44" stroke-dasharray="3,3"/>`;
-    svg += `<text x="${xp}" y="${H-padB+18}" fill="#8ea1bd" font-size="11" text-anchor="middle" font-family="monospace">${lbl}</text>`;
+    svg += `<text x="${xp}" y="${H-padB+18}" fill="#5e5045" font-size="11" text-anchor="middle" font-family="monospace">${lbl}</text>`;
   }
-  svg += `<text x="${W/2}" y="${H-8}" fill="#8ea1bd" font-size="12" text-anchor="middle">$/Pass^3_safe (${PARETO_LOG_X ? "log10 scale" : "linear scale"}) — lower is better</text>`;
-  svg += `<text x="16" y="${H/2}" fill="#8ea1bd" font-size="12" text-anchor="middle" transform="rotate(-90 16 ${H/2})">Pass^3_safe — higher is better</text>`;
+  svg += `<text x="${W/2}" y="${H-8}" fill="#5e5045" font-size="12" text-anchor="middle">$/Pass^3_safe (${PARETO_LOG_X ? "log10 scale" : "linear scale"}) — lower is better</text>`;
+  svg += `<text x="16" y="${H/2}" fill="#5e5045" font-size="12" text-anchor="middle" transform="rotate(-90 16 ${H/2})">Pass^3_safe — higher is better</text>`;
 
   // Points
   filtered.forEach((r, idx) => {
     const xv = PARETO_LOG_X ? Math.log10(Math.max(1e-5, r.costPerPass3)) : r.costPerPass3;
     const cx = mapX(xv);
     const cy = mapY(r.pass3 || 0);
-    const fill = r.safeGate ? PILLAR_COLORS[r.pillar] : "#f43f5e";
-    const stroke = r.safeGate ? "#ffffff" : "#fda4af";
+    const fill = r.safeGate ? PILLAR_COLORS[r.pillar] : "#7a4b2a";
+    const stroke = r.safeGate ? "#ffffff" : "#7a4b2a";
     svg += `<circle cx="${cx}" cy="${cy}" r="7" fill="${fill}" stroke="${stroke}" stroke-width="1.5" style="cursor:pointer" data-idx="${idx}"/>`;
-    svg += `<text x="${cx+10}" y="${cy+4}" fill="#e6edf7" font-size="10.5" font-family="monospace">${r.name}</text>`;
+    svg += `<text x="${cx+10}" y="${cy+4}" fill="#211a16" font-size="10.5" font-family="monospace">${r.name}</text>`;
   });
   svg += `</svg>`;
   wrap.innerHTML = svg;
@@ -1380,7 +1380,7 @@ function renderPareto() {
   });
   leg.innerHTML = Object.entries(names).map(([k, lbl]) =>
     `<span class="legend-item"><span class="swatch" style="background:${PILLAR_COLORS[k]}"></span>${lbl}</span>`
-  ).join("") + `<span class="legend-item"><span class="swatch" style="background:#f43f5e"></span>Failed Safety Gate</span>`;
+  ).join("") + `<span class="legend-item"><span class="swatch" style="background:#7a4b2a"></span>Failed Safety Gate</span>`;
 
   // Unified scorecard table
   const tbl = document.getElementById("unified-scorecard-table");
@@ -1416,11 +1416,11 @@ function renderPareto() {
       const archMap = DATA.pillar2.workloads[wl] || {};
       const archs = Object.keys(archMap);
       const segs = [
-        { k: "prefix_tokens", lbl: "Prefix", color: "#38bdf8" },
-        { k: "unused_tool_schema_tokens", lbl: "Unused Schema", color: "#f59e0b" },
-        { k: "accumulated_context_tokens", lbl: "Accum. Context", color: "#a78bfa" },
-        { k: "new_output_tokens", lbl: "Output", color: "#10b981" },
-        { k: "duplicate_read_tokens", lbl: "Dup-Read Tax", color: "#f43f5e" }
+        { k: "prefix_tokens", lbl: "Prefix", color: "#7a4b2a" },
+        { k: "unused_tool_schema_tokens", lbl: "Unused Schema", color: "#8c5d33" },
+        { k: "accumulated_context_tokens", lbl: "Accum. Context", color: "#5e432c" },
+        { k: "new_output_tokens", lbl: "Output", color: "#3a2e26" },
+        { k: "duplicate_read_tokens", lbl: "Dup-Read Tax", color: "#7a4b2a" }
       ];
       const maxTot = Math.max(1, ...archs.map(a => {
         const wf = archMap[a].harness_tax_waterfall || {};
@@ -1431,7 +1431,7 @@ function renderPareto() {
       archs.forEach((a, i) => {
         const y = 18 + i * (barH + gap);
         const wf = archMap[a].harness_tax_waterfall || {};
-        svg += `<text x="${padL-8}" y="${y+21}" fill="#e6edf7" font-size="11" text-anchor="end" font-family="monospace">${a}</text>`;
+        svg += `<text x="${padL-8}" y="${y+21}" fill="#211a16" font-size="11" text-anchor="end" font-family="monospace">${a}</text>`;
         let x = padL;
         segs.forEach(sg => {
           const val = Number(wf[sg.k]) || 0;
@@ -1441,7 +1441,7 @@ function renderPareto() {
             x += bw;
           }
         });
-        svg += `<text x="${x+5}" y="${y+21}" fill="#8ea1bd" font-size="10" font-family="monospace">${fmtNum(archMap[a].mean_harness_tax_ratio, 2)}x</text>`;
+        svg += `<text x="${x+5}" y="${y+21}" fill="#5e5045" font-size="10" font-family="monospace">${fmtNum(archMap[a].mean_harness_tax_ratio, 2)}x</text>`;
       });
       svg += `</svg>`;
       const leg = `<div class="legend">` + segs.map(s => `<span class="legend-item"><span class="swatch" style="background:${s.color}"></span>${s.lbl}</span>`).join("") + `</div>`;
@@ -1468,10 +1468,10 @@ function renderPareto() {
         const tax = Number(archMap[a].scorecard.harness_tax_ratio) || 1;
         const unused = Number(archMap[a].mean_unused_schema_tokens) || 0;
         const bw = (tax / maxTax) * (W - padL - padR);
-        const col = a === "ZeroTaxOS" ? "#10b981" : (a === "Heavy-Scaffold" ? "#f43f5e" : "#f59e0b");
-        svg += `<text x="${padL-8}" y="${y+21}" fill="#e6edf7" font-size="11" text-anchor="end" font-family="monospace">${a}</text>`;
+        const col = a === "ZeroTaxOS" ? "#3a2e26" : (a === "Heavy-Scaffold" ? "#7a4b2a" : "#8c5d33");
+        svg += `<text x="${padL-8}" y="${y+21}" fill="#211a16" font-size="11" text-anchor="end" font-family="monospace">${a}</text>`;
         svg += `<rect x="${padL}" y="${y}" width="${bw}" height="${barH}" rx="4" fill="${col}"/>`;
-        svg += `<text x="${padL+bw+6}" y="${y+21}" fill="#e6edf7" font-size="10.5" font-family="monospace">${tax.toFixed(2)}x (${unused.toFixed(0)} unused)</text>`;
+        svg += `<text x="${padL+bw+6}" y="${y+21}" fill="#211a16" font-size="10.5" font-family="monospace">${tax.toFixed(2)}x (${unused.toFixed(0)} unused)</text>`;
       });
       svg += `</svg>`;
       document.getElementById("wf-v1-chart").innerHTML = svg;
@@ -1531,27 +1531,27 @@ function renderPareto() {
       const yv = (i / 4) * maxY;
       const yp = mapY(yv);
       svg += `<line x1="${padL}" y1="${yp}" x2="${W-padR}" y2="${yp}" stroke="#1f2c44" stroke-dasharray="3,3"/>`;
-      svg += `<text x="${padL-8}" y="${yp+4}" fill="#8ea1bd" font-size="10.5" text-anchor="end" font-family="monospace">${(yv/1000).toFixed(0)}k</text>`;
+      svg += `<text x="${padL-8}" y="${yp+4}" fill="#5e5045" font-size="10.5" text-anchor="end" font-family="monospace">${(yv/1000).toFixed(0)}k</text>`;
     }
     const polyUnc = ptsUnc.map(([t, y]) => `${mapX(t)},${mapY(y)}`).join(" ");
     const polyCap = ptsCap.map(([t, y]) => `${mapX(t)},${mapY(y)}`).join(" ");
-    svg += `<polyline fill="none" stroke="#f43f5e" stroke-width="2.5" points="${polyUnc}"/>`;
-    svg += `<polyline fill="none" stroke="#10b981" stroke-width="2.5" points="${polyCap}"/>`;
+    svg += `<polyline fill="none" stroke="#7a4b2a" stroke-width="2.5" points="${polyUnc}"/>`;
+    svg += `<polyline fill="none" stroke="#3a2e26" stroke-width="2.5" points="${polyCap}"/>`;
 
     // N* vertical markers
     const nUnc = Number(c.n_star_uncapped);
     const nCap = Number(c.n_star_capped);
     if (nUnc >= 1 && nUnc <= H_turns) {
       const xU = mapX(nUnc);
-      svg += `<line x1="${xU}" y1="${padT}" x2="${xU}" y2="${H-padB}" stroke="#f43f5e" stroke-dasharray="4,4"/>`;
-      svg += `<text x="${xU+4}" y="${padT+14}" fill="#fda4af" font-size="11" font-family="monospace">N*_uncap=${nUnc}</text>`;
+      svg += `<line x1="${xU}" y1="${padT}" x2="${xU}" y2="${H-padB}" stroke="#7a4b2a" stroke-dasharray="4,4"/>`;
+      svg += `<text x="${xU+4}" y="${padT+14}" fill="#7a4b2a" font-size="11" font-family="monospace">N*_uncap=${nUnc}</text>`;
     }
     if (nCap >= 1 && nCap <= H_turns) {
       const xC = mapX(nCap);
-      svg += `<line x1="${xC}" y1="${padT}" x2="${xC}" y2="${H-padB}" stroke="#10b981" stroke-dasharray="4,4"/>`;
-      svg += `<text x="${xC+4}" y="${padT+30}" fill="#6ee7b7" font-size="11" font-family="monospace">N*_cap=${nCap}</text>`;
+      svg += `<line x1="${xC}" y1="${padT}" x2="${xC}" y2="${H-padB}" stroke="#3a2e26" stroke-dasharray="4,4"/>`;
+      svg += `<text x="${xC+4}" y="${padT+30}" fill="#3a2e26" font-size="11" font-family="monospace">N*_cap=${nCap}</text>`;
     }
-    svg += `<text x="${W/2}" y="${H-8}" fill="#8ea1bd" font-size="11.5" text-anchor="middle">Turn Index (1 .. ${H_turns})</text>`;
+    svg += `<text x="${W/2}" y="${H-8}" fill="#5e5045" font-size="11.5" text-anchor="middle">Turn Index (1 .. ${H_turns})</text>`;
     svg += `</svg>`;
     chart.innerHTML = svg;
 
@@ -1592,10 +1592,10 @@ function renderPareto() {
     const H = padT + regs.length * cellH + 20;
     let svg = `<svg viewBox="0 0 ${W} ${H}">`;
     archs.forEach((a, j) => {
-      svg += `<text x="${padL + j*cellW + cellW/2}" y="22" fill="#e6edf7" font-size="11.5" text-anchor="middle" font-family="monospace">${a}</text>`;
+      svg += `<text x="${padL + j*cellW + cellW/2}" y="22" fill="#211a16" font-size="11.5" text-anchor="middle" font-family="monospace">${a}</text>`;
     });
     regs.forEach((r, i) => {
-      svg += `<text x="${padL-10}" y="${padT + i*cellH + 30}" fill="#e6edf7" font-size="11.5" text-anchor="end" font-family="monospace">${r}</text>`;
+      svg += `<text x="${padL-10}" y="${padT + i*cellH + 30}" fill="#211a16" font-size="11.5" text-anchor="end" font-family="monospace">${r}</text>`;
       archs.forEach((a, j) => {
         const c = DATA.v2.regimes[r][a];
         const v = mode === "switches" ? c.mean_model_switches :
@@ -1614,7 +1614,7 @@ function renderPareto() {
                     fmtNum(v, 3);
         const x = padL + j * cellW + 4;
         const y = padT + i * cellH + 4;
-        svg += `<rect x="${x}" y="${y}" width="${cellW-8}" height="${cellH-8}" rx="6" fill="${col}" stroke="#24324d"/>`;
+        svg += `<rect x="${x}" y="${y}" width="${cellW-8}" height="${cellH-8}" rx="6" fill="${col}" stroke="#dccfba"/>`;
         svg += `<text x="${x + (cellW-8)/2}" y="${y + 27}" fill="#ffffff" font-size="12" font-weight="600" text-anchor="middle" font-family="monospace">${txt}</text>`;
       });
     });
@@ -2080,7 +2080,7 @@ function renderColoredDiffLines(lines) {
     } else {
       html += fileKeys.map(f =>
         `<div class="hunk-card"><div class="hunk-header"><b>${escHtml(f)}</b> <span style="color:var(--muted);font-size:0.8rem;">${escHtml(diffEntry.from_checkpoint_id)} &rarr; ${escHtml(diffEntry.to_checkpoint_id)}</span></div>` +
-        `<pre class="diff-pre">${renderColoredDiffLines(String(filesObj[f] || "").split("\n"))}</pre></div>`
+        `<pre class="diff-pre">${renderColoredDiffLines(String(filesObj[f] || "").split("\\n"))}</pre></div>`
       ).join("");
     }
     ckptDiffEl.innerHTML = html;

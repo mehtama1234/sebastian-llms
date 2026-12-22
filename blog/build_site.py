@@ -52,6 +52,11 @@ EXTRA_HTML: list[tuple[str, str]] = [
     ("deepseek-deeper.html", "DeepSeek deeper · training internals"),
 ]
 
+AUX_ASSETS: tuple[str, ...] = (
+    "harnessmm-recursive-efficiency-2610.32813.packet.json",
+    "programmable-latent-context-2612.15697.packet.json",
+)
+
 _LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
 _BOLD_RE = re.compile(r"\*\*([^*]+)\*\*")
 _CODE_RE = re.compile(r"`([^`]+)`")
@@ -61,15 +66,30 @@ def out_name(md_name: str) -> str:
     return "index.html" if md_name == "README.md" else md_name.replace(".md", ".html")
 
 
-# Sources are grouped topically (blog/llm-lab, blog/deepseek, safe-hpo); the rendered
-# site stays flat, so pages are referenced by basename everywhere and only the disk
-# read needs to know the subfolder.
+# Companion markdown docs linked from the whitepapers (rendered into site/ without cluttering nav)
+AUX_PAGES: list[tuple[str, str]] = [
+    ("architecture-review.md", "Safe-HPO Architecture Review & ADR"),
+    ("epoch3-north-star-edg-and-latent-context-review.md", "Epoch 3 North Star Synthesis"),
+    ("frontier-2026-hpo-hase-qd-review.md", "Frontier 2026 HPO/HASE/QD Review"),
+    ("01-coding-agents-mml.md", "MML Brief 01 · Coding Agents"),
+    ("02-model-architecture-mml.md", "MML Brief 02 · Model Architecture"),
+    ("03-inference-memory-mml.md", "MML Brief 03 · Inference & Memory"),
+    ("04-training-checkers-rlvr-mml.md", "MML Brief 04 · Training with Checkers"),
+    ("05-safety-evals-mml.md", "MML Brief 05 · Safety & Evals"),
+    ("06-human-sensemaking-mml.md", "MML Brief 06 · Human Sense-Making"),
+    ("07-finance-governance-mml.md", "MML Brief 07 · Finance Governance"),
+]
+
+# Sources are grouped topically (blog/llm-lab, blog/deepseek, safe-hpo, harness-design);
+# the rendered site stays flat, so pages are referenced by basename everywhere.
 _SRC_DIRS = (
     "",
     "llm-lab",
     "deepseek",
     "../topics/safe-hpo/results",
     "../topics/safe-hpo/docs",
+    "../topics/safe-hpo/docs/mml-packets",
+    "../topics/harness-design",
 )
 
 
@@ -81,7 +101,8 @@ def _src(name: str):
     return BLOG_DIR / name
 
 
-_NAME_MAP = {md: out_name(md) for md, _ in PAGES}
+_NAME_MAP = {md: out_name(md) for md, _ in (*PAGES, *AUX_PAGES)}
+_EXTRA_SET = {name for name, _ in EXTRA_HTML} | set(AUX_ASSETS)
 
 
 def render_inline(text: str) -> str:
@@ -99,7 +120,14 @@ def render_inline(text: str) -> str:
     def link(match: re.Match) -> str:
         label, href = match.group(1), match.group(2)
         if not href.startswith(("http://", "https://", "#")):
-            href = _NAME_MAP.get(href, href)
+            base_part, sep, frag = href.partition("#")
+            basename = Path(base_part).name
+            if base_part in _NAME_MAP:
+                href = _NAME_MAP[base_part] + (sep + frag if sep else "")
+            elif basename in _NAME_MAP:
+                href = _NAME_MAP[basename] + (sep + frag if sep else "")
+            elif basename in _EXTRA_SET:
+                href = basename + (sep + frag if sep else "")
         return f'<a href="{href}">{label}</a>'
 
     # `label`/`href` were escaped above; unescape the couple of entities links use.
@@ -277,7 +305,7 @@ def _navlinks(active: str) -> str:
 def build() -> None:
     SITE_DIR.mkdir(exist_ok=True)
     # Copy hand-authored rich HTML pages verbatim.
-    for name, _ in EXTRA_HTML:
+    for name in [n for n, _ in EXTRA_HTML] + list(AUX_ASSETS):
         src = _src(name)
         if src.exists():
             (SITE_DIR / name).write_text(src.read_text())
@@ -300,14 +328,29 @@ def build() -> None:
         else:
             next_html = "<span></span>"
         page = PAGE_TEMPLATE.format(
-            title=title if md != "README.md" else "Building an experiment lab for 2026 LLM papers",
+            title=title if md != "README.md" else "Unified Hub: Sovereign Agent OS (v1 → v7) & 2026 LLM Lab",
             navlinks=navlinks_for(md),
             body=body,
             prev=prev_html,
             next=next_html,
         )
         (SITE_DIR / out_name(md)).write_text(page)
-    print(f"built {len(PAGES)} pages into {SITE_DIR}")
+    aux_built = 0
+    for md, title in AUX_PAGES:
+        src = _src(md)
+        if not src.exists():
+            continue
+        body = markdown_to_html(src.read_text())
+        page = PAGE_TEMPLATE.format(
+            title=title,
+            navlinks=navlinks_for(md),
+            body=body,
+            prev='<a href="index.html">&larr; Back to Hub</a>',
+            next="<span></span>",
+        )
+        (SITE_DIR / out_name(md)).write_text(page)
+        aux_built += 1
+    print(f"built {len(PAGES)} primary + {aux_built} companion pages into {SITE_DIR}")
 
 
 def serve(port: int = 8000) -> None:
