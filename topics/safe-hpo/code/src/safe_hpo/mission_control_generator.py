@@ -1621,8 +1621,8 @@ _MISSION_CONTROL_HTML_TEMPLATE = """<!DOCTYPE html>
     position: sticky;
     top: 0;
     z-index: 30;
-    background: rgba(11, 16, 27, 0.96);
-    border-bottom: 1px solid var(--border);
+    background: rgba(244, 237, 225, 0.96);
+    border-bottom: 1.5px solid #211a16;
     padding: 12px 20px;
     display: flex;
     flex-wrap: wrap;
@@ -1632,8 +1632,9 @@ _MISSION_CONTROL_HTML_TEMPLATE = """<!DOCTYPE html>
   }
   .brand h1 {
     margin: 0;
-    font-size: 18px;
-    letter-spacing: 0.02em;
+    font-size: 20px;
+    font-family: Georgia, "Times New Roman", serif;
+    letter-spacing: 0.01em;
     color: var(--text);
   }
   .brand .sub {
@@ -1759,17 +1760,17 @@ _MISSION_CONTROL_HTML_TEMPLATE = """<!DOCTYPE html>
   }
   .atlas-node { cursor: pointer; }
   .atlas-node rect {
-    fill: #ece4d5;
-    stroke: #2c3f63;
-    stroke-width: 1.5;
-    rx: 10;
+    fill: #fbf8f2;
+    stroke: #211a16;
+    stroke-width: 1.3;
+    rx: 3;
     transition: stroke 0.15s ease, fill 0.15s ease;
   }
-  .atlas-node:hover rect { stroke: #9b4019; fill: #1b2a44; }
+  .atlas-node:hover rect { stroke: #9b4019; fill: #faeee8; }
   .atlas-node.selected rect {
     stroke: #9b4019;
-    stroke-width: 2.5;
-    fill: #1c2e4a;
+    stroke-width: 2.2;
+    fill: #faeee8;
   }
   .inspector {
     background: var(--panel-alt);
