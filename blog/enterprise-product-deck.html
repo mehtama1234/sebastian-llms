@@ -6,17 +6,17 @@
 <title>Sovereign Agent OS — Enterprise Product Deck (11 Slides)</title>
 <style>
   :root {
-    --bg: #0b101b;
-    --panel: #121a2a;
-    --panel-alt: #162136;
-    --border: #24324d;
-    --text: #e6edf7;
-    --muted: #93a6c2;
-    --accent: #38bdf8;
-    --emerald: #10b981;
-    --amber: #f59e0b;
-    --rose: #f43f5e;
-    --violet: #a78bfa;
+    --bg: #f4ede1;
+    --panel: #fbf8f2;
+    --panel-alt: #ece4d5;
+    --border: #dccfba;
+    --text: #211a16;
+    --muted: #5e5045;
+    --accent: #9b4019;
+    --emerald: #266541;
+    --amber: #9a5a14;
+    --rose: #a23026;
+    --violet: #6b4423;
     --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
@@ -42,7 +42,7 @@
     gap: 12px;
     padding: 12px 24px;
     border-bottom: 1px solid var(--border);
-    background: rgba(11, 16, 27, 0.94);
+    background: rgba(244, 237, 225, 0.96);
     position: sticky;
     top: 0;
     z-index: 20;
@@ -74,8 +74,8 @@
     gap: 6px;
   }
   .btn:hover { border-color: var(--accent); color: var(--accent); }
-  .btn.active { background: rgba(56, 189, 248, 0.16); border-color: var(--accent); color: var(--accent); }
-  .btn.emerald { background: rgba(16, 185, 129, 0.16); border-color: var(--emerald); color: var(--emerald); }
+  .btn.active { background: rgba(155, 64, 25, 0.11); border-color: var(--accent); color: var(--accent); }
+  .btn.emerald { background: rgba(38, 101, 65, 0.12); border-color: var(--emerald); color: var(--emerald); }
   .progress-track { height: 3px; background: var(--panel); width: 100%; }
   .progress-fill {
     height: 100%;
@@ -96,10 +96,10 @@
     max-width: 1080px;
     min-height: 560px;
     background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 16px;
+    border: 1.5px solid #211a16;
+    border-radius: 12px;
     padding: 34px 40px;
-    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+    box-shadow: 7px 7px 0 #dccfba;
     flex-direction: column;
     justify-content: space-between;
   }
@@ -109,9 +109,10 @@
     font-size: 11px;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--emerald);
+    color: var(--accent);
     margin-bottom: 8px;
   }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; }
   h1 { font-size: 35px; line-height: 1.15; margin: 0 0 14px; letter-spacing: -0.01em; }
   h2 { font-size: 26px; line-height: 1.2; margin: 0 0 10px; letter-spacing: -0.01em; }
   .lead { font-size: 16px; color: var(--muted); margin: 0 0 18px; max-width: 880px; }
@@ -157,17 +158,17 @@
     font-size: 11px;
     font-family: var(--mono);
     border: 1px solid var(--border);
-    background: rgba(56, 189, 248, 0.12);
+    background: rgba(155, 64, 25, 0.09);
     color: var(--accent);
     margin-right: 6px;
     margin-bottom: 6px;
   }
-  .pill.green { background: rgba(16, 185, 129, 0.14); color: var(--emerald); border-color: rgba(16, 185, 129, 0.4); }
-  .pill.rose { background: rgba(244, 63, 94, 0.14); color: var(--rose); border-color: rgba(244, 63, 94, 0.4); }
-  .pill.amber { background: rgba(245, 158, 11, 0.14); color: var(--amber); border-color: rgba(245, 158, 11, 0.4); }
-  .pill.violet { background: rgba(167, 139, 250, 0.14); color: var(--violet); border-color: rgba(167, 139, 250, 0.4); }
+  .pill.green { background: rgba(38, 101, 65, 0.11); color: var(--emerald); border-color: rgba(38, 101, 65, 0.40); }
+  .pill.rose { background: rgba(162, 48, 38, 0.11); color: var(--rose); border-color: rgba(162, 48, 38, 0.40); }
+  .pill.amber { background: rgba(154, 90, 20, 0.12); color: var(--amber); border-color: rgba(245, 158, 11, 0.4); }
+  .pill.violet { background: rgba(107, 68, 35, 0.12); color: var(--violet); border-color: rgba(167, 139, 250, 0.4); }
   .callout {
-    background: rgba(16, 185, 129, 0.08);
+    background: rgba(38, 101, 65, 0.08);
     border-left: 4px solid var(--emerald);
     border-radius: 0 10px 10px 0;
     padding: 11px 15px;
@@ -175,7 +176,7 @@
     color: var(--text);
     margin-top: 12px;
   }
-  .callout.accent { background: rgba(56, 189, 248, 0.08); border-left-color: var(--accent); }
+  .callout.accent { background: rgba(227, 185, 143, 0.24); border-left-color: var(--accent); }
   .callout.amber { background: rgba(245, 158, 11, 0.08); border-left-color: var(--amber); }
   table.data {
     width: 100%;
@@ -189,7 +190,7 @@
     text-align: left;
   }
   table.data th { color: var(--muted); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; }
-  table.data tr.winner td { background: rgba(16, 185, 129, 0.10); color: var(--text); font-weight: 600; }
+  table.data tr.winner td { background: rgba(38, 101, 65, 0.09); color: var(--text); font-weight: 600; }
   .mono { font-family: var(--mono); }
   .slide-footer {
     display: flex;
@@ -206,7 +207,7 @@
     display: none;
     margin-top: 10px;
     padding: 10px 14px;
-    background: #0d1424;
+    background: #ece4d5;
     border: 1px dashed var(--border);
     border-radius: 8px;
     font-size: 12.5px;
@@ -231,7 +232,7 @@
     font-size: 11px;
     cursor: pointer;
   }
-  .dot.active { background: var(--emerald); color: #08101c; border-color: var(--emerald); font-weight: 800; }
+  .dot.active { background: var(--emerald); color: #fbf8f2; border-color: var(--emerald); font-weight: 800; }
   /* Interactive ROI Calculator Styles */
   .roi-grid {
     display: grid;
@@ -256,7 +257,7 @@
   }
   .roi-control select {
     width: 100%;
-    background: #0d1424;
+    background: #ece4d5;
     color: var(--text);
     border: 1px solid var(--border);
     border-radius: 8px;
@@ -270,7 +271,7 @@
     gap: 10px;
   }
   .roi-kpi {
-    background: #0d1424;
+    background: #ece4d5;
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 12px 14px;
@@ -281,7 +282,7 @@
   .roi-kpi .val.amber { color: var(--amber); }
   .roi-kpi .sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
   .swim-mock {
-    background: #0d1424;
+    background: #ece4d5;
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 14px;
@@ -299,10 +300,10 @@
     margin-bottom: 8px;
   }
   .swim-row.folded { opacity: 0.65; border-style: dashed; }
-  .swim-row.highlight { border-color: var(--emerald); background: rgba(16, 185, 129, 0.10); }
+  .swim-row.highlight { border-color: var(--emerald); background: rgba(38, 101, 65, 0.09); }
   .swim-row.guard { border-color: var(--rose); background: rgba(244, 63, 94, 0.10); }
   .code-box {
-    background: #0d1424;
+    background: #ece4d5;
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 12px 14px;
@@ -314,7 +315,7 @@
   }
   @media print {
     @page { size: landscape; margin: 0.4in; }
-    html, body { background: #0b101b !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    html, body { background: #f4ede1 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .deck-topbar, .progress-track, .dot-nav { display: none !important; }
     .stage { display: block !important; padding: 0 !important; }
     .slide {

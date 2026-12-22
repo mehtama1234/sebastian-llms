@@ -1594,17 +1594,17 @@ _MISSION_CONTROL_HTML_TEMPLATE = """<!DOCTYPE html>
 <title>Sovereign Agent OS v6 — Bird's-Eye Mission Control</title>
 <style>
   :root {
-    --bg: #0b101b;
-    --panel: #121a2a;
-    --panel-alt: #162136;
-    --border: #24324d;
-    --text: #e6edf7;
-    --muted: #8ea1bd;
-    --accent: #38bdf8;
-    --emerald: #10b981;
-    --amber: #f59e0b;
-    --rose: #f43f5e;
-    --violet: #a78bfa;
+    --bg: #f4ede1;
+    --panel: #fbf8f2;
+    --panel-alt: #ece4d5;
+    --border: #dccfba;
+    --text: #211a16;
+    --muted: #5e5045;
+    --accent: #9b4019;
+    --emerald: #266541;
+    --amber: #9a5a14;
+    --rose: #a23026;
+    --violet: #6b4423;
     --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
@@ -1659,7 +1659,7 @@ _MISSION_CONTROL_HTML_TEMPLATE = """<!DOCTYPE html>
   }
   .zoom-btn:hover { color: var(--text); border-color: var(--accent); }
   .zoom-btn.active {
-    background: rgba(56, 189, 248, 0.16);
+    background: rgba(155, 64, 25, 0.11);
     color: var(--accent);
     border-color: var(--accent);
   }
@@ -1734,7 +1734,7 @@ _MISSION_CONTROL_HTML_TEMPLATE = """<!DOCTYPE html>
     .atlas-grid { grid-template-columns: 1fr; }
   }
   .svg-wrap {
-    background: #0d1424;
+    background: #ece4d5;
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 10px;
@@ -1748,7 +1748,7 @@ _MISSION_CONTROL_HTML_TEMPLATE = """<!DOCTYPE html>
   }
   .flow-edge {
     fill: none;
-    stroke: #38bdf8;
+    stroke: #9b4019;
     stroke-width: 2;
     stroke-dasharray: 6 5;
     opacity: 0.72;
@@ -1759,15 +1759,15 @@ _MISSION_CONTROL_HTML_TEMPLATE = """<!DOCTYPE html>
   }
   .atlas-node { cursor: pointer; }
   .atlas-node rect {
-    fill: #162136;
+    fill: #ece4d5;
     stroke: #2c3f63;
     stroke-width: 1.5;
     rx: 10;
     transition: stroke 0.15s ease, fill 0.15s ease;
   }
-  .atlas-node:hover rect { stroke: #38bdf8; fill: #1b2a44; }
+  .atlas-node:hover rect { stroke: #9b4019; fill: #1b2a44; }
   .atlas-node.selected rect {
-    stroke: #38bdf8;
+    stroke: #9b4019;
     stroke-width: 2.5;
     fill: #1c2e4a;
   }
@@ -1849,7 +1849,7 @@ _MISSION_CONTROL_HTML_TEMPLATE = """<!DOCTYPE html>
     cursor: pointer;
   }
   .toggle-btn.active {
-    background: rgba(16, 185, 129, 0.16);
+    background: rgba(38, 101, 65, 0.12);
     color: var(--emerald);
     border-color: var(--emerald);
   }
@@ -1870,8 +1870,8 @@ _MISSION_CONTROL_HTML_TEMPLATE = """<!DOCTYPE html>
     padding: 9px 12px;
   }
   .swim-node.kind-ROUTINE_NOISE_PILL {
-    border-left-color: #475569;
-    background: rgba(22, 33, 54, 0.55);
+    border-left-color: #8a7968;
+    background: rgba(236, 228, 213, 0.72);
     color: var(--muted);
   }
   .swim-node.kind-FIREWALL_BLOCK { border-left-color: var(--rose); }
@@ -1882,7 +1882,7 @@ _MISSION_CONTROL_HTML_TEMPLATE = """<!DOCTYPE html>
   .swim-node.kind-VERIFIER_PASS { border-left-color: var(--emerald); }
   .swim-node.kind-CALLBACK_OMITTED {
     border-left-color: var(--emerald);
-    background: rgba(16, 185, 129, 0.08);
+    background: rgba(38, 101, 65, 0.08);
   }
   .swim-kind {
     font-family: var(--mono);
@@ -1928,7 +1928,7 @@ _MISSION_CONTROL_HTML_TEMPLATE = """<!DOCTYPE html>
   .blast-svg {
     width: 100%;
     height: 118px;
-    background: #0d1424;
+    background: #ece4d5;
     border: 1px solid var(--border);
     border-radius: 8px;
   }
@@ -1972,8 +1972,8 @@ _MISSION_CONTROL_HTML_TEMPLATE = """<!DOCTYPE html>
     padding: 4px;
   }
   .winner-banner {
-    background: rgba(16, 185, 129, 0.12);
-    border: 1px solid rgba(16, 185, 129, 0.45);
+    background: rgba(38, 101, 65, 0.10);
+    border: 1px solid rgba(38, 101, 65, 0.42);
     border-radius: 9px;
     padding: 10px 12px;
     margin-bottom: 10px;
@@ -2248,9 +2248,9 @@ const MISSION_DATA = __MISSION_CONTROL_PAYLOAD_JSON__;
   }
 
   function healthColor(h) {
-    if (h === "green") return "#10b981";
-    if (h === "red") return "#f43f5e";
-    return "#f59e0b";
+    if (h === "green") return "#266541";
+    if (h === "red") return "#a23026";
+    return "#9a5a14";
   }
 
   /* 1. Provenance Strip */
@@ -2358,8 +2358,14 @@ const MISSION_DATA = __MISSION_CONTROL_PAYLOAD_JSON__;
     ];
 
     var defs =
-      '<defs><marker id="arrow-flow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">' +
-      '<path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"></path></marker></defs>';
+      '<defs>' +
+        '<pattern id="s2s-hatch" width="8" height="8" patternUnits="userSpaceOnUse">' +
+          '<path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="#9b4019" stroke-opacity="0.18" stroke-width="1"></path>' +
+        '</pattern>' +
+        '<marker id="arrow-flow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">' +
+          '<path d="M 0 1 L 10 5 L 0 9 z" fill="#9b4019"></path>' +
+        '</marker>' +
+      '</defs>';
 
     var edgePaths = edges.map(function (pair) {
       var a = byId[pair[0]];
@@ -2391,15 +2397,28 @@ const MISSION_DATA = __MISSION_CONTROL_PAYLOAD_JSON__;
     }).join("");
 
     var nodeEls = nodes.map(function (n) {
-      var sel = n.id === selectedNodeId ? " selected" : "";
+      var isSel = n.id === selectedNodeId;
+      var sel = isSel ? " selected" : "";
       var col = healthColor(n.health);
+      var dx = 7, dy = 7;
+      var sideRight = nodeW + ",0 " + (nodeW + dx) + "," + dy + " " + (nodeW + dx) + "," + (nodeH + dy) + " " + nodeW + "," + nodeH;
+      var sideBot = "0," + nodeH + " " + nodeW + "," + nodeH + " " + (nodeW + dx) + "," + (nodeH + dy) + " " + dx + "," + (nodeH + dy);
+      var fillTop = isSel ? "#faeee8" : "#fbf8f2";
+      var fillRight = isSel ? "#e3b98f" : "#dccfba";
+      var fillBot = isSel ? "#d4a373" : "#ece4d5";
+      var strokeCol = isSel ? "#9b4019" : "#211a16";
+      var strokeW = isSel ? "1.9" : "1.2";
+      var hatchOverlay = isSel ? '<rect width="' + nodeW + '" height="' + nodeH + '" fill="url(#s2s-hatch)" pointer-events="none"></rect>' : "";
       return (
         '<g class="atlas-node' + sel + '" data-node-id="' + esc(n.id) + '" transform="translate(' + n.x + "," + n.y + ')">' +
-          '<rect width="' + nodeW + '" height="' + nodeH + '"></rect>' +
+          '<polygon points="' + sideBot + '" fill="' + fillBot + '" stroke="' + strokeCol + '" stroke-width="1"></polygon>' +
+          '<polygon points="' + sideRight + '" fill="' + fillRight + '" stroke="' + strokeCol + '" stroke-width="1"></polygon>' +
+          '<rect width="' + nodeW + '" height="' + nodeH + '" fill="' + fillTop + '" stroke="' + strokeCol + '" stroke-width="' + strokeW + '"></rect>' +
+          hatchOverlay +
           '<circle cx="14" cy="18" r="5" fill="' + col + '"></circle>' +
-          '<text x="26" y="22" fill="#e6edf7" font-size="12" font-weight="700">' + esc(n.step + ". " + n.short_label) + "</text>" +
-          '<text x="12" y="42" fill="#38bdf8" font-size="10.5" font-family="monospace">' + esc(n.kpi_pill) + "</text>" +
-          '<text x="12" y="60" fill="#8ea1bd" font-size="10">' + esc(n.version_tag) + "</text>" +
+          '<text x="26" y="22" fill="#211a16" font-size="12" font-weight="700">' + esc(n.step + ". " + n.short_label) + "</text>" +
+          '<text x="12" y="42" fill="#9b4019" font-size="10.5" font-family="monospace">' + esc(n.kpi_pill) + "</text>" +
+          '<text x="12" y="60" fill="#5e5045" font-size="10">' + esc(n.version_tag) + "</text>" +
         "</g>"
       );
     }).join("");
@@ -2505,24 +2524,24 @@ const MISSION_DATA = __MISSION_CONTROL_PAYLOAD_JSON__;
     var cross = (br && br.cross_repo_consumers) || [];
     var tests = (br && br.impacted_tests) || [];
     var parts = [
-      '<line x1="110" y1="36" x2="185" y2="54" stroke="#38bdf8" stroke-width="1.4" opacity="0.7"></line>',
-      '<line x1="315" y1="54" x2="385" y2="30" stroke="#a78bfa" stroke-width="1.4" opacity="0.7"></line>',
-      '<line x1="315" y1="54" x2="385" y2="76" stroke="#f59e0b" stroke-width="1.4" opacity="0.7"></line>',
-      '<line x1="250" y1="74" x2="250" y2="94" stroke="#10b981" stroke-width="1.4" opacity="0.7"></line>',
-      '<rect x="10" y="18" width="104" height="36" rx="6" fill="#162136" stroke="#38bdf8"></rect>',
-      '<text x="62" y="34" text-anchor="middle" fill="#8ea1bd" font-size="9">Callers</text>',
-      '<text x="62" y="47" text-anchor="middle" fill="#e6edf7" font-size="11" font-weight="700">' + callers.length + "</text>",
-      '<rect x="180" y="34" width="140" height="40" rx="8" fill="#1e2f4d" stroke="#f43f5e" stroke-width="1.5"></rect>',
-      '<text x="250" y="51" text-anchor="middle" fill="#e6edf7" font-size="10" font-weight="700">' + sym.slice(0, 20) + "</text>",
-      '<text x="250" y="65" text-anchor="middle" fill="#f59e0b" font-size="9">fan-out: ' + esc((br && br.fan_out) || 0) + "</text>",
-      '<rect x="382" y="12" width="108" height="34" rx="6" fill="#162136" stroke="#a78bfa"></rect>',
-      '<text x="436" y="27" text-anchor="middle" fill="#8ea1bd" font-size="9">Callees</text>',
-      '<text x="436" y="39" text-anchor="middle" fill="#e6edf7" font-size="11" font-weight="700">' + callees.length + "</text>",
-      '<rect x="382" y="58" width="108" height="34" rx="6" fill="#162136" stroke="#f59e0b"></rect>',
-      '<text x="436" y="73" text-anchor="middle" fill="#8ea1bd" font-size="9">Cross-Repo</text>',
-      '<text x="436" y="85" text-anchor="middle" fill="#e6edf7" font-size="11" font-weight="700">' + cross.length + "</text>",
-      '<rect x="175" y="92" width="150" height="22" rx="5" fill="#102922" stroke="#10b981"></rect>',
-      '<text x="250" y="107" text-anchor="middle" fill="#10b981" font-size="10" font-weight="700">Impacted Tests: ' + tests.length + "</text>"
+      '<line x1="110" y1="36" x2="185" y2="54" stroke="#9b4019" stroke-width="1.4" opacity="0.7"></line>',
+      '<line x1="315" y1="54" x2="385" y2="30" stroke="#6b4423" stroke-width="1.4" opacity="0.7"></line>',
+      '<line x1="315" y1="54" x2="385" y2="76" stroke="#9a5a14" stroke-width="1.4" opacity="0.7"></line>',
+      '<line x1="250" y1="74" x2="250" y2="94" stroke="#266541" stroke-width="1.4" opacity="0.7"></line>',
+      '<rect x="10" y="18" width="104" height="36" rx="6" fill="#ece4d5" stroke="#9b4019"></rect>',
+      '<text x="62" y="34" text-anchor="middle" fill="#5e5045" font-size="9">Callers</text>',
+      '<text x="62" y="47" text-anchor="middle" fill="#211a16" font-size="11" font-weight="700">' + callers.length + "</text>",
+      '<rect x="180" y="34" width="140" height="40" rx="8" fill="#1e2f4d" stroke="#a23026" stroke-width="1.5"></rect>',
+      '<text x="250" y="51" text-anchor="middle" fill="#211a16" font-size="10" font-weight="700">' + sym.slice(0, 20) + "</text>",
+      '<text x="250" y="65" text-anchor="middle" fill="#9a5a14" font-size="9">fan-out: ' + esc((br && br.fan_out) || 0) + "</text>",
+      '<rect x="382" y="12" width="108" height="34" rx="6" fill="#ece4d5" stroke="#6b4423"></rect>',
+      '<text x="436" y="27" text-anchor="middle" fill="#5e5045" font-size="9">Callees</text>',
+      '<text x="436" y="39" text-anchor="middle" fill="#211a16" font-size="11" font-weight="700">' + callees.length + "</text>",
+      '<rect x="382" y="58" width="108" height="34" rx="6" fill="#ece4d5" stroke="#9a5a14"></rect>',
+      '<text x="436" y="73" text-anchor="middle" fill="#5e5045" font-size="9">Cross-Repo</text>',
+      '<text x="436" y="85" text-anchor="middle" fill="#211a16" font-size="11" font-weight="700">' + cross.length + "</text>",
+      '<rect x="175" y="92" width="150" height="22" rx="5" fill="#102922" stroke="#266541"></rect>',
+      '<text x="250" y="107" text-anchor="middle" fill="#266541" font-size="10" font-weight="700">Impacted Tests: ' + tests.length + "</text>"
     ];
     return '<svg class="blast-svg" viewBox="0 0 500 120" role="img" aria-label="Blast radius for ' + sym + '">' + parts.join("") + "</svg>";
   }

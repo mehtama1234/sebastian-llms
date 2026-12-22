@@ -1,15 +1,15 @@
 :root {
-  --bg: #0b101b;
-  --panel: #121a2a;
-  --panel-alt: #162136;
-  --border: #24324d;
-  --text: #e6edf7;
-  --muted: #93a6c2;
-  --accent: #38bdf8;
-  --emerald: #10b981;
-  --amber: #f59e0b;
-  --rose: #f43f5e;
-  --violet: #a78bfa;
+  --bg: #f4ede1;
+  --panel: #fbf8f2;
+  --panel-alt: #ece4d5;
+  --border: #dccfba;
+  --text: #211a16;
+  --muted: #5e5045;
+  --accent: #9b4019;
+  --emerald: #266541;
+  --amber: #9a5a14;
+  --rose: #a23026;
+  --violet: #6b4423;
   --radius: 12px;
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
@@ -97,32 +97,32 @@ body {
 }
 
 .pill-emerald {
-  border-color: rgba(16, 185, 129, 0.45);
-  background: rgba(16, 185, 129, 0.12);
-  color: #6ee7b7;
+  border-color: rgba(38, 101, 65, 0.42);
+  background: rgba(38, 101, 65, 0.10);
+  color: #266541;
 }
 
 .pill-rose {
-  border-color: rgba(244, 63, 94, 0.45);
-  background: rgba(244, 63, 94, 0.14);
-  color: #fda4af;
+  border-color: rgba(162, 48, 38, 0.42);
+  background: rgba(162, 48, 38, 0.11);
+  color: #a23026;
 }
 
 .pill-amber {
-  border-color: rgba(245, 158, 11, 0.45);
-  background: rgba(245, 158, 11, 0.14);
-  color: #fcd34d;
+  border-color: rgba(154, 90, 20, 0.42);
+  background: rgba(154, 90, 20, 0.12);
+  color: #9a5a14;
 }
 
 .pill-accent {
-  border-color: rgba(56, 189, 248, 0.45);
-  background: rgba(56, 189, 248, 0.14);
-  color: #7dd3fc;
+  border-color: rgba(155, 64, 25, 0.42);
+  background: rgba(155, 64, 25, 0.10);
+  color: #9b4019;
 }
 
 .pill-violet {
   border-color: rgba(167, 139, 250, 0.45);
-  background: rgba(167, 139, 250, 0.14);
+  background: rgba(107, 68, 35, 0.12);
   color: #ddd6fe;
 }
 
@@ -314,7 +314,7 @@ select {
 .btn-rose {
   background: rgba(244, 63, 94, 0.18);
   border-color: rgba(244, 63, 94, 0.5);
-  color: #fda4af;
+  color: #a23026;
 }
 
 .btn-secondary {
@@ -421,7 +421,7 @@ select {
 
 .swimlane-node.kind-CALLBACK_OMITTED {
   border-left-color: var(--emerald);
-  background: rgba(16, 185, 129, 0.08);
+  background: rgba(38, 101, 65, 0.08);
 }
 
 .swimlane-node.kind-FIREWALL_BLOCK {
@@ -562,13 +562,13 @@ select {
 }
 
 .diff-add {
-  background: rgba(16, 185, 129, 0.16);
-  color: #6ee7b7;
+  background: rgba(38, 101, 65, 0.12);
+  color: #266541;
 }
 
 .diff-del {
   background: rgba(244, 63, 94, 0.16);
-  color: #fda4af;
+  color: #a23026;
 }
 
 .diff-ctx {
@@ -668,15 +668,15 @@ select {
   border-radius: 8px;
   margin-bottom: 12px;
   font-size: 0.85rem;
-  border: 1px solid rgba(16, 185, 129, 0.45);
-  background: rgba(16, 185, 129, 0.12);
-  color: #6ee7b7;
+  border: 1px solid rgba(38, 101, 65, 0.42);
+  background: rgba(38, 101, 65, 0.10);
+  color: #266541;
 }
 
 .banner.error {
   border-color: rgba(244, 63, 94, 0.5);
-  background: rgba(244, 63, 94, 0.14);
-  color: #fda4af;
+  background: rgba(162, 48, 38, 0.11);
+  color: #a23026;
 }
 
 .hidden {
