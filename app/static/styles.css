@@ -5,11 +5,11 @@
   --border: #dccfba;
   --text: #211a16;
   --muted: #5e5045;
-  --accent: #9b4019;
-  --emerald: #266541;
-  --amber: #9a5a14;
-  --rose: #a23026;
-  --violet: #6b4423;
+  --accent: #7a4b2a;
+  --emerald: #3a2e26;
+  --amber: #8c5d33;
+  --rose: #7a4b2a;
+  --violet: #5e432c;
   --radius: 12px;
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
@@ -17,6 +17,7 @@
 
 * {
   box-sizing: border-box;
+  accent-color: #3a2e26;
 }
 
 body {
@@ -97,27 +98,27 @@ body {
 }
 
 .pill-emerald {
-  border-color: rgba(38, 101, 65, 0.42);
-  background: rgba(38, 101, 65, 0.10);
-  color: #266541;
+  border-color: rgba(58, 46, 38, 0.40);
+  background: rgba(58, 46, 38, 0.08);
+  color: #3a2e26;
 }
 
 .pill-rose {
-  border-color: rgba(162, 48, 38, 0.42);
-  background: rgba(162, 48, 38, 0.11);
-  color: #a23026;
+  border-color: rgba(122, 75, 42, 0.45);
+  background: rgba(122, 75, 42, 0.12);
+  color: #7a4b2a;
 }
 
 .pill-amber {
-  border-color: rgba(154, 90, 20, 0.42);
-  background: rgba(154, 90, 20, 0.12);
-  color: #9a5a14;
+  border-color: rgba(140, 93, 51, 0.42);
+  background: rgba(140, 93, 51, 0.12);
+  color: #8c5d33;
 }
 
 .pill-accent {
-  border-color: rgba(155, 64, 25, 0.42);
-  background: rgba(155, 64, 25, 0.10);
-  color: #9b4019;
+  border-color: rgba(122, 75, 42, 0.42);
+  background: rgba(122, 75, 42, 0.10);
+  color: #7a4b2a;
 }
 
 .pill-violet {
@@ -314,7 +315,7 @@ select {
 .btn-rose {
   background: rgba(244, 63, 94, 0.18);
   border-color: rgba(244, 63, 94, 0.5);
-  color: #a23026;
+  color: #7a4b2a;
 }
 
 .btn-secondary {
@@ -421,7 +422,7 @@ select {
 
 .swimlane-node.kind-CALLBACK_OMITTED {
   border-left-color: var(--emerald);
-  background: rgba(38, 101, 65, 0.08);
+  background: rgba(58, 46, 38, 0.07);
 }
 
 .swimlane-node.kind-FIREWALL_BLOCK {
@@ -562,13 +563,13 @@ select {
 }
 
 .diff-add {
-  background: rgba(38, 101, 65, 0.12);
-  color: #266541;
+  background: rgba(58, 46, 38, 0.10);
+  color: #3a2e26;
 }
 
 .diff-del {
   background: rgba(244, 63, 94, 0.16);
-  color: #a23026;
+  color: #7a4b2a;
 }
 
 .diff-ctx {
@@ -668,15 +669,15 @@ select {
   border-radius: 8px;
   margin-bottom: 12px;
   font-size: 0.85rem;
-  border: 1px solid rgba(38, 101, 65, 0.42);
-  background: rgba(38, 101, 65, 0.10);
-  color: #266541;
+  border: 1px solid rgba(58, 46, 38, 0.40);
+  background: rgba(58, 46, 38, 0.08);
+  color: #3a2e26;
 }
 
 .banner.error {
   border-color: rgba(244, 63, 94, 0.5);
-  background: rgba(162, 48, 38, 0.11);
-  color: #a23026;
+  background: rgba(122, 75, 42, 0.12);
+  color: #7a4b2a;
 }
 
 .hidden {

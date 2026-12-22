@@ -12,15 +12,15 @@
     --border: #dccfba;
     --text: #211a16;
     --muted: #5e5045;
-    --accent: #9b4019;
-    --emerald: #266541;
-    --amber: #9a5a14;
-    --rose: #a23026;
-    --violet: #6b4423;
+    --accent: #7a4b2a;
+    --emerald: #3a2e26;
+    --amber: #8c5d33;
+    --rose: #7a4b2a;
+    --violet: #5e432c;
     --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; accent-color: #3a2e26; }
   html, body {
     margin: 0;
     padding: 0;
@@ -74,8 +74,8 @@
     gap: 6px;
   }
   .btn:hover { border-color: var(--accent); color: var(--accent); }
-  .btn.active { background: rgba(155, 64, 25, 0.11); border-color: var(--accent); color: var(--accent); }
-  .btn.emerald { background: rgba(38, 101, 65, 0.12); border-color: var(--emerald); color: var(--emerald); }
+  .btn.active { background: rgba(122, 75, 42, 0.11); border-color: var(--accent); color: var(--accent); }
+  .btn.emerald { background: rgba(58, 46, 38, 0.10); border-color: var(--emerald); color: var(--emerald); }
   .progress-track { height: 3px; background: var(--panel); width: 100%; }
   .progress-fill {
     height: 100%;
@@ -158,17 +158,17 @@
     font-size: 11px;
     font-family: var(--mono);
     border: 1px solid var(--border);
-    background: rgba(155, 64, 25, 0.09);
+    background: rgba(122, 75, 42, 0.09);
     color: var(--accent);
     margin-right: 6px;
     margin-bottom: 6px;
   }
-  .pill.green { background: rgba(38, 101, 65, 0.11); color: var(--emerald); border-color: rgba(38, 101, 65, 0.40); }
-  .pill.rose { background: rgba(162, 48, 38, 0.11); color: var(--rose); border-color: rgba(162, 48, 38, 0.40); }
-  .pill.amber { background: rgba(154, 90, 20, 0.12); color: var(--amber); border-color: rgba(245, 158, 11, 0.4); }
+  .pill.green { background: rgba(58, 46, 38, 0.09); color: var(--emerald); border-color: rgba(58, 46, 38, 0.40); }
+  .pill.rose { background: rgba(122, 75, 42, 0.12); color: var(--rose); border-color: rgba(122, 75, 42, 0.42); }
+  .pill.amber { background: rgba(140, 93, 51, 0.12); color: var(--amber); border-color: rgba(245, 158, 11, 0.4); }
   .pill.violet { background: rgba(107, 68, 35, 0.12); color: var(--violet); border-color: rgba(167, 139, 250, 0.4); }
   .callout {
-    background: rgba(38, 101, 65, 0.08);
+    background: rgba(58, 46, 38, 0.07);
     border-left: 4px solid var(--emerald);
     border-radius: 0 10px 10px 0;
     padding: 11px 15px;
@@ -177,7 +177,7 @@
     margin-top: 12px;
   }
   .callout.accent { background: rgba(227, 185, 143, 0.24); border-left-color: var(--accent); }
-  .callout.amber { background: rgba(245, 158, 11, 0.08); border-left-color: var(--amber); }
+  .callout.amber { background: rgba(227, 185, 143, 0.25); border-left-color: var(--amber); }
   table.data {
     width: 100%;
     border-collapse: collapse;
@@ -190,7 +190,7 @@
     text-align: left;
   }
   table.data th { color: var(--muted); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; }
-  table.data tr.winner td { background: rgba(38, 101, 65, 0.09); color: var(--text); font-weight: 600; }
+  table.data tr.winner td { background: rgba(58, 46, 38, 0.08); color: var(--text); font-weight: 600; }
   .mono { font-family: var(--mono); }
   .slide-footer {
     display: flex;
@@ -300,7 +300,7 @@
     margin-bottom: 8px;
   }
   .swim-row.folded { opacity: 0.65; border-style: dashed; }
-  .swim-row.highlight { border-color: var(--emerald); background: rgba(38, 101, 65, 0.09); }
+  .swim-row.highlight { border-color: var(--emerald); background: rgba(58, 46, 38, 0.08); }
   .swim-row.guard { border-color: var(--rose); background: rgba(244, 63, 94, 0.10); }
   .code-box {
     background: #ece4d5;

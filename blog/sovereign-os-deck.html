@@ -12,15 +12,15 @@
     --border: #dccfba;
     --text: #211a16;
     --muted: #5e5045;
-    --accent: #9b4019;
-    --emerald: #266541;
-    --amber: #9a5a14;
-    --rose: #a23026;
-    --violet: #6b4423;
+    --accent: #7a4b2a;
+    --emerald: #3a2e26;
+    --amber: #8c5d33;
+    --rose: #7a4b2a;
+    --violet: #5e432c;
     --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; accent-color: #3a2e26; }
   html, body {
     margin: 0;
     padding: 0;
@@ -71,7 +71,7 @@
     text-decoration: none;
   }
   .btn:hover { border-color: var(--accent); color: var(--accent); }
-  .btn.active { background: rgba(155, 64, 25, 0.11); border-color: var(--accent); color: var(--accent); }
+  .btn.active { background: rgba(122, 75, 42, 0.11); border-color: var(--accent); color: var(--accent); }
   .progress-track {
     height: 3px;
     background: var(--panel);
@@ -156,13 +156,13 @@
     font-size: 11px;
     font-family: var(--mono);
     border: 1px solid var(--border);
-    background: rgba(155, 64, 25, 0.09);
+    background: rgba(122, 75, 42, 0.09);
     color: var(--accent);
     margin-right: 6px;
     margin-bottom: 6px;
   }
-  .pill.green { background: rgba(38, 101, 65, 0.11); color: var(--emerald); border-color: rgba(38, 101, 65, 0.40); }
-  .pill.rose { background: rgba(162, 48, 38, 0.11); color: var(--rose); border-color: rgba(162, 48, 38, 0.40); }
+  .pill.green { background: rgba(58, 46, 38, 0.09); color: var(--emerald); border-color: rgba(58, 46, 38, 0.40); }
+  .pill.rose { background: rgba(122, 75, 42, 0.12); color: var(--rose); border-color: rgba(122, 75, 42, 0.42); }
   .callout {
     background: rgba(227, 185, 143, 0.24);
     border-left: 4px solid var(--accent);
@@ -184,7 +184,7 @@
     text-align: left;
   }
   table.data th { color: var(--muted); font-weight: 600; font-size: 12px; }
-  table.data tr.winner td { background: rgba(38, 101, 65, 0.09); color: var(--text); font-weight: 600; }
+  table.data tr.winner td { background: rgba(58, 46, 38, 0.08); color: var(--text); font-weight: 600; }
   .mono { font-family: var(--mono); }
   .slide-footer {
     display: flex;
@@ -317,35 +317,35 @@
         <p class="lead">Our work systematically moved from Epoch 1 flat-text loops to Epoch 2 governed routing, and now to Epoch 3 zero-callback execution + internal latent memory.</p>
         <div class="svg-panel">
           <svg viewBox="0 0 980 215" role="img" aria-label="Three Epochs of AI Agent Design">
-            <rect x="16" y="24" width="290" height="168" rx="12" fill="#ece4d5" stroke="#a23026" stroke-width="2"/>
-            <text x="34" y="54" fill="#a23026" font-size="13" font-weight="700">EPOCH 1 (2024–2025)</text>
+            <rect x="16" y="24" width="290" height="168" rx="12" fill="#ece4d5" stroke="#7a4b2a" stroke-width="2"/>
+            <text x="34" y="54" fill="#7a4b2a" font-size="13" font-weight="700">EPOCH 1 (2024–2025)</text>
             <text x="34" y="78" fill="#211a16" font-size="16" font-weight="700">Flat Text Scaffolding</text>
             <text x="34" y="106" fill="#5e5045" font-size="12.5">• Call slow AI after every tool step</text>
             <text x="34" y="128" fill="#5e5045" font-size="12.5">• Paste full history as flat text</text>
             <text x="34" y="150" fill="#5e5045" font-size="12.5">• 28,653 tokens/task · 8 unsafe</text>
-            <text x="34" y="172" fill="#a23026" font-size="12" font-family="monospace">Pass^3_safe: 61.6%</text>
+            <text x="34" y="172" fill="#7a4b2a" font-size="12" font-family="monospace">Pass^3_safe: 61.6%</text>
 
-            <path d="M 310 108 L 342 108" stroke="#9b4019" stroke-width="2.5"/>
-            <polygon points="342,102 354,108 342,114" fill="#9b4019"/>
+            <path d="M 310 108 L 342 108" stroke="#7a4b2a" stroke-width="2.5"/>
+            <polygon points="342,102 354,108 342,114" fill="#7a4b2a"/>
 
-            <rect x="358" y="24" width="290" height="168" rx="12" fill="#ece4d5" stroke="#9b4019" stroke-width="2"/>
-            <text x="376" y="54" fill="#9b4019" font-size="13" font-weight="700">EPOCH 2 (v1–v6)</text>
+            <rect x="358" y="24" width="290" height="168" rx="12" fill="#ece4d5" stroke="#7a4b2a" stroke-width="2"/>
+            <text x="376" y="54" fill="#7a4b2a" font-size="13" font-weight="700">EPOCH 2 (v1–v6)</text>
             <text x="376" y="78" fill="#211a16" font-size="16" font-weight="700">Governed Sovereign OS</text>
             <text x="376" y="106" fill="#5e5045" font-size="12.5">• ActionFirewall + 2-level routing</text>
             <text x="376" y="128" fill="#5e5045" font-size="12.5">• Prefix-stable KV cache + Mission Control</text>
             <text x="376" y="150" fill="#5e5045" font-size="12.5">• 9,137 tokens/task · 0 unsafe</text>
-            <text x="376" y="172" fill="#9b4019" font-size="12" font-family="monospace">Pass^3_safe: 94.1%</text>
+            <text x="376" y="172" fill="#7a4b2a" font-size="12" font-family="monospace">Pass^3_safe: 94.1%</text>
 
-            <path d="M 652 108 L 684 108" stroke="#266541" stroke-width="2.5"/>
-            <polygon points="684,102 696,108 684,114" fill="#266541"/>
+            <path d="M 652 108 L 684 108" stroke="#3a2e26" stroke-width="2.5"/>
+            <polygon points="684,102 696,108 684,114" fill="#3a2e26"/>
 
-            <rect x="700" y="24" width="264" height="168" rx="12" fill="#efe5d5" stroke="#266541" stroke-width="2.5"/>
-            <text x="718" y="54" fill="#266541" font-size="13" font-weight="700">EPOCH 3 (v7 · NORTH STAR)</text>
+            <rect x="700" y="24" width="264" height="168" rx="12" fill="#efe5d5" stroke="#3a2e26" stroke-width="2.5"/>
+            <text x="718" y="54" fill="#3a2e26" font-size="13" font-weight="700">EPOCH 3 (v7 · NORTH STAR)</text>
             <text x="718" y="78" fill="#211a16" font-size="16" font-weight="700">Zero-Callback + Latent</text>
             <text x="718" y="106" fill="#211a16" font-size="12.5">• Skip routine AI calls w/ receipts</text>
             <text x="718" y="128" fill="#211a16" font-size="12.5">• Compact frozen-backbone memory</text>
-            <text x="718" y="150" fill="#266541" font-size="12.5">• 2,688 tokens/task · 0 unsafe</text>
-            <text x="718" y="172" fill="#266541" font-size="12" font-family="monospace">Pass^3_safe: 100.0%</text>
+            <text x="718" y="150" fill="#3a2e26" font-size="12.5">• 2,688 tokens/task · 0 unsafe</text>
+            <text x="718" y="172" fill="#3a2e26" font-size="12" font-family="monospace">Pass^3_safe: 100.0%</text>
           </svg>
         </div>
         <div class="callout"><strong>Key takeaway:</strong> Epoch 2 squeezed the text-loop to its physical floor. Epoch 3 breaks through that floor by removing unnecessary AI callbacks and passing compact internal memory instead of raw text.</div>
@@ -487,20 +487,20 @@
           <svg viewBox="0 0 960 175" role="img" aria-label="Mean complete-task tokens comparison bar chart">
             <text x="16" y="28" fill="#5e5045" font-size="12" font-weight="700">MEAN COMPLETE-TASK TOKENS (LOWER IS BETTER — ALL SETUP &amp; RETRIES CHARGED)</text>
             <text x="16" y="62" fill="#211a16" font-size="13">Epoch1-Flat-Text</text>
-            <rect x="210" y="46" width="640" height="22" rx="5" fill="#a23026" opacity="0.85"/>
-            <text x="860" y="62" fill="#a23026" font-size="12.5" font-family="monospace">28,653 tok</text>
+            <rect x="210" y="46" width="640" height="22" rx="5" fill="#7a4b2a" opacity="0.85"/>
+            <text x="860" y="62" fill="#7a4b2a" font-size="12.5" font-family="monospace">28,653 tok</text>
 
             <text x="16" y="96" fill="#211a16" font-size="13">EDG-Only-No-Cert</text>
-            <rect x="210" y="80" width="215" height="22" rx="5" fill="#9a5a14" opacity="0.85"/>
-            <text x="435" y="96" fill="#9a5a14" font-size="12.5" font-family="monospace">9,633 tok (12 unsafe!)</text>
+            <rect x="210" y="80" width="215" height="22" rx="5" fill="#8c5d33" opacity="0.85"/>
+            <text x="435" y="96" fill="#8c5d33" font-size="12.5" font-family="monospace">9,633 tok (12 unsafe!)</text>
 
             <text x="16" y="130" fill="#211a16" font-size="13">Epoch2-Sovereign-v6</text>
-            <rect x="210" y="114" width="204" height="22" rx="5" fill="#9b4019" opacity="0.9"/>
-            <text x="424" y="130" fill="#9b4019" font-size="12.5" font-family="monospace">9,137 tok (0 unsafe)</text>
+            <rect x="210" y="114" width="204" height="22" rx="5" fill="#7a4b2a" opacity="0.9"/>
+            <text x="424" y="130" fill="#7a4b2a" font-size="12.5" font-family="monospace">9,137 tok (0 unsafe)</text>
 
-            <text x="16" y="164" fill="#266541" font-size="13" font-weight="700">Epoch3-Sovereign-v7</text>
-            <rect x="210" y="148" width="60" height="22" rx="5" fill="#266541"/>
-            <text x="280" y="164" fill="#266541" font-size="12.5" font-family="monospace" font-weight="700">2,688 tok (-90.62% vs v1 · -70.58% vs v6 · 0 unsafe)</text>
+            <text x="16" y="164" fill="#3a2e26" font-size="13" font-weight="700">Epoch3-Sovereign-v7</text>
+            <rect x="210" y="148" width="60" height="22" rx="5" fill="#3a2e26"/>
+            <text x="280" y="164" fill="#3a2e26" font-size="12.5" font-family="monospace" font-weight="700">2,688 tok (-90.62% vs v1 · -70.58% vs v6 · 0 unsafe)</text>
           </svg>
         </div>
         <table class="data">
