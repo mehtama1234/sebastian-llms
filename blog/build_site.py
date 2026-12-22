@@ -26,6 +26,8 @@ SITE_DIR = BLOG_DIR / "site"
 # Page order and titles for the nav rail.
 PAGES: list[tuple[str, str]] = [
     ("README.md", "Home"),
+    ("field-atlas-commercial-whitepaper.md", "Field Atlas & Commercial Whitepaper"),
+    ("ux-as-whitepaper.md", "UX as Whitepaper (Day-to-Day Guide)"),
     ("sovereign-agent-os-whitepaper.md", "Sovereign OS Whitepaper (v1→v7)"),
     ("01-why-this-lab-exists.md", "1. Why this lab exists"),
     ("02-how-the-benchmark-works.md", "2. How the benchmark works"),
@@ -40,6 +42,9 @@ PAGES: list[tuple[str, str]] = [
 # Hand-authored rich HTML pages (with inline SVG) copied verbatim into the site
 # and linked in the nav. These are not markdown — they carry their own styling.
 EXTRA_HTML: list[tuple[str, str]] = [
+    ("landing-page.html", "Product Landing Page"),
+    ("investor-pitch-deck.html", "Investor Pitch Deck (12 Slides)"),
+    ("enterprise-product-deck.html", "Enterprise Product Deck"),
     ("sovereign-os-deck.html", "Sovereign OS · 12-Slide Deck"),
     ("sovereign_mission_control.html", "Bird's-Eye Mission Control"),
     ("sovereign_os_cockpit.html", "Telemetry Cockpit (14 Tabs)"),

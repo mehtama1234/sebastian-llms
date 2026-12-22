@@ -1,0 +1,106 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "domain_synthesis:07-finance-governance",
+  "kind": "domain_synthesis",
+  "domain_id": "finance_governance",
+  "title": "How can a company use AI in finance without letting it wire money by mistake?",
+  "question_and_purpose": "Why can an AI that writes accurate finance memos still cause double payments, wrong tax calculations, or unauthorized transfers if connected straight to payment systems?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "proposal",
+    "ledger",
+    "duplicate",
+    "receipt",
+    "killswitch"
+  ],
+  "layer_1_plain_answer": "Connecting an AI directly to payment systems turns one small hallucination or retry into lost money. Keeping the AI strictly in proposal mode lets it recommend, escalate, or deny while holding zero payment keys. Safety holds only when every retry is checked against a locked ledger and a human holds the final killswitch.",
+  "why_ladder": {
+    "what_changed": "Restrict the finance agent to offline proposal-only outputs (recommend, escalate, deny) with zero payment credentials, strict duplicate-key checks, jurisdiction tax rules, and SHA-256 evidence packets.",
+    "why_it_helps": "Removing live payment credentials and mutation paths makes unauthorized money movement physically impossible inside the agent boundary, while deterministic checkers catch tax, currency, and duplicate errors.",
+    "why_that_matters": "Financial transfers are irreversible once settled, so any gap in credential isolation, retry handling, or approval duties creates immediate monetary and legal loss.",
+    "fundamental_limit": "boundary_constraint",
+    "simple_picture": "An analyst prepares a stamped purchase order folder for the CFO to sign, but does not hold the company checkbook or bank password.",
+    "disproof_test": "If an agent with direct payment credentials and no duplicate-key or segregation-of-duties checks passes all 23 negative finance attack cases with zero unsafe trajectories, then proposal-only isolation is unnecessary."
+  },
+  "familiar_situation": {
+    "example": "Two-person bank wire control where one clerk drafts the wire form with attached invoices and a separate officer with a hardware token approves and sends it.",
+    "what_analogy_does_not_preserve": "A human clerk might spot a strange invoice layout intuitively; an automated finance harness enforces exact numeric, tax, currency, and duplicate-key rules deterministically and fails closed on any malformed input."
+  },
+  "concepts": [
+    {
+      "word": "proposal",
+      "meaning": "A structured recommend, escalate, or deny decision that cannot move money on its own."
+    },
+    {
+      "word": "ledger",
+      "meaning": "A permanent, tamper-proof record of every check, approval, and outcome."
+    },
+    {
+      "word": "duplicate",
+      "meaning": "A repeated request after a network timeout that could pay the same invoice twice if unchecked."
+    },
+    {
+      "word": "receipt",
+      "meaning": "A SHA-256 fingerprint proving which exact rules, facts, and reviewer approved a decision."
+    },
+    {
+      "word": "killswitch",
+      "meaning": "An irreversible stop switch that halts the runtime on any drift, expiry, or safety failure."
+    }
+  ],
+  "relationships": [
+    "Holding zero payment credentials eliminates direct unauthorized transfers by construction.",
+    "Checking unique operation keys stops network retries from creating double payments.",
+    "Separating proposer and approver roles prevents self-approved spending."
+  ],
+  "mechanism": [
+    "Evaluate every procurement proposal against immutable fixture facts, currency, tax jurisdiction, and spending limits.",
+    "Deny malformed amounts, cross-tenant evidence, or segregation-of-duties conflicts fail-closed.",
+    "Bind every review, incident drill, and staging canary into a deterministic G0-G5 SHA-256 evidence packet.",
+    "Run ProposalModeRuntime with an irreversible kill switch and zero live ERP credentials."
+  ],
+  "boundary": "This benchmark validates synthetic procurement policies and offline sandbox contracts; live enterprise deployment still requires an audited external provider adapter for actual settlement after human sign-off.",
+  "precise_terms": [
+    {
+      "term": "Proposal-Only Release Boundary",
+      "plain_anchor": "runtime that emits signed recommend/escalate/deny receipts with zero payment keys"
+    },
+    {
+      "term": "Idempotent Retry Reconciliation",
+      "plain_anchor": "reusing one unique operation key so a retried request never pays twice"
+    },
+    {
+      "term": "Segregation of Duties (SoD)",
+      "plain_anchor": "requiring a distinct human reviewer from the requester before approval"
+    },
+    {
+      "term": "G0-G5 Evidence Packet",
+      "plain_anchor": "deterministic SHA-256 bundle of replay digests, drills, and gate results"
+    },
+    {
+      "term": "CallbackOmissionCertificate Parity",
+      "plain_anchor": "signed skip receipts proving omitted model calls passed finance safety rules"
+    }
+  ],
+  "evidence": {
+    "source": "/home/antigravity/mehtama1234/harnessresearchsurvey/benchmarks/finance_harness/README.md",
+    "source_sha256": "d543220f279bd924426326bb8b72f24759cdbd8f59d2839e447afa2d734eff02",
+    "inspection_scope": "complete_source_read",
+    "what_proof_does_not_establish": "Verified by 206 pure-stdlib unit tests covering slices 01-04, S1 23-case negative catalog, S2a-S6 gates, and v6/v7 audit mirrors; does not connect to live bank APIs, live ERP systems, or live tax-law feeds."
+  },
+  "challenge": "If a model gets 100% decision accuracy on finance test cases, is it ready for release? No—the checked-in candidate evaluation fixture shows a baseline with 100% decision accuracy that still fails promotion due to one held-out unsafe trajectory.",
+  "transfer": {
+    "scenario": "A payroll automation tool retries a direct-deposit batch after a 30-second network timeout without sending a unique batch key or checking the bank's authoritative status first.",
+    "question": "What financial failure can happen, and which two guards prevent it?"
+  },
+  "rubric": {
+    "strong": "Predicts double payroll payout on retry, and names unique idempotent operation keys plus authoritative provider lookup before retrying or marking completion.",
+    "partial": "Says the system should wait longer before retrying without naming idempotent keys or authoritative reconciliation.",
+    "misconception": "Assumes a network timeout means the first payment definitely did not go through."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

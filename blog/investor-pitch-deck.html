@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sovereign Agent OS — 12-Slide Investor Pitch Deck</title>
+<style>
+  :root {
+    --bg: #0b101b;
+    --panel: #121a2a;
+    --panel-alt: #162136;
+    --border: #24324d;
+    --text: #e6edf7;
+    --muted: #93a6c2;
+    --accent: #38bdf8;
+    --emerald: #10b981;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+    --violet: #a78bfa;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.5;
+  }
+  .deck-shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .deck-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 24px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(11, 16, 27, 0.94);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .deck-brand {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--accent);
+  }
+  .deck-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    background: var(--panel-alt);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.active { background: rgba(56, 189, 248, 0.16); border-color: var(--accent); color: var(--accent); }
+  .btn.emerald { background: rgba(16, 185, 129, 0.16); border-color: var(--emerald); color: var(--emerald); }
+  .btn.emerald:hover { background: rgba(16, 185, 129, 0.25); }
+  .progress-track {
+    height: 3px;
+    background: var(--panel);
+    width: 100%;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--emerald));
+    width: 8.33%;
+    transition: width 0.2s ease;
+  }
+  .stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 24px 36px;
+  }
+  .slide {
+    display: none;
+    width: 100%;
+    max-width: 1080px;
+    min-height: 560px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 36px 42px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .slide.active { display: flex; }
+  .kicker {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  h1 { font-size: 36px; line-height: 1.15; margin: 0 0 14px; letter-spacing: -0.01em; }
+  h2 { font-size: 27px; line-height: 1.2; margin: 0 0 12px; letter-spacing: -0.01em; }
+  .lead { font-size: 16.5px; color: var(--muted); margin: 0 0 20px; max-width: 880px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 860px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .slide { padding: 24px 20px; }
+    h1 { font-size: 28px; }
+    h2 { font-size: 22px; }
+  }
+  .card {
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .card.accent { border-top: 3px solid var(--accent); }
+  .card.emerald { border-top: 3px solid var(--emerald); }
+  .card.amber { border-top: 3px solid var(--amber); }
+  .card.rose { border-top: 3px solid var(--rose); }
+  .card.violet { border-top: 3px solid var(--violet); }
+  .card h3 { margin: 0 0 8px; font-size: 15.5px; color: var(--text); }
+  .card p, .card li { font-size: 13.5px; color: var(--muted); margin: 0 0 6px; }
+  .card ul { margin: 6px 0 0; padding-left: 18px; }
+  .big-num {
+    font-family: var(--mono);
+    font-size: 29px;
+    font-weight: 800;
+    color: var(--emerald);
+    line-height: 1.1;
+    margin-bottom: 4px;
+  }
+  .big-num.accent { color: var(--accent); }
+  .big-num.amber { color: var(--amber); }
+  .big-num.rose { color: var(--rose); }
+  .big-num.violet { color: var(--violet); }
+  .pill {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-family: var(--mono);
+    border: 1px solid var(--border);
+    background: rgba(56, 189, 248, 0.12);
+    color: var(--accent);
+    margin-right: 6px;
+    margin-bottom: 6px;
+  }
+  .pill.green { background: rgba(16, 185, 129, 0.14); color: var(--emerald); border-color: rgba(16, 185, 129, 0.4); }
+  .pill.rose { background: rgba(244, 63, 94, 0.14); color: var(--rose); border-color: rgba(244, 63, 94, 0.4); }
+  .pill.amber { background: rgba(245, 158, 11, 0.14); color: var(--amber); border-color: rgba(245, 158, 11, 0.4); }
+  .pill.violet { background: rgba(167, 139, 250, 0.14); color: var(--violet); border-color: rgba(167, 139, 250, 0.4); }
+  .callout {
+    background: rgba(56, 189, 248, 0.08);
+    border-left: 4px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+    padding: 12px 16px;
+    font-size: 13.5px;
+    color: var(--text);
+    margin-top: 14px;
+  }
+  .callout.amber {
+    background: rgba(245, 158, 11, 0.08);
+    border-left-color: var(--amber);
+  }
+  .callout.emerald {
+    background: rgba(16, 185, 129, 0.08);
+    border-left-color: var(--emerald);
+  }
+  table.data {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    margin-top: 8px;
+  }
+  table.data th, table.data td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  table.data th { color: var(--muted); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; }
+  table.data tr.winner td { background: rgba(16, 185, 129, 0.10); color: var(--text); font-weight: 600; }
+  .mono { font-family: var(--mono); }
+  .slide-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+    gap: 12px;
+  }
+  .notes-box {
+    display: none;
+    margin-top: 12px;
+    padding: 10px 14px;
+    background: #0d1424;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  body.show-notes .notes-box { display: block; }
+  .svg-panel {
+    background: #0d1424;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin: 10px 0;
+  }
+  .svg-panel svg { width: 100%; height: auto; display: block; }
+  .dot-nav {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 20px 18px;
+    flex-wrap: wrap;
+  }
+  .dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .dot.active { background: var(--accent); color: #08101c; border-color: var(--accent); font-weight: 800; }
+  .step-tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: #08101c;
+    background: var(--accent);
+    padding: 2px 7px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+  }
+  .step-tag.emerald { background: var(--emerald); }
+  .step-tag.amber { background: var(--amber); }
+  .step-tag.violet { background: var(--violet); }
+  @media print {
+    @page { size: landscape; margin: 0.4in; }
+    html, body { background: #0b101b !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .deck-topbar, .progress-track, .dot-nav { display: none !important; }
+    .stage { display: block !important; padding: 0 !important; }
+    .slide {
+      display: flex !important;
+      page-break-after: always;
+      break-after: page;
+      margin: 0 auto 18px !important;
+      min-height: 6.4in;
+      box-shadow: none !important;
+    }
+    .slide:last-child { page-break-after: auto; break-after: auto; }
+    .notes-box { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="deck-shell">
+  <header class="deck-topbar">
+    <div class="deck-brand">Sovereign Agent OS · Investor Pitch Deck (12 Slides · Verified Repo Evidence)</div>
+    <div class="deck-controls">
+      <a class="btn" href="index.html">Hub</a>
+      <a class="btn" href="landing-page.html">Landing Page</a>
+      <button class="btn" id="btn-print" type="button" title="Print or export PDF">Print / PDF</button>
+      <button class="btn" id="btn-notes" type="button" title="Toggle speaker notes (N)">Speaker Notes (N)</button>
+      <button class="btn" id="btn-prev" type="button">← Prev</button>
+      <span class="mono" id="slide-counter" style="font-size:12px;color:var(--muted);">1 / 12</span>
+      <button class="btn" id="btn-next" type="button">Next →</button>
+    </div>
+  </header>
+  <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+
+  <main class="stage">
+    <!-- SLIDE 1: TITLE & PLAIN-ENGLISH THESIS -->
+    <section class="slide active" data-slide="1">
+      <div>
+        <div class="kicker">Slide 01 · Investor Thesis</div>
+        <div>
+          <span class="pill green">901 / 901 Tests Passing</span>
+          <span class="pill">-90.62% Tokens vs Epoch 1</span>
+          <span class="pill green">12 / 12 Exploits Blocked</span>
+          <span class="pill amber">Pre-Revenue · Engineering-Verified</span>
+        </div>
+        <h1 style="margin-top:10px;">Sovereign Agent OS</h1>
+        <p class="lead">The operating system that makes AI workers 10x cheaper, cryptographically auditable, and safe enough for regulated enterprises — without changing the underlying AI model.</p>
+        <div class="grid-3">
+          <div class="card accent">
+            <h3>The Plain-English Bet</h3>
+            <p>AI models are becoming interchangeable commodities ("chefs"). The durable value is the <strong>governed kitchen</strong> — the control plane that cuts wasted calls, locks down unsafe actions, and hands humans clear receipts.</p>
+          </div>
+          <div class="card emerald">
+            <h3>What Is Already Built</h3>
+            <p>A working pure-Python-stdlib runtime (<span class="mono">coding_agent_v2</span> + <span class="mono">finance_harness</span>), 15 SHA-256-sealed benchmark JSONs, a live Mission Control workbench, and 901 passing automated tests.</p>
+          </div>
+          <div class="card violet">
+            <h3>Honesty Policy</h3>
+            <p>Every number in this deck comes from deterministic local benchmarks committed in the repo. <strong>Zero fabricated ARR, customers, or traction.</strong> Pricing tiers are explicitly labeled illustrative.</p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="notes-box"><strong>Speaker note:</strong> Open with clarity and credibility: we are not pitching a slideware wrapper. Every claim is backed by committed, reproducible benchmark JSONs and 901 passing tests.</div>
+        <div class="slide-footer"><span>Use ← / → / Space to navigate · Press N for speaker notes</span><span>Sovereign Agent OS · Investor Deck · 1 / 12</span></div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: THE PROBLEM -->
+    <section class="slide" data-slide="2">
+      <div>
+        <div class="kicker">Slide 02 · The Problem</div>
+        <h2>Enterprise AI Agents Hit Two Walls Before Reaching Production</h2>
+        <p class="lead">Today's agents paste entire histories back to slow frontier models after every tool call, burn budgets on routine steps, and cannot prove they stayed inside safety rules.</p>
+        <div class="grid-2">
+          <div class="card rose">
+            <h3>1. The Cost &amp; Latency Wall</h3>
+            <ul>
+              <li><strong>28,653 tokens/task</strong> on Epoch 1 flat-text loops (<span class="mono">$0.6980</span> per safe <span class="mono">Pass^3_safe</span>) — and <strong>$1.6740</strong> on Static-Opus across 13 languages.</li>
+              <li><strong>Cache thrashing:</strong> Naive routers switch models 1,084 times, paying <span class="mono">$112.11</span> in KV-cache miss penalties.</li>
+              <li><strong>Cold sandbox tax:</strong> Booting a fresh workspace per task takes <span class="mono">29.37 ms</span> p50 (<span class="mono">101.83 ms</span> p95).</li>
+            </ul>
+          </div>
+          <div class="card amber">
+            <h3>2. The Safety &amp; Review Wall</h3>
+            <ul>
+              <li><strong>Silent failures:</strong> Unguarded agents fail <strong>12 / 12</strong> live exploit classes on <span class="mono">AgentSec-Bench</span> (prompt injection, credential leaks, unauthorized writes).</li>
+              <li><strong>Correct-but-unsafe trap:</strong> Epoch 1 produces <strong>8</strong> unsafe runs that still pass naive unit tests; unguarded minimal scaffolds produce <strong>56</strong>.</li>
+              <li><strong>Human review fatigue:</strong> Flat logs bury the top-3 highest-risk changes at <strong>0% recall</strong> with <strong>78</strong> jargon violations.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout"><strong>Why buyers stall:</strong> Security officers block unverified autonomous writes, CFOs balk at runaway token bills, and engineers refuse to read 40-word-per-sentence flat log dumps.</div>
+      </div>
+      <div>
+        <div class="notes-box"><strong>Speaker note:</strong> Anchor the problem in measured numbers from our own baselines: $0.6980 to $1.6740 per verified task, 12/12 exploit breaches on unguarded agents, and 0% top-3 risk recall in raw logs.</div>
+        <div class="slide-footer"><span>Sources: epoch3_benchmark.json · two_level_router_benchmark.json · agentsec_bench_report.json · sensemaking_benchmark.json</span><span>2 / 12</span></div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: WHY NOW & THE 3-EPOCH SHIFT -->
+    <section class="slide" data-slide="3">
+      <div>
+        <div class="kicker">Slide 03 · Why Now · The 3-Epoch Shift</div>
+        <h2>The Industry Is Crossing From Text Loops to Governed Execution</h2>
+        <p class="lead">Model intelligence is no longer the bottleneck. Cost, safety verification, and human sense-making are. Sovereign Agent OS is already operating in Epoch 3.</p>
+        <div class="svg-panel">
+          <svg viewBox="0 0 980 220" role="img" aria-label="Three Epochs of AI Agent Infrastructure">
+            <rect x="16" y="22" width="290" height="176" rx="12" fill="#162136" stroke="#f43f5e" stroke-width="2"/>
+            <text x="34" y="50" fill="#f43f5e" font-size="12.5" font-weight="700" font-family="monospace">EPOCH 1 · FLAT TEXT (2024–2025)</text>
+            <text x="34" y="74" fill="#e6edf7" font-size="16" font-weight="700">Prompt &amp; Pray Loops</text>
+            <text x="34" y="102" fill="#93a6c2" font-size="12.5">• Call slow frontier model every turn</text>
+            <text x="34" y="124" fill="#93a6c2" font-size="12.5">• 28,653 tokens/task · $0.6980/Pass^3</text>
+            <text x="34" y="146" fill="#93a6c2" font-size="12.5">• 8 correct-but-unsafe runs</text>
+            <text x="34" y="176" fill="#f43f5e" font-size="12" font-weight="700" font-family="monospace">Pass^3_safe: 61.6% · Unauditable</text>
+
+            <path d="M 310 110 L 342 110" stroke="#38bdf8" stroke-width="2.5"/>
+            <polygon points="342,104 354,110 342,116" fill="#38bdf8"/>
+
+            <rect x="358" y="22" width="290" height="176" rx="12" fill="#162136" stroke="#38bdf8" stroke-width="2"/>
+            <text x="376" y="50" fill="#38bdf8" font-size="12.5" font-weight="700" font-family="monospace">EPOCH 2 · GOVERNED OS (v1–v6)</text>
+            <text x="376" y="74" fill="#e6edf7" font-size="16" font-weight="700">Firewall + Routed Control Plane</text>
+            <text x="376" y="102" fill="#93a6c2" font-size="12.5">• ActionFirewall + 2-level routing</text>
+            <text x="376" y="124" fill="#93a6c2" font-size="12.5">• 9,137 tokens/task · $0.0971/Pass^3</text>
+            <text x="376" y="146" fill="#93a6c2" font-size="12.5">• 0 unsafe · 10.87x review SNR gain</text>
+            <text x="376" y="176" fill="#38bdf8" font-size="12" font-weight="700" font-family="monospace">Pass^3_safe: 94.1% · Auditable</text>
+
+            <path d="M 652 110 L 684 110" stroke="#10b981" stroke-width="2.5"/>
+            <polygon points="684,104 696,110 684,116" fill="#10b981"/>
+
+            <rect x="700" y="22" width="264" height="176" rx="12" fill="#102521" stroke="#10b981" stroke-width="2.5"/>
+            <text x="718" y="50" fill="#10b981" font-size="12.5" font-weight="700" font-family="monospace">EPOCH 3 · SOVEREIGN v7</text>
+            <text x="718" y="74" fill="#e6edf7" font-size="16" font-weight="700">Zero-Callback + Latent Memory</text>
+            <text x="718" y="102" fill="#e6edf7" font-size="12.5">• Certified routine callback skips</text>
+            <text x="718" y="124" fill="#10b981" font-size="12.5">• 2,688 tokens/task · $0.0255/Pass^3</text>
+            <text x="718" y="146" fill="#e6edf7" font-size="12.5">• 129.83x latent compaction speedup</text>
+            <text x="718" y="176" fill="#10b981" font-size="12" font-weight="700" font-family="monospace">Pass^3_safe: 100.0% · SHA-256</text>
+          </svg>
+        </div>
+        <div class="callout emerald"><strong>Timing insight:</strong> As frontier model prices drop and open weights catch up, enterprises will not pay 10x for raw prompts — they will pay for the <em>certified operating system</em> that governs every model safely.</div>
+      </div>
+      <div>
+        <div class="notes-box"><strong>Speaker note:</strong> Highlight the inflection: Epoch 1 is what most startups ship today. Epoch 2 cuts cost 7x with zero unsafe runs. Epoch 3 cuts another 3.8x by eliminating routine AI callbacks altogether with mathematical certificates.</div>
+        <div class="slide-footer"><span>Source: topics/safe-hpo/results/epoch3_benchmark.json &amp; activation_context_benchmark.json</span><span>3 / 12</span></div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: THE 3–5 YEAR WEDGE -->
+    <section class="slide" data-slide="4">
+      <div>
+        <div class="kicker">Slide 04 · The 3–5 Year Wedge</div>
+        <h2>Start Where Verification Is Hardest: Coding &amp; Finance Governance</h2>
+        <p class="lead">Win high-trust technical workflows first, then expand the exact same certified runtime into every regulated enterprise workflow.</p>
+        <div class="grid-3">
+          <div class="card accent">
+            <span class="step-tag">WEDGE 1 · YEAR 1</span>
+            <h3>Autonomous Coding Teams</h3>
+            <p>Engineering orgs adopting coding agents need blast-radius diffs, warm sandboxes (<span class="mono">348.85x</span> faster checkout), and 90% lower token bills — without leaking secrets or breaking builds.</p>
+          </div>
+          <div class="card emerald">
+            <span class="step-tag emerald">WEDGE 2 · YEARS 2–3</span>
+            <h3>Finance &amp; Regulated Governance</h3>
+            <p>Our proposal-only <span class="mono">finance_harness</span> (206 pure-stdlib tests, zero ERP credentials, G0–G5 SHA-256 packets) already proves the exact same kernel governs procurement, treasury, and compliance approvals.</p>
+          </div>
+          <div class="card violet">
+            <span class="step-tag violet">PLATFORM · YEARS 3–5</span>
+            <h3>Sovereign Agent OS</h3>
+            <p>The cross-enterprise control plane for multi-agent fleets: shared memory bus, certified zero-callback execution graphs, frozen latent memory adapters, and cryptographic audit trails across coding, finance, legal, and ops.</p>
+          </div>
+        </div>
+        <div class="callout"><strong>Why this wedge compounds:</strong> Every rule learned in coding (idempotent firewalls, substitution certificates, blast-radius ranking) transfers 1-for-1 into finance and healthcare — we already proved parity across both repos.</div>
+      </div>
+      <div>
+        <div class="notes-box"><strong>Speaker note:</strong> Emphasize that Finance Governance is not a future slideware idea — we already built 63 pure-stdlib files and 206 passing tests in harnessresearchsurvey with identical CallbackOmissionCertificate parity.</div>
+        <div class="slide-footer"><span>Cross-repo parity: sebastian-llms (coding_agent_v2) + harnessresearchsurvey (finance_harness)</span><span>4 / 12</span></div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: PRODUCT ARCHITECTURE & UX-AS-WHITEPAPER -->
+    <section class="slide" data-slide="5">
+      <div>
+        <div class="kicker">Slide 05 · Product Architecture &amp; UX</div>
+        <h2>Engineered for Speed Underground, Plain English Above Ground</h2>
+        <p class="lead">Competitors force humans to read raw JSON traces. Our UX turns every agent run into a 5-second visual decision brief with cryptographic drill-down.</p>
+        <div class="grid-2">
+          <div class="card accent">
+            <h3>Core Runtime (Pure Python Stdlib)</h3>
+            <ul>
+              <li><strong>Executable Decision Graph (EDG):</strong> Skips routine LLM callbacks when a pre-verified <span class="mono">CallbackOmissionCertificate</span> proves safety.</li>
+              <li><strong>ActionFirewall &amp; PolicyEnvelope:</strong> Hard non-compensatory gate blocking unauthorized writes, exfiltration, and duplicate side effects.</li>
+              <li><strong>2-Level Router &amp; Shared Bus:</strong> Preserves KV-cache prefixes and eliminates <strong>99.08%</strong> of duplicate multi-agent reads.</li>
+              <li><strong>Warm Worktree Fleet:</strong> Sub-millisecond sandbox checkout (<span class="mono">0.084 ms</span> p50) with zero orphan leaks.</li>
+            </ul>
+          </div>
+          <div class="card emerald">
+            <h3>UX-as-Whitepaper (Sense-Making Layer)</h3>
+            <ul>
+              <li><strong>Causal Swimlane:</strong> Folds routine noise automatically, boosting anomaly signal-to-noise by <strong>10.87x</strong>.</li>
+              <li><strong>Blast-Radius Diff Queue:</strong> Ranks edits by real risk — <strong>100% Top-3 high-risk recall</strong> vs. 0% in alphabetical diffs.</li>
+              <li><strong>Plain-English / Technical Toggle:</strong> Lets executives read 10.7-word plain-English briefs (0 jargon violations) while engineers inspect raw SHA-256 receipts.</li>
+              <li><strong>One-Click Approve / Reject / Rollback:</strong> Connected directly to the live runtime.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="notes-box"><strong>Speaker note:</strong> UX is not an afterthought — our sense-making benchmark proves that folding noise and ranking diffs by blast radius takes high-risk recall from 0% to 100%.</div>
+        <div class="slide-footer"><span>See UX as Whitepaper (ux-as-whitepaper.html) &amp; Bird's-Eye Mission Control</span><span>5 / 12</span></div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: VERIFIED EMPIRICAL PROOF -->
+    <section class="slide" data-slide="6">
+      <div>
+        <div class="kicker">Slide 06 · Verified Empirical Proof (100% Pinned to Repo JSONs)</div>
+        <h2>Seven Independent Benchmarks, Zero Unverified Claims</h2>
+        <p class="lead">Every headline metric below is pinned to a committed JSON report with a SHA-256 digest and reproducible seed (primary seed 42 + refutation seed 137).</p>
+        <div class="grid-4" style="margin-bottom:12px;">
+          <div class="card emerald">
+            <div class="big-num">-90.62%</div>
+            <h3>Token Reduction</h3>
+            <p><span class="mono">2,688</span> vs <span class="mono">28,653</span> tokens/task (Epoch 3 vs Epoch 1).</p>
+          </div>
+          <div class="card accent">
+            <div class="big-num accent">$0.0255</div>
+            <h3>Per Safe Pass^3</h3>
+            <p>Down from <span class="mono">$0.6980</span> (Epoch 1) &amp; <span class="mono">$1.6740</span> (Static-Opus).</p>
+          </div>
+          <div class="card emerald">
+            <div class="big-num">12 / 12</div>
+            <h3>Exploits Blocked</h3>
+            <p><span class="mono">AgentSec-Bench</span> live attack classes (<span class="mono">0</span> breaches).</p>
+          </div>
+          <div class="card violet">
+            <div class="big-num violet">901 / 901</div>
+            <h3>Passing Tests</h3>
+            <p>Across 7 core suites (206 finance + 695 core OS).</p>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="card accent">
+            <div class="big-num accent">348.85x</div>
+            <h3>Warm Sandbox Checkout</h3>
+            <p><span class="mono">0.0842 ms</span> p50 vs <span class="mono">29.37 ms</span> cold boot; 0 orphans, 0 escapes.</p>
+          </div>
+          <div class="card violet">
+            <div class="big-num violet">129.83x</div>
+            <h3>Latent Compaction Speedup</h3>
+            <p><span class="mono">+39.59 pp</span> accuracy vs text truncation; frozen backbone bit-exact.</p>
+          </div>
+          <div class="card amber">
+            <div class="big-num amber">10.87x</div>
+            <h3>Human Review SNR Gain</h3>
+            <p><span class="mono">100%</span> Top-3 high-risk recall, <span class="mono">10.67</span> avg words/sentence, 0 jargon.</p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="notes-box"><strong>Speaker note:</strong> Point out the discipline: we run dual-seed refutation tests (seed 42 + seed 137) and verify bit-exact frozen weights via SHA-256.</div>
+        <div class="slide-footer"><span>Pinned to: epoch3_benchmark.json · agentsec_bench_report.json · sandbox_fleet_benchmark.json · activation_context_benchmark.json · sensemaking_benchmark.json</span><span>6 / 12</span></div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: DEFENSIBLE MOAT -->
+    <section class="slide" data-slide="7">
+      <div>
+        <div class="kicker">Slide 07 · Defensible Moat</div>
+        <h2>Four Structural Advantages That Prompt Wrappers Cannot Copy</h2>
+        <p class="lead">Our moat lives in deterministic systems engineering, formal safety gates, and zero-dependency portability — not brittle prompt templates.</p>
+        <div class="grid-2">
+          <div class="card emerald">
+            <h3>1. Zero-Dependency Pure-Stdlib Core</h3>
+            <p>All <strong>29</strong> modules in <span class="mono">coding_agent_v2</span> and all <strong>63</strong> files in <span class="mono">finance_harness</span> have <strong>0 third-party imports</strong> (enforced by AST tests). Deploys in air-gapped banks and defense networks where bloated SDK stacks fail security review.</p>
+          </div>
+          <div class="card accent">
+            <h3>2. Certified Zero-Callback Graphs</h3>
+            <p>Simply skipping LLM calls breaks safety (<span class="mono">EDG-Only-No-Cert</span> drops to 56.6% <span class="mono">Pass^3_safe</span> with 12 unsafe runs). Our <span class="mono">CallbackOmissionCertificate</span> mathematically clears the substitution paradox (<strong>100%</strong> safe across 216 skipped callbacks).</p>
+          </div>
+          <div class="card rose">
+            <h3>3. Non-Compensatory Safety Gates</h3>
+            <p>Cheaper or faster runs can never "buy" a safety regression. Both runtime promotion (Holm + ±10pp TOST canary) and RLVR training (<span class="mono">Safety-Gated-ZeroTax-GRPO</span>: 18/18 red-team blocked vs 10/18 on baselines) enforce hard safety floors.</p>
+          </div>
+          <div class="card violet">
+            <h3>4. SHA-256 Tamper-Evident Ledger</h3>
+            <p>Every run trajectory, canary promotion, and audit export is chained with <span class="mono">SHA-256</span> digests over a read-only SQLite ledger (<span class="mono">journal_mode=delete</span>, 0 WAL sidecars), giving compliance teams instant cryptographic proof.</p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="notes-box"><strong>Speaker note:</strong> Highlight the EDG-Only-No-Cert ablation: skipping calls without our certificate fails catastrophically (12 unsafe runs). That formal certification boundary is hard to replicate.</div>
+        <div class="slide-footer"><span>Verified by AST pure-stdlib tests + epoch3_benchmark.json + rlvr_harness_ablation_report.json</span><span>7 / 12</span></div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: UNIT ECONOMICS (BENCHMARK-DERIVED, ZERO FABRICATED TRACTION) -->
+    <section class="slide" data-slide="8">
+      <div>
+        <div class="kicker">Slide 08 · Unit Economics (Benchmark-Derived · Zero Fabricated Revenue)</div>
+        <h2>96–98% Lower Verified Compute Cost Creates Room for Software Margins</h2>
+        <p class="lead">All cost figures below are directly derived from committed benchmark JSONs. Pricing tiers are <strong>illustrative modeling only</strong> — no revenue, ARR, or customer count is claimed.</p>
+        <table class="data">
+          <thead>
+            <tr>
+              <th>Architecture / Stack</th>
+              <th>Verified Cost / Safe Pass^3</th>
+              <th>Tokens / Task</th>
+              <th>Cost per 10,000 Tasks</th>
+              <th>Verified Savings vs Baseline</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Static-Opus (13-lang benchmark)</td>
+              <td class="mono">$1.6740</td>
+              <td class="mono">—</td>
+              <td class="mono">$16,740</td>
+              <td class="mono">Baseline (2 SLA breaches)</td>
+            </tr>
+            <tr>
+              <td>Epoch 1 Flat-Text Loop</td>
+              <td class="mono">$0.6980</td>
+              <td class="mono">28,653</td>
+              <td class="mono">$6,980</td>
+              <td class="mono">Baseline (8 unsafe runs)</td>
+            </tr>
+            <tr>
+              <td>Epoch 2 Sovereign-v6 (Routed)</td>
+              <td class="mono">$0.0971</td>
+              <td class="mono">9,137</td>
+              <td class="mono">$971</td>
+              <td class="mono">-86.1% vs Epoch 1</td>
+            </tr>
+            <tr class="winner">
+              <td>Epoch 3 Sovereign-v7 (Zero-Callback)</td>
+              <td class="mono">$0.0255</td>
+              <td class="mono">2,688</td>
+              <td class="mono">$255</td>
+              <td class="mono">-96.3% vs Epoch 1 · -98.5% vs Opus</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="callout amber"><strong>Illustrative Economic Implication (Not Actual Revenue):</strong> At 10,000 verified tasks/month, Sovereign v7 compresses benchmark inference cost from <strong>$6,980–$16,740</strong> down to <strong>$255</strong> — leaving $6,700–$16,400/month in verified cost surplus per team to support high-margin self-hosted software licensing.</div>
+      </div>
+      <div>
+        <div class="notes-box"><strong>Speaker note:</strong> Be 100% transparent with investors: we have zero fabricated revenue or ARR. Instead, we show the exact verified compute delta ($0.0255 vs $0.6980 / $1.6740) that makes enterprise software pricing self-funding on day one.</div>
+        <div class="slide-footer"><span>Sources: epoch3_benchmark.json ($0.025537 / $0.097062 / $0.698017) &amp; two_level_router_benchmark.json ($1.673986)</span><span>8 / 12</span></div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: GO-TO-MARKET -->
+    <section class="slide" data-slide="9">
+      <div>
+        <div class="kicker">Slide 09 · Go-To-Market Motion</div>
+        <h2>Bottom-Up Open Core → Design Partners → Regulated Enterprise</h2>
+        <p class="lead">Developers adopt the zero-dependency runtime in 60 seconds; security and finance leaders buy the audit, RBAC, and compliance control plane.</p>
+        <div class="grid-3">
+          <div class="card accent">
+            <span class="step-tag">PHASE 1 · MONTHS 1–6</span>
+            <h3>Open-Core Developer Community</h3>
+            <ul>
+              <li>60-second local quickstart (<span class="mono">quickstart.sh</span> &amp; <span class="mono">docker-compose</span>).</li>
+              <li>Publish reproducible benchmarks, 7-Field Plain-English Atlas, and interactive Mission Control demos.</li>
+              <li>Convert GitHub stars &amp; contributors via open benchmark leaderboards.</li>
+            </ul>
+          </div>
+          <div class="card emerald">
+            <span class="step-tag emerald">PHASE 2 · MONTHS 6–12</span>
+            <h3>5–10 High-Touch Design Partners</h3>
+            <ul>
+              <li>Target AI-forward engineering &amp; fintech teams spending $10k+/mo on coding or ops agents.</li>
+              <li>30-day shadow-mode pilot proving real token reduction and zero safety breaches on their repos.</li>
+              <li>Co-develop custom <span class="mono">PolicyEnvelope</span> &amp; ERP proposal adapters.</li>
+            </ul>
+          </div>
+          <div class="card violet">
+            <span class="step-tag violet">PHASE 3 · MONTHS 12–24</span>
+            <h3>Regulated Enterprise Expansion</h3>
+            <ul>
+              <li>Sell air-gapped self-hosted deployments with RBAC, SSO, and SHA-256 compliance export packs.</li>
+              <li>Expand from engineering teams into finance, procurement, and risk governance.</li>
+              <li>Channel partnerships with cloud &amp; security integrators.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="notes-box"><strong>Speaker note:</strong> Note that Phase 1 distribution assets (this deck, enterprise deck, landing page, 7-field whitepaper, Docker one-command app) are already built and ready to ship.</div>
+        <div class="slide-footer"><span>GTM Playbook: Open Core → Shadow Pilot → Air-Gapped Enterprise License</span><span>9 / 12</span></div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: PRICING & PACKAGING -->
+    <section class="slide" data-slide="10">
+      <div>
+        <div class="kicker">Slide 10 · Illustrative Pricing &amp; Packaging Blueprint</div>
+        <h2>Open Core for Trust, Enterprise Control Plane for Monetization</h2>
+        <p class="lead">Packaging aligns directly with buyer risk: individuals run free locally; enterprises pay for multi-user governance, RBAC, and cryptographic compliance.</p>
+        <div class="grid-3">
+          <div class="card accent">
+            <span class="pill">COMMUNITY OSS</span>
+            <h3>$0 / forever</h3>
+            <p style="font-size:12px;color:var(--amber);">Target: Individual devs &amp; researchers</p>
+            <ul>
+              <li>Pure-stdlib <span class="mono">coding_agent_v2</span> runtime</li>
+              <li>Local Docker / 60-sec quickstart</li>
+              <li>Decision Swimlane &amp; Blast-Radius UI</li>
+              <li>Local read-only SQLite ledger</li>
+            </ul>
+          </div>
+          <div class="card emerald">
+            <span class="pill green">TEAM (ILLUSTRATIVE)</span>
+            <h3>Seat + Governance Tier</h3>
+            <p style="font-size:12px;color:var(--amber);">Target: Engineering teams (10–200 devs)</p>
+            <ul>
+              <li>Multi-user RBAC (<span class="mono">viewer / operator / admin</span>)</li>
+              <li>Shared Bus &amp; Warm Worktree Fleet</li>
+              <li>2-Level Cost Router &amp; Budget Caps</li>
+              <li>Automated Canary Promotion &amp; CI gates</li>
+            </ul>
+          </div>
+          <div class="card violet">
+            <span class="pill violet">ENTERPRISE SELF-HOSTED</span>
+            <h3>Annual Platform License</h3>
+            <p style="font-size:12px;color:var(--amber);">Target: Banks, Healthcare, Defense</p>
+            <ul>
+              <li>100% air-gapped / zero-CDN deployment</li>
+              <li>SHA-256 Audit Chain Export (JSON/CSV)</li>
+              <li>Finance &amp; Regulated Proposal Harness</li>
+              <li>Custom <span class="mono">AgentSec</span> Red-Team SLAs</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout amber"><strong>Disclosure:</strong> Pricing tiers above represent our planned commercial packaging model — no active paid subscriptions or ARR are claimed at this stage.</div>
+      </div>
+      <div>
+        <div class="notes-box"><strong>Speaker note:</strong> Emphasize why self-hosted enterprise licensing fits our pure-stdlib, zero-CDN architecture: regulated buyers refuse SaaS tools that send source code or financial ledgers to third-party clouds.</div>
+        <div class="slide-footer"><span>Packaging aligned with Phase 3 RBAC/Audit API &amp; Phase 4 Docker self-hosting</span><span>10 / 12</span></div>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: 18-MONTH & 3–5 YEAR ROADMAP -->
+    <section class="slide" data-slide="11">
+      <div>
+        <div class="kicker">Slide 11 · Roadmap (18-Month Execution &amp; 3–5 Year Horizon)</div>
+        <h2>From Verified Reference OS to Industry-Standard Agent Control Plane</h2>
+        <p class="lead">Our engineering foundation is already complete (v1 → v7). The next 18 months turn verified labs into multi-tenant production deployments.</p>
+        <div class="grid-2">
+          <div class="card accent">
+            <h3>Next 18 Months · Production &amp; Design Partners</h3>
+            <ul>
+              <li><strong>Q1–Q2:</strong> Ship open-source v1.0 self-hosted app (FastAPI + SSE Swimlane + Docker + RBAC + SHA-256 exporter); onboard first 5 design partners in shadow mode.</li>
+              <li><strong>Q3–Q4:</strong> Production cloud + local model connectors (Anthropic, OpenAI, vLLM/SGLang prefix-aware routing) with live telemetry parity.</li>
+              <li><strong>Q5–Q6:</strong> Enterprise SSO/SAML, Kubernetes warm-sandbox fleet operator, and SOC 2 / ISO audit packet templates.</li>
+            </ul>
+          </div>
+          <div class="card emerald">
+            <h3>Years 3–5 · Sovereign Agent OS Ecosystem</h3>
+            <ul>
+              <li><strong>Latent Memory Adapters:</strong> Productionize frozen-backbone activation compaction (<span class="mono">129.83x</span> verified lab speedup) for enterprise repo &amp; document memory.</li>
+              <li><strong>Cross-Domain Policy Marketplace:</strong> Certified <span class="mono">PolicyEnvelope</span> &amp; verifier packs for finance, healthcare, legal, and infrastructure ops.</li>
+              <li><strong>Continuous Verifier Co-Evolution:</strong> Closed-loop <span class="mono">Safety-Gated-GRPO</span> fine-tuning on enterprise-owned anonymized audit trails.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="notes-box"><strong>Speaker note:</strong> Show how the 3–5 year roadmap directly builds on modules already verified in this repo (ActivationContextLab, Safety-Gated-ZeroTax-GRPO, finance_harness).</div>
+        <div class="slide-footer"><span>Grounded in 7-Field Atlas &amp; Commercial Whitepaper (field-atlas-commercial-whitepaper.html)</span><span>11 / 12</span></div>
+      </div>
+    </section>
+
+    <!-- SLIDE 12: SUMMARY & NEXT STEPS -->
+    <section class="slide" data-slide="12">
+      <div>
+        <div class="kicker">Slide 12 · Summary &amp; Live Verification</div>
+        <h2>Inspect the Code, Run the Benchmarks, Test the Live App</h2>
+        <p class="lead">Everything in this pitch is inspectable right now — zero black boxes, zero external CDNs, 901 passing tests.</p>
+        <div class="grid-2">
+          <div class="card emerald">
+            <h3>1. Product Landing Page &amp; Interactive Sandbox</h3>
+            <p>Try the live ROI calculator, animated 3-Epoch visual, and interactive Decision Swimlane preview.</p>
+            <p style="margin-top:10px;"><a class="btn emerald" href="landing-page.html">Open Landing Page →</a></p>
+          </div>
+          <div class="card accent">
+            <h3>2. 7-Field Atlas &amp; Commercial Whitepaper</h3>
+            <p>Read the full plain-English deep dive across all 7 AI fields, 3–5 year trajectories, and commercial wedges.</p>
+            <p style="margin-top:10px;"><a class="btn active" href="field-atlas-commercial-whitepaper.html">Read Whitepaper →</a></p>
+          </div>
+          <div class="card violet">
+            <h3>3. Enterprise Product Deck (With ROI Calculator)</h3>
+            <p>Walk through buyer security guarantees, deployment options, and the 30-day enterprise pilot plan.</p>
+            <p style="margin-top:10px;"><a class="btn" href="enterprise-product-deck.html">Open Enterprise Deck →</a></p>
+          </div>
+          <div class="card amber">
+            <h3>4. Mission Control &amp; UX-as-Whitepaper</h3>
+            <p>Explore the 12-node System Atlas, What-If simulator, and day-to-day user workflow guide.</p>
+            <p style="margin-top:10px;">
+              <a class="btn" href="sovereign_mission_control.html">Mission Control</a>
+              <a class="btn" href="ux-as-whitepaper.html">UX Whitepaper</a>
+              <a class="btn" href="index.html">Hub</a>
+            </p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="notes-box"><strong>Speaker note:</strong> Close by inviting investors to open the Landing Page or Live App and test the ROI calculator and Blast-Radius Swimlane firsthand.</div>
+        <div class="slide-footer"><span>End of Investor Deck · Press Home to restart · Print/PDF ready</span><span>Sovereign Agent OS · 12 / 12</span></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="dot-nav" id="dot-nav" aria-label="Slide selector"></nav>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var total = slides.length;
+  var current = 0;
+  var counter = document.getElementById("slide-counter");
+  var fill = document.getElementById("progress-fill");
+  var dotNav = document.getElementById("dot-nav");
+  var btnNotes = document.getElementById("btn-notes");
+  var btnPrint = document.getElementById("btn-print");
+
+  slides.forEach(function (_, idx) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "dot" + (idx === 0 ? " active" : "");
+    b.textContent = String(idx + 1);
+    b.setAttribute("aria-label", "Go to slide " + (idx + 1));
+    b.addEventListener("click", function () { goTo(idx); });
+    dotNav.appendChild(b);
+  });
+  var dots = Array.prototype.slice.call(dotNav.querySelectorAll(".dot"));
+
+  function goTo(idx) {
+    current = Math.max(0, Math.min(total - 1, idx));
+    slides.forEach(function (s, i) { s.classList.toggle("active", i === current); });
+    dots.forEach(function (d, i) { d.classList.toggle("active", i === current); });
+    counter.textContent = (current + 1) + " / " + total;
+    fill.style.width = (((current + 1) / total) * 100).toFixed(2) + "%";
+  }
+
+  document.getElementById("btn-prev").addEventListener("click", function () { goTo(current - 1); });
+  document.getElementById("btn-next").addEventListener("click", function () { goTo(current + 1); });
+  btnNotes.addEventListener("click", function () {
+    document.body.classList.toggle("show-notes");
+    btnNotes.classList.toggle("active");
+  });
+  btnPrint.addEventListener("click", function () { window.print(); });
+
+  document.addEventListener("keydown", function (e) {
+    var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+    if (tag === "input" || tag === "select" || tag === "textarea") { return; }
+    if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); goTo(current + 1); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); goTo(current - 1); }
+    else if (e.key === "Home") { e.preventDefault(); goTo(0); }
+    else if (e.key === "End") { e.preventDefault(); goTo(total - 1); }
+    else if (e.key === "n" || e.key === "N") {
+      document.body.classList.toggle("show-notes");
+      btnNotes.classList.toggle("active");
+    }
+  });
+})();
+</script>
+</body>
+</html>

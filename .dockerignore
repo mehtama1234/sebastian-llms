@@ -1,0 +1,16 @@
+# Exclude agent metadata, git history, local environments, and build caches from Docker context
+.agents/
+.git/
+.gitignore
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+*.egg-info/
+.coding-agent-v1/
+blog/site/
+topics/qwen3-from-scratch/code/artifacts/parity/
+.DS_Store
+Thumbs.db

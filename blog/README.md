@@ -10,7 +10,12 @@ Welcome — **no AI background is required**. Every deck, dashboard, whitepaper,
 
 ## Start Here · Sovereign Agent OS (v1 → v7)
 
-- **[12-Slide Executive Deck](sovereign-os-deck.html)** — a 5-minute interactive presentation (arrow keys + speaker notes) walking from Epoch 1 flat-text loops to Epoch 3 zero-callback execution (`-90.62%` tokens, `$0.0255/Pass^3_safe`, `0` unsafe).
+- **[Product Landing Page](landing-page.html)** — high-craft dark editorial product showcase with an animated 3-Epoch visual, interactive ROI & token-savings calculator, live Decision Swimlane sandbox preview (with noise folding & Plain English / Technical toggle), and 7-Field Atlas cards.
+- **[Investor Pitch Deck (12 Slides)](investor-pitch-deck.html)** — market timing, 3-Epoch shift, 3–5 year wedge, verified empirical proof (`-90.62%` tokens, `$0.0255/Pass^3_safe`, `12/12` exploits blocked, `901/901` tests), moat, benchmark-derived unit economics (zero fabricated ARR/traction), GTM, pricing blueprint, and roadmap.
+- **[Enterprise Product Deck (11 Slides)](enterprise-product-deck.html)** — buyer-facing security & compliance guarantees (`AgentSec-Bench`, `ActionFirewall`, zero ERP credentials), live UX walkthroughs, an embedded interactive ROI calculator, self-hosted/air-gapped deployment options, and a 30-day pilot plan.
+- **[Field Atlas & Commercial Whitepaper](field-atlas-commercial-whitepaper.md)** — plain-English deep dive across all 7 AI fields (Coding Agents, Model Architecture, Inference/Memory, Training/RLVR, Safety/Evals, Human Sense-Making, Finance Governance) answering all 8 questions from problem statement to 3–5 year future and commercial opportunities.
+- **[UX as Whitepaper (Day-to-Day Guide)](ux-as-whitepaper.md)** — everyday-words guide explaining how non-experts, engineers, and regulated enterprise teams use Sovereign Agent OS day-to-day.
+- **[12-Slide Technical Executive Deck](sovereign-os-deck.html)** — a 5-minute interactive presentation (arrow keys + speaker notes) walking from Epoch 1 flat-text loops to Epoch 3 zero-callback execution (`-90.62%` tokens, `$0.0255/Pass^3_safe`, `0` unsafe).
 - **[Bird's-Eye Mission Control](sovereign_mission_control.html)** — live 12-node System Atlas, 5-second Causal Swimlane, risk-ranked Blast-Radius diffs, interactive What-If budget sliders, and built-in 60-second guide & glossary.
 - **[Unified Flagship Whitepaper (v1 → v7)](sovereign-agent-os-whitepaper.md)** — the complete end-to-end story in 3 layers: 2-minute plain-English summary, 12-station architecture walkthrough, and verified SHA-256 benchmark ledger.
 - **[Telemetry Cockpit (14 Tabs)](sovereign_os_cockpit.html)** — deep interactive Pareto frontiers, Harness Tax waterfalls, KV-cache heatmaps, and `master.db` receipts.

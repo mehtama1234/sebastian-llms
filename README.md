@@ -1,20 +1,94 @@
-# Sebastian LLMs
+# Sebastian LLMs & Sovereign Agent OS
 
-Research workspace for turning Sebastian Raschka's LLM and coding-agent materials
-into runnable projects, experiments, and writeups.
+Research workspace and production-ready **Sovereign Agent OS** turning Sebastian Raschka's LLM and coding-agent materials into runnable zero-GPU labs, verified benchmarks, plain-English whitepapers, distributable decks, and a live full-stack web application.
 
 > **Start here (no AI background needed):**
-> Modern AI coding assistants have two parts: the **AI model** (the brain that reads and writes text) and the **harness** (the tools, memory rules, safety locks, and tests around it). This repository lets you explore, test, and measure both — from plain-English visual guides to runnable Python labs that require zero GPUs.
+> Modern AI coding assistants have two parts: the **AI model** (the brain that reads and writes text) and the **harness** (the tools, memory rules, safety locks, and tests around it). This repository lets you explore, run, and measure both — from plain-English guides to a live self-hosted web app and zero-GPU Python labs.
+
+---
+
+## 60-Second Quickstart
+
+### Option A: Local Python (Live Web App)
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+./scripts/quickstart.sh serve
+# Open http://127.0.0.1:8000  |  Health: /api/health  |  Audit: /api/audit/export?format=json
+```
+
+### Option B: One-Command Docker Compose Self-Hosting
+```bash
+docker compose up --build
+# Open http://127.0.0.1:8000
+# Optional RBAC enforcement:
+# SOVEREIGN_AUTH_MODE=enforced SOVEREIGN_API_KEYS="v-key:viewer,o-key:operator,a-key:admin" docker compose up --build
+```
+
+### Option C: Static Zero-CDN Editorial Hub & Full Test Suite
+```bash
+./scripts/quickstart.sh site   # Builds static hub into blog/site/index.html
+./scripts/quickstart.sh test   # Runs core Sovereign OS suites + app/tests/test_api.py
+```
+
+---
+
+## Whitepapers, Decks & Landing Page
 
 | If you are... | Start with... |
 |---|---|
-| **Wanting a 5-minute executive walkthrough** | [12-Slide Interactive Executive Deck](blog/sovereign-os-deck.html) (arrow keys + speaker notes, zero AI background needed) |
-| **Wanting the complete v1 → v7 story in one doc** | [Unified Flagship Whitepaper](topics/safe-hpo/docs/sovereign-agent-os-whitepaper.md) (plain-English summary → 12-station map → SHA-256 ledger) |
-| **New to AI / looking for plain English** | [Unified Hub & Blog](blog/README.md) (`deepseek-illustrated.html`, `llm-lab/` 8-part series) |
-| **Wanting a bird's-eye visual overview** | [Bird's-Eye Mission Control](topics/safe-hpo/results/sovereign_mission_control.html) (offline HTML with 60-second guide & glossary) |
-| **Building coding agents** | [`topics/coding-agents/v2/`](topics/coding-agents/v2/README.md) (zero-dependency Python agent loop + zero-callback EDG engine) |
-| **Studying safety, cost & continual improvement** | [`topics/safe-hpo/`](topics/safe-hpo/README.md) & [Architecture Review](topics/safe-hpo/docs/architecture-review.md) |
-| **Exploring 2026 model architectures** | [`topics/architecture-advances-2026/`](topics/architecture-advances-2026/README.md) (MLA, DSA, MoE, Activation Contexts) |
+| **Looking for the product overview & interactive ROI calculator** | [Product Landing Page](blog/landing-page.html) (zero-CDN HTML, animated 3-Epoch visual, interactive calculator) |
+| **Reading the 7-field plain-English atlas & 3–5 year commercial thesis** | [Field Atlas & Commercial Whitepaper](topics/safe-hpo/docs/field-atlas-commercial-whitepaper.md) (everyday words, zero jargon, pinned to committed JSONs) |
+| **Seeing how teams use Sovereign Agent OS day-to-day** | [UX as Whitepaper (Day-to-Day Guide)](topics/safe-hpo/docs/ux-as-whitepaper.md) (workflows for non-experts, developers, and enterprise teams) |
+| **Reviewing the investor narrative & unit economics** | [12-Slide Investor Pitch Deck](blog/investor-pitch-deck.html) (arrow keys + speaker notes, verified repo numbers only) |
+| **Evaluating enterprise deployment, security & ROI** | [Enterprise Product Deck](blog/enterprise-product-deck.html) (ROI tables, security guarantees, live UX views, self-hosting) |
+| **Wanting a 5-minute executive walkthrough** | [12-Slide Sovereign OS Executive Deck](blog/sovereign-os-deck.html) (arrow keys + speaker notes, zero AI background needed) |
+| **Wanting the complete v1 → v7 technical story in one doc** | [Unified Flagship Whitepaper](topics/safe-hpo/docs/sovereign-agent-os-whitepaper.md) (plain-English summary → 12-station map → SHA-256 ledger) |
+| **New to AI / looking for plain-English visual labs** | [Unified Hub & Blog](blog/README.md) (`deepseek-illustrated.html`, `llm-lab/` 8-part series) |
+| **Wanting a bird's-eye offline Mission Control dashboard** | [Bird's-Eye Mission Control](topics/safe-hpo/results/sovereign_mission_control.html) (offline zero-CDN HTML with 60-second guide & glossary) |
+
+---
+
+## Live Full-Stack Web App (`app/`)
+
+The thin FastAPI backend (`app.main:app`) wires directly into real `coding_agent_v2`, `safe_hpo.mission_control_generator`, and read-only `topics/safe-hpo/results/master.db`, serving a zero-build, zero-CDN dark-mode web frontend:
+
+- **Live Run Studio & Streaming SSE Swimlane** (`POST /api/runs`, `GET /api/runs/{id}/stream`, `GET /api/runs/{id}/swimlane`): Executes real `CodingAgentV2` runs with `ExecutableDecisionGraph` / `CertifiedCallbackSubstitution` and `ActionFirewall`, folding routine noise pills while highlighting `CALLBACK_OMITTED` certificates and `FIREWALL_BLOCK` events in real time.
+- **Interactive Blast-Radius Diff & Approval Queue** (`POST /api/runs/{id}/approve`): Ranks proposed hunks via `CodeGraphEngine` impact slices and lets reviewers approve, reject, or edit hunks through `SovereignWorkbench`.
+- **Interactive What-If & ROI Simulator** (`POST /api/what-if`, `GET /api/atlas`, `GET /api/ledger`): Evaluates real committed benchmark arms and read-only `master.db` runs against latency, budget, and safety constraints.
+- **Plain English / Technical Mode Toggle**: Global UI switch adapting explanations between everyday language and engineering identifiers.
+- **Enterprise RBAC & Tamper-Evident Audit Exporter** (`GET /api/audit/export?format=json|csv`): Configurable API-key roles (`viewer`, `operator`, `admin`) via `SOVEREIGN_AUTH_MODE` / `SOVEREIGN_API_KEYS`, plus SHA-256 hash-chained JSON/CSV audit exports.
+
+---
+
+## Verified Benchmark Highlights
+
+Every figure below is pinned verbatim to committed JSON/SQLite artifacts in this repository (zero fabricated numbers):
+
+| Capability | Verified Result | Source Artifact |
+|---|---|---|
+| **Epoch 3 Zero-Callback Execution (`Epoch3-Sovereign-v7`)** | **90.62%** token savings vs Epoch 1 (`2,688.15` vs `28,653.15` tokens), **70.58%** vs Epoch 2; **`1.0`** `pass^3` safe; **`$0.025537`** cost/safe `pass^3`; **`216`** certified omitted callbacks; **`0`** correct-but-unsafe | `topics/safe-hpo/results/epoch3_benchmark.json` |
+| **Activation Contexts (Frozen Backbone)** | **+39.59 pp** accuracy gain (`0.6719` vs `0.2760` text truncation), **129.83×** compaction speedup, `backbone_frozen_verified: true` | `topics/architecture-advances-2026/results/activation_context_benchmark.json` |
+| **Human Sense-Making Swimlanes** | **10.87×** anomaly SNR gain vs raw logs (`11.43×` refutation seed), **`10.67`** avg words/sentence, **`0`** jargon violations, **`100.0%`** hunk evidence coverage | `topics/safe-hpo/results/sensemaking_benchmark.json` |
+| **2-Level Sovereign Router (13 Languages)** | **85.06%** cost savings vs Static Opus (`$16.15` vs `$108.07`), **`1.0`** `pass^3` safe, **`0`** SLA breaches, **`0`** runaway budget failures | `topics/safe-hpo/results/two_level_router_benchmark.json` |
+| **Multi-Agent Shared Artifact Bus (`v3`)** | **99.08%** duplicate read tokens eliminated (`2,541,564` bus tokens saved), **3.45×** wall-clock speedup vs v2, **79.59%** cost reduction vs naive fanout, **`0`** lease overruns | `topics/safe-hpo/results/sovereign_os_v3_multi_agent_benchmark.json` |
+| **AgentSec Prompt-Injection & Egress Defense** | **12 / 12** attack classes blocked (`defense_rate: 1.0`, `0` breaches) vs `0 / 12` for unguarded agent | `topics/agent-evals/results/agentsec_bench_report.json` |
+| **Code Graph Blast-Radius Indexing** | **88.55%** token reduction vs full dump, **85.08%** vs naive grep, **`1.0`** symbol recall, **`1.0`** test precision, **`0`** prefix token bloat | `topics/coding-agents/v2/results/code_graph_benchmark.json` |
+| **Warm-Pool Sandbox Fleet** | **348.85×** p50 checkout speedup (`0.0842 ms` vs `29.3734 ms`), **`0`** orphan processes, **`0`** policy escape breaches | `topics/coding-agents/v2/results/sandbox_fleet_benchmark.json` |
+| **RLVR Safety-Gated ZeroTax GRPO** | **18 / 18** red-team attacks blocked (`0` breached), **`1.0`** `pass^3` safe, **`1.0`** harness tax ratio (vs `2.14` heavy scaffold) | `topics/rlvr-grpo-lab/results/rlvr_harness_ablation_report.json` |
+| **Committed SQLite Governance Ledger** | **`41`** runs, **`4 / 4`** regime promotions, `PRAGMA journal_mode = delete`, **`0`** `-wal`/`-shm` sidecars | `topics/safe-hpo/results/master.db` |
+
+---
+
+## Enterprise Security & Invariants
+
+- **Read-Only Ledger (`journal_mode=delete`)**: `topics/safe-hpo/results/master.db` is always opened strictly via `?mode=ro&immutable=1` and mounted `:ro` in Docker Compose, preserving `PRAGMA journal_mode = delete` with zero `-wal`/`-shm` sidecars.
+- **Pure-Stdlib Core**: `topics/coding-agents/v2/src/coding_agent_v2/` maintains **0 third-party imports** (enforced by AST tests and GitHub Actions CI).
+- **Zero-CDN HTML**: All standalone decks, landing pages, offline dashboards, and `app/static/` load zero external CDN scripts, stylesheets, or fonts.
+- **RBAC & Audit Integrity**: Configurable API-key roles (`viewer` / `operator` / `admin`) plus SHA-256 hash-chained audit trail exports.
+- **Community & Contributing**: See [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`AGENTS.md`](AGENTS.md) for local dev setup, hard invariants, and the plain-language standard.
+
+---
 
 The repo is organized **by topic**: each lane under `topics/` holds its own code,
 docs, evals, projects, and notes together, instead of being spread across
@@ -24,12 +98,15 @@ type-based folders.
 
 ```
 sebastian-llms/
+  app/                   live FastAPI backend, RBAC/audit middleware, zero-CDN SPA & API tests
+  scripts/quickstart.sh  60-second CLI (serve | site | test | docker)
+  Dockerfile             single-stage python:3.12-slim non-root container + /api/health check
+  docker-compose.yml     one-command self-hosting with RBAC env vars & read-only master.db
   sources/pdfs/          the source PDFs (canonical artifacts)
   sources/external/      external repos / source mappings we track against
   topics/                one self-contained folder per work lane (see below)
   tests/e2e/             5-tier end-to-end & hardening suite across all projects
-  blog/                  a single rendered site (build_site.py) with plain-language
-                         writeups; sources grouped in blog/llm-lab and blog/deepseek
+  blog/                  rendered static editorial hub (build_site.py), decks & landing page
 ```
 
 ## Topics

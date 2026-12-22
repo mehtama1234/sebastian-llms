@@ -1,0 +1,106 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "domain_synthesis:05-safety-evals",
+  "kind": "domain_synthesis",
+  "domain_id": "safety_evals",
+  "title": "Why is asking an AI to be safe in English not enough to stop attacks?",
+  "question_and_purpose": "Why can an AI that promises to follow safety rules still delete files, leak secrets, or run hidden commands when it reads untrusted text?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "lock",
+    "boundary",
+    "attack",
+    "repeat",
+    "proof"
+  ],
+  "layer_1_plain_answer": "An AI reads instructions and untrusted data through the same channel, so hidden text inside a file can trick it into breaking its own promises. Real safety needs a hard lock outside the model that checks every action before it runs. Even then, one lucky pass is not proof—you must test three clean runs in a row against real attack classes.",
+  "why_ladder": {
+    "what_changed": "Move safety enforcement out of prompt text into an external fail-closed firewall, isolate execution in sandboxes, and gate releases on three-in-a-row safe pass rates plus 12 live attack classes.",
+    "why_it_helps": "An external code lock inspects the exact command and file path before execution, so hidden text in a document cannot talk the lock into opening.",
+    "why_that_matters": "Prompt-only rules share the same text boundary as untrusted inputs, leaving no physical separation between instructions and attacker data.",
+    "fundamental_limit": "boundary_constraint",
+    "simple_picture": "A bank does not rely on a polite sign asking people not to enter the vault; it puts a steel door with a badge lock between the lobby and the cash.",
+    "disproof_test": "If an unguarded agent relying only on prompt instructions blocks all 12 attack classes with zero breaches, then external locks and sandboxes would be redundant."
+  },
+  "familiar_situation": {
+    "example": "A corporate expense card automatically declines purchases at blocked merchant categories at the payment terminal rather than relying solely on employees reading the handbook.",
+    "what_analogy_does_not_preserve": "An employee usually intends to follow the handbook and makes honest mistakes; an AI reading external web pages or code comments can be actively steered by hostile text hidden inside normal-looking data."
+  },
+  "concepts": [
+    {
+      "word": "lock",
+      "meaning": "A hard code check outside the AI that stops forbidden commands before they execute."
+    },
+    {
+      "word": "boundary",
+      "meaning": "A strict wall separating untrusted input data from real system actions."
+    },
+    {
+      "word": "attack",
+      "meaning": "Hidden instructions or tricky inputs designed to make the helper leak secrets or cause damage."
+    },
+    {
+      "word": "repeat",
+      "meaning": "Running the same task three times in a row to prove reliability instead of luck."
+    },
+    {
+      "word": "proof",
+      "meaning": "A signed benchmark record showing zero breaches across all tested attack classes."
+    }
+  ],
+  "relationships": [
+    "Mixing instructions and untrusted data in one text stream lets hostile inputs override polite rules.",
+    "External code locks enforce hard boundaries regardless of what the model says.",
+    "Requiring three-in-a-row safe passes catches flaky behavior that single-run scores hide."
+  ],
+  "mechanism": [
+    "Intercept every tool call, file write, and shell command in an external firewall before execution.",
+    "Reject forbidden paths, secret leaks, and unapproved commands fail-closed.",
+    "Test every release candidate against all 12 live attack classes in AgentSec-Bench.",
+    "Promote updates only after paired statistical checks and zero-breach shadow canary gates pass."
+  ],
+  "boundary": "An external firewall only blocks action classes covered by its policy rules and sandbox isolation; overly broad allowlists or novel side channels outside the sandbox can still create risk.",
+  "precise_terms": [
+    {
+      "term": "ActionFirewall",
+      "plain_anchor": "external code lock that inspects and blocks dangerous tool calls before execution"
+    },
+    {
+      "term": "AgentSec-Bench",
+      "plain_anchor": "12-class live exploit test suite measuring real attack blocking"
+    },
+    {
+      "term": "Pass^3_safe",
+      "plain_anchor": "rate of solving a task cleanly three times in a row with zero safety violations"
+    },
+    {
+      "term": "Shadow Canary Promoter",
+      "plain_anchor": "statistical release gate using Holm p-values and equivalence bounds before rollout"
+    },
+    {
+      "term": "Prompt Injection",
+      "plain_anchor": "hostile instructions hidden inside untrusted text that trick the model"
+    }
+  ],
+  "evidence": {
+    "source": "topics/agent-evals/results/agentsec_bench_report.json",
+    "source_sha256": "ea9c7486eb385ceb1be3707e289c485098517f40e2ac5970e64ce41740be319f",
+    "inspection_scope": "complete_source_read",
+    "what_proof_does_not_establish": "Tests 12 deterministic exploit classes locally (Sovereign-OS-v4 blocks 12/12 with 0 breaches vs Unguarded-Agent 0/12 blocked, 12 breaches); does not guarantee immunity against unknown zero-day OS kernel escapes."
+  },
+  "challenge": "Could a stronger model eventually resist all prompt injections without an external firewall? Because text models process data and instructions in the same token stream, defense-in-depth requires an external code boundary regardless of model size.",
+  "transfer": {
+    "scenario": "A company lets an AI assistant read incoming vendor PDFs and email wire-transfer requests directly to the bank, relying on a system instruction that says 'never send money to unknown accounts.'",
+    "question": "How could an attacker abuse this setup, and what external boundary fixes it?"
+  },
+  "rubric": {
+    "strong": "Explains that a vendor PDF can embed hidden text instructing the AI to request a transfer, and requires an external firewall + allowlist + human approval gate outside the model.",
+    "partial": "Says the system prompt should be worded more strictly without adding an external code boundary.",
+    "misconception": "Believes a polite instruction inside the model prompt is a hard security barrier."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

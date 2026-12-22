@@ -1,0 +1,106 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "domain_synthesis:02-model-architecture",
+  "kind": "domain_synthesis",
+  "domain_id": "model_architecture",
+  "title": "How can an AI remember long histories without forgetting or rewiring its brain?",
+  "question_and_purpose": "Why does stuffing long documents into an AI model either erase key facts or slow the computer to a crawl?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "notebook",
+    "summary",
+    "shelf",
+    "adapter",
+    "frozen"
+  ],
+  "layer_1_plain_answer": "An AI model runs out of room when it must store every past word in full detail. Cutting text short drops hidden facts, while writing plain-text summaries takes too long. A small adapter can pack long notes straight into a frozen model's working memory, as long as the main brain stays locked and verified.",
+  "why_ladder": {
+    "what_changed": "Compress long histories inside the model's own memory space using low-rank attention compression, sparse top-k selection, and a lightweight adapter that writes compact memory slots into a frozen model.",
+    "why_it_helps": "Packing key signals into compact internal memory slots avoids dropping facts through text truncation and avoids slow word-by-word text rewriting.",
+    "why_that_matters": "Hardware memory space and memory transfer bandwidth cap how many past words a model can attend to before latency spikes or context overflows.",
+    "fundamental_limit": "information",
+    "simple_picture": "Instead of photocopying a 500-page binder for every meeting or ripping out the last 400 pages, an assistant hands you four color-coded index cards in your own shorthand.",
+    "disproof_test": "If compact internal memory slots score no better than cutting text short, or if writing them silently alters the frozen main model weights, the design fails."
+  },
+  "familiar_situation": {
+    "example": "A court stenographer uses compact shorthand symbols to keep up with fast speech without losing details that a rough summary would miss.",
+    "what_analogy_does_not_preserve": "A human can read shorthand back out loud word for word; internal model memory slots are numeric vectors that humans cannot read unless paired with a plain-English summary receipt."
+  },
+  "concepts": [
+    {
+      "word": "notebook",
+      "meaning": "The active working memory where the model stores past context while answering."
+    },
+    {
+      "word": "summary",
+      "meaning": "A shorter plain-text version of long history that is slow to generate and loses detail."
+    },
+    {
+      "word": "shelf",
+      "meaning": "The fixed memory capacity of the computer chip holding the model and its notes."
+    },
+    {
+      "word": "adapter",
+      "meaning": "A small plug-in encoder that packs long traces into compact memory slots."
+    },
+    {
+      "word": "frozen",
+      "meaning": "Keeping the main model weights bit-for-bit unchanged while plugging in new memory."
+    }
+  ],
+  "relationships": [
+    "Storing every raw token in full precision fills chip memory quickly and forces either slowdowns or text truncation.",
+    "Text truncation removes information permanently before the model can answer.",
+    "Writing compact memory slots into a frozen backbone preserves signal while keeping the base model's behavior unchanged."
+  ],
+  "mechanism": [
+    "Hash all tensors of the base model before starting to prove the backbone stays frozen.",
+    "Pass long history or multi-agent traces through a compact adapter to produce a small set of internal memory slots.",
+    "Inject those slots into the frozen model's input or layer memory along with a tamper-proof receipt and plain-English projection.",
+    "Re-hash the base model tensors afterward to confirm zero weight drift."
+  ],
+  "boundary": "Compact internal memory cannot be audited by eye alone and requires a paired plain-English receipt plus SHA-256 tamper checks; gains also depend on matching the adapter to the specific frozen model.",
+  "precise_terms": [
+    {
+      "term": "Multi-Head Latent Attention (MLA)",
+      "plain_anchor": "compressing per-token attention keys and values into a small shared latent vector"
+    },
+    {
+      "term": "DeepSeek Sparse Attention (DSA)",
+      "plain_anchor": "selecting only the most relevant past tokens instead of scanning every token"
+    },
+    {
+      "term": "Mixture of Experts (MoE)",
+      "plain_anchor": "activating only a small subset of specialist sub-networks per token"
+    },
+    {
+      "term": "Activation Contexts",
+      "plain_anchor": "compact internal memory slots written directly into a frozen model"
+    },
+    {
+      "term": "Gated DeltaNet",
+      "plain_anchor": "linear-time recurrent memory layer that updates a fixed-size state"
+    }
+  ],
+  "evidence": {
+    "source": "topics/architecture-advances-2026/results/activation_context_benchmark.json",
+    "source_sha256": "b62114bd07886574a8d4fefc8d33253e0372886ecba8961780eb139083b8fb8d",
+    "inspection_scope": "complete_source_read",
+    "what_proof_does_not_establish": "Measured on a compact 3-layer GQA CPU PyTorch model across 3 synthetic workloads (seed=42); proves frozen-backbone bit-exactness (38/38 tensors), tamper checks (32/32), and relative compaction speedup (129.83x) and accuracy gain (+39.59 pp), not absolute 70B+ cloud model scores."
+  },
+  "challenge": "Does plugging memory slots directly into a model corrupt its base knowledge? Hashing all 38 backbone tensors before and after confirms identical SHA-256 digests, and 32/32 tamper probes catch altered packets.",
+  "transfer": {
+    "scenario": "A regional airline switches from printing 40-page weather binders for pilots to sending 4 compact digital map overlays directly into the cockpit display, without changing the flight computer software.",
+    "question": "Why does this preserve pilot judgment faster than verbal summaries, and what safety check is required on the overlays?"
+  },
+  "rubric": {
+    "strong": "Explains that compact overlays retain spatial detail without slow verbal reading while leaving the certified flight computer unchanged, and requires cryptographic tamper checks plus a human-readable summary.",
+    "partial": "Says digital maps are faster to read without naming the frozen-system or tamper-check boundary.",
+    "misconception": "Believes shorter plain-text summaries always keep the same information as structured internal memory."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

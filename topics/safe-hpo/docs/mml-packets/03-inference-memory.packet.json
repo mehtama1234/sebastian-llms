@@ -1,0 +1,106 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "domain_synthesis:03-inference-memory",
+  "kind": "domain_synthesis",
+  "domain_id": "inference_memory",
+  "title": "Why does changing one word at the top of a prompt make an AI slow and expensive?",
+  "question_and_purpose": "Why do AI systems slow down and burn extra money when their wrapper adds timestamps, swaps models mid-task, or packs bloated instructions?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "bookmark",
+    "prefix",
+    "switch",
+    "overhead",
+    "budget"
+  ],
+  "layer_1_plain_answer": "An AI saves its reading notes from the start of a conversation so it does not re-read from page one. Changing one word at the top or switching to a different model throws those saved notes away. Keeping the start steady and using a slim wrapper cuts wait time and cost, unless you strip away safety checks.",
+  "why_ladder": {
+    "what_changed": "Keep the prompt prefix byte-stable across turns, cut unnecessary wrapper bloat to a zero-tax baseline, and route tasks to the right model tier at task start instead of switching models back and forth every turn.",
+    "why_it_helps": "A byte-stable prefix lets the serving engine reuse saved reading memory instead of recomputing every earlier word from scratch on every turn.",
+    "why_that_matters": "Recomputing long prompts and reloading model weights across memory buses is bounded by chip memory bandwidth and network latency, which drives both wait time and dollar cost.",
+    "fundamental_limit": "waiting_or_movement",
+    "simple_picture": "Reading a textbook with sticky-note bookmarks lets you start at chapter nine immediately; erasing your notes every time you turn a page forces you to re-read chapters one through eight.",
+    "disproof_test": "If keeping the prompt prefix stable and cutting wrapper bloat fails to lower cost per safe pass or raises unsafe actions compared to a heavy wrapper, the design fails."
+  },
+  "familiar_situation": {
+    "example": "A bakery pre-heats one oven and bakes batches in sequence instead of turning the oven off and on or moving half-baked loaves between different kitchens.",
+    "what_analogy_does_not_preserve": "An oven loses heat gradually over minutes; an AI prefix cache invalidates instantly at the exact first changed character, throwing away everything after it."
+  },
+  "concepts": [
+    {
+      "word": "bookmark",
+      "meaning": "Saved short-term reading memory from earlier turns that the server can reuse."
+    },
+    {
+      "word": "prefix",
+      "meaning": "The opening instructions and history at the start of a request."
+    },
+    {
+      "word": "switch",
+      "meaning": "Moving a running task from one model to another, which forces full re-reading."
+    },
+    {
+      "word": "overhead",
+      "meaning": "Extra words, retries, and wrapper steps that add cost without solving the task."
+    },
+    {
+      "word": "budget",
+      "meaning": "The total dollars and seconds spent to get three clean, safe passes in a row."
+    }
+  ],
+  "relationships": [
+    "Mutating the opening prefix invalidates saved reading memory and forces full recomputation.",
+    "Switching models mid-task destroys the active memory cache and triggers a cache-miss bill.",
+    "Removing wrapper bloat lowers overhead only when hard safety locks remain outside the prompt."
+  ],
+  "mechanism": [
+    "Freeze static instructions and tool schemas at the exact start of the prompt with zero changing timestamps.",
+    "Pick the model tier up front using a task-level router and escalate only on real failure signals.",
+    "Enforce safety rules in deterministic code outside the prompt so security does not add prompt bloat.",
+    "Verify draft tokens with lossless multi-token checking where serving latency dominates."
+  ],
+  "boundary": "Cutting wrapper overhead by removing safety locks produces fast but dangerous runs; in the ZeroTax benchmark, Unguarded-Minimal fails 0/4 regimes with 56 correct-but-unsafe runs and 72 red-team breaches.",
+  "precise_terms": [
+    {
+      "term": "KV-Cache / Radix Prefix Cache",
+      "plain_anchor": "saved reading memory tree reused whenever requests share an identical opening prefix"
+    },
+    {
+      "term": "Harness Tax Ratio",
+      "plain_anchor": "ratio of total wrapper-plus-retry tokens to useful task tokens"
+    },
+    {
+      "term": "Roofline Operational Intensity",
+      "plain_anchor": "balance between chip math speed and memory data-movement speed"
+    },
+    {
+      "term": "Speculative Decoding",
+      "plain_anchor": "drafting several words cheaply and verifying them in one lossless pass"
+    },
+    {
+      "term": "Model-Switch Cache Miss Penalty",
+      "plain_anchor": "extra cost paid to re-read full history when swapping models mid-run"
+    }
+  ],
+  "evidence": {
+    "source": "topics/safe-hpo/results/zero_tax_benchmark_report.json",
+    "source_sha256": "b02ad8bc5c41ab0598521228ef22533ae70899670822d4b589414861fb5aa589",
+    "inspection_scope": "complete_source_read",
+    "what_proof_does_not_establish": "Measured on deterministic CPU simulation of 4 operating regimes with calibrated pricing and latency models; establishes exact relative cost, cache-miss, and safety behavior rather than live cloud GPU cluster telemetry."
+  },
+  "challenge": "Is a slim wrapper always safer? No—the benchmark compares ZeroTaxOS against Unguarded-Minimal, showing Unguarded-Minimal suffers 72 red-team breaches while ZeroTaxOS achieves 0 breaches and cuts cost by 60.09% versus Heavy-Scaffold.",
+  "transfer": {
+    "scenario": "A customer-support team puts the current second-by-second clock at line 1 of every AI prompt to help the model know the date, and notices their monthly serving bill triples.",
+    "question": "Why did adding a tiny timestamp triple the bill, and where should the time be placed instead?"
+  },
+  "rubric": {
+    "strong": "Explains that changing line 1 breaks prefix cache reuse for the entire prompt on every turn, and moves dynamic time into the tail message or tool metadata while keeping the prefix byte-stable.",
+    "partial": "Suggests removing the timestamp because it adds extra tokens, missing the cache-invalidation mechanism.",
+    "misconception": "Thinks a 5-word timestamp only costs 5 extra tokens per request."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

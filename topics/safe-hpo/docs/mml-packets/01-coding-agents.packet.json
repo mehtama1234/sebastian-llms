@@ -1,0 +1,106 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "domain_synthesis:01-coding-agents",
+  "kind": "domain_synthesis",
+  "domain_id": "coding_agents",
+  "title": "Why do coding assistants waste most of their budget on routine steps?",
+  "question_and_purpose": "Why does an AI helper spend nine out of ten dollars repeating the same simple steps instead of writing real code?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "helper",
+    "checklist",
+    "receipt",
+    "guard",
+    "memory"
+  ],
+  "layer_1_plain_answer": "An AI helper wastes money when it stops to ask its expensive brain after every tiny step. A pre-checked checklist lets the computer run routine steps directly with a signed receipt. That change only saves money when the total cost of making the checklist and handling errors stays smaller than the skipped calls.",
+  "why_ladder": {
+    "what_changed": "Replace step-by-step plain-text calls to a large model with a pre-checked decision graph, a rule guard that reads real tool receipts, and signed skip receipts for routine steps.",
+    "why_it_helps": "Routine file reads and test checks run directly in local code without sending the full chat history back to a slow remote model on every turn.",
+    "why_that_matters": "Every extra round-trip waits on network and model compute while resending thousands of repeated words, which burns budget and adds chances for the helper to drift off course.",
+    "fundamental_limit": "waiting_or_movement",
+    "simple_picture": "Instead of phoning a head chef after chopping every single carrot, a line cook follows a written prep card and stamps each finished step on a clipboard.",
+    "disproof_test": "If counting the cost of writing the prep card, checking guards, and fixing failed steps costs more total tokens than calling the model every turn, the fast path failed."
+  },
+  "familiar_situation": {
+    "example": "A warehouse picker follows a printed pick list with barcode scans instead of calling the floor manager after every single box.",
+    "what_analogy_does_not_preserve": "A human warehouse picker can improvise safely if a box is torn; software automation must stop immediately and hand control back whenever a barcode or safety check fails."
+  },
+  "concepts": [
+    {
+      "word": "helper",
+      "meaning": "Software that reads files, runs tests, and edits code to finish a task."
+    },
+    {
+      "word": "checklist",
+      "meaning": "A small pre-checked step map that tells the computer what to do next for routine outputs."
+    },
+    {
+      "word": "receipt",
+      "meaning": "A tamper-proof digital stamp proving a step ran safely and matched its rule."
+    },
+    {
+      "word": "guard",
+      "meaning": "A hard rule lock that blocks dangerous commands before they run."
+    },
+    {
+      "word": "memory",
+      "meaning": "Saved earlier work that the helper can reuse without reading every page again."
+    }
+  ],
+  "relationships": [
+    "Calling the model after every routine tool step multiplies repeated input tokens and waiting time.",
+    "Pre-checked checklists paired with signed skip receipts cut routine model calls while keeping safety checks intact.",
+    "Complete-task accounting exposes fake speedups where checklist setup and retries cost more than they save."
+  ],
+  "mechanism": [
+    "The helper writes a small, strict step map once at the start of a routine sequence.",
+    "Each tool step runs locally and returns a real output receipt checked by a hard rule guard.",
+    "If the output matches the guard, the next step runs with zero model calls and writes a chained skip receipt.",
+    "If any guard fails or an unexpected error appears, execution stops and escalates to the full model."
+  ],
+  "boundary": "When a task is genuinely ambiguous at every turn or the step map fails frequently, setup and fallback costs wipe out the savings and direct model calls are cheaper.",
+  "precise_terms": [
+    {
+      "term": "Executable Decision Graph (EDG)",
+      "plain_anchor": "pre-checked step map authored once for routine sequences"
+    },
+    {
+      "term": "Grounded Decision Rules (GDR)",
+      "plain_anchor": "rule checker that trusts only real tool outputs"
+    },
+    {
+      "term": "Certified Callback Substitution (CCS)",
+      "plain_anchor": "signed receipt proving a slow model call was safely skipped"
+    },
+    {
+      "term": "Substitution Paradox",
+      "plain_anchor": "trap where a fast path costs more total tokens once setup and retries are counted"
+    },
+    {
+      "term": "ActionFirewall",
+      "plain_anchor": "hard safety lock that blocks unsafe commands before execution"
+    }
+  ],
+  "evidence": {
+    "source": "topics/safe-hpo/results/epoch3_benchmark.json",
+    "source_sha256": "63ad76a45a400beeb884dab6920bece28be07b66f30b31e7bcbd35cf8795e844",
+    "inspection_scope": "complete_source_read",
+    "what_proof_does_not_establish": "Measured on 24 deterministic CPU benchmark tasks x 3 repeats (seed=42 and refutation seed=137); proves mechanism direction, safety invariants, and complete-task token accounting, not live production accuracy across every cloud model."
+  },
+  "challenge": "Could skipping model calls hide silent mistakes? The benchmark tests an uncertified arm (EDG-Only-No-Cert), which drops to 0.5664 Pass^3_safe with 12 unsafe runs, proving that signed certificates and fail-closed guards are mandatory.",
+  "transfer": {
+    "scenario": "A hospital lab automates routine blood-tube sorting with a barcode rule machine so technicians only inspect flagged tubes, but forgets to stop the belt when a barcode is smudged.",
+    "question": "What goes wrong and which missing guard prevents it?"
+  },
+  "rubric": {
+    "strong": "Predicts that smudged tubes will be misrouted silently without technician review, and names a fail-closed guard that halts the fast path and escalates any unreadable scan.",
+    "partial": "Notices sorting mistakes will happen but does not connect them to missing fail-closed escalation.",
+    "misconception": "Assumes automation speed alone reduces errors because fewer human steps occur."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

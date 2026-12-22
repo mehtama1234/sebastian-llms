@@ -19,3 +19,7 @@ blog/site/
 
 # Python build metadata
 *.egg-info/
+
+# Local agent teamwork coordination metadata (never commit)
+.agents/
+

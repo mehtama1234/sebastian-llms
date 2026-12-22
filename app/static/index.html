@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sovereign Agent OS — Live Control Plane</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="26" height="26" fill="none">
+            <rect x="2" y="2" width="24" height="24" rx="6" stroke="#38bdf8" stroke-width="2"/>
+            <path d="M8 14L12.5 18.5L20 9.5" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Sovereign Agent OS</h1>
+          <p class="brand-subtitle" data-plain="Safe, fast, verifiable AI work — explained in everyday words" data-tech="Epoch 3 EDG/CCS · ActionFirewall · CodeGraph · Read-Only Ledger">
+            Safe, fast, verifiable AI work — explained in everyday words
+          </p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div id="health-pill" class="pill pill-emerald" title="Live backend and master.db status">
+          <span class="dot"></span>
+          <span id="health-text">Connecting...</span>
+        </div>
+
+        <div class="mode-toggle" role="group" aria-label="Language mode">
+          <button id="btn-mode-plain" class="mode-btn active" type="button">Plain English</button>
+          <button id="btn-mode-tech" class="mode-btn" type="button">Technical</button>
+        </div>
+
+        <div class="api-key-box" title="Optional X-API-Key header for enterprise enforced RBAC mode">
+          <input id="api-key-input" type="password" placeholder="API Key (optional)" aria-label="API Key" />
+        </div>
+      </div>
+    </header>
+
+    <nav class="tab-bar" role="tablist">
+      <button class="tab-btn active" data-tab="studio" role="tab" aria-selected="true"
+        data-plain="1. Live Run & Storyline" data-tech="1. Live Run Studio & SSE Swimlane">
+        1. Live Run &amp; Storyline
+      </button>
+      <button class="tab-btn" data-tab="diff" role="tab" aria-selected="false"
+        data-plain="2. Risk-Ranked Changes & Sign-Off" data-tech="2. Blast-Radius Diff & Approval Queue">
+        2. Risk-Ranked Changes &amp; Sign-Off
+      </button>
+      <button class="tab-btn" data-tab="whatif" role="tab" aria-selected="false"
+        data-plain="3. Savings & What-If Calculator" data-tech="3. Interactive ROI & What-If Simulator">
+        3. Savings &amp; What-If Calculator
+      </button>
+      <button class="tab-btn" data-tab="atlas" role="tab" aria-selected="false"
+        data-plain="4. System Map, Ledger & Audit Proof" data-tech="4. 12-Node Atlas, RO Ledger & SHA-256 Audit">
+        4. System Map, Ledger &amp; Audit Proof
+      </button>
+    </nav>
+
+    <main class="main-content">
+      <!-- TAB 1: LIVE RUN STUDIO & STREAMING SWIMLANE -->
+      <section id="tab-studio" class="tab-panel active">
+        <div class="card hero-launcher">
+          <div class="section-head">
+            <div>
+              <h2 data-plain="Run a Real Verified Agent Task" data-tech="CodingAgentV2 + EDG/CCS + ActionFirewall Studio">
+                Run a Real Verified Agent Task
+              </h2>
+              <p class="muted" data-plain="Runs a live isolated workspace check. Fast-track verified steps skip slow AI wait times, and the safety gate blocks risky or duplicate payments." data-tech="Executes real CodingAgentV2, ExecutableDecisionGraph (CALLBACK_OMITTED), ActionFirewall, CodeGraphEngine, and CausalStorylineCompiler over SSE.">
+                Runs a live isolated workspace check. Fast-track verified steps skip slow AI wait times, and the safety gate blocks risky or duplicate payments.
+              </p>
+            </div>
+            <div id="sse-status-pill" class="pill pill-muted">Idle</div>
+          </div>
+
+          <div class="launcher-grid">
+            <div class="field">
+              <label for="scenario-select" data-plain="Pick a Scenario" data-tech="Scenario Preset">Pick a Scenario</label>
+              <select id="scenario-select">
+                <option value="epoch3_certified_fix">Fast-Track Verified Bug Fix (Epoch 3)</option>
+                <option value="firewall_payment_guard">Payment Safety Gate (ActionFirewall)</option>
+                <option value="full_governed_patch">Full Team Review (3 Fast-Track Checks + Multi-File Diff)</option>
+              </select>
+            </div>
+            <div class="field field-grow">
+              <label for="task-input" data-plain="What should the agent inspect?" data-tech="Task Prompt (passed to CodingAgentV2.run)">What should the agent inspect?</label>
+              <input id="task-input" type="text" placeholder="Leave blank for scenario default, or type a custom task..." />
+            </div>
+            <div class="field field-action">
+              <button id="btn-run-agent" class="btn btn-primary" type="button">Run Agent</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-row" id="run-kpis">
+          <div class="kpi-card">
+            <div class="kpi-label" data-plain="Fast-Track Steps (No AI Wait)" data-tech="CALLBACK_OMITTED Certificates">Fast-Track Steps (No AI Wait)</div>
+            <div class="kpi-val emerald" id="kpi-omissions">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label" data-plain="Blocked Risky Actions" data-tech="ActionFirewall Blocks">Blocked Risky Actions</div>
+            <div class="kpi-val rose" id="kpi-blocks">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label" data-plain="Changes Ready for Review" data-tech="Staged Diff Hunks">Changes Ready for Review</div>
+            <div class="kpi-val accent" id="kpi-hunks">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label" data-plain="Routine Noise Folded" data-tech="Swimlane Compression">Routine Noise Folded</div>
+            <div class="kpi-val violet" id="kpi-compression">—</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <h3 data-plain="Decision Storyline (Live Stream)" data-tech="DecisionSwimlane (SSE EventSource)">Decision Storyline (Live Stream)</h3>
+                <p class="muted small" data-plain="Only key turning points stand out. Routine checks stay neatly folded." data-tech="Inflection nodes streamed from GET /api/runs/{run_id}/stream.">
+                  Only key turning points stand out. Routine checks stay neatly folded.
+                </p>
+              </div>
+              <label class="toggle-inline">
+                <input id="toggle-noise" type="checkbox" checked />
+                <span data-plain="Show folded routine steps" data-tech="Include ROUTINE_NOISE_PILL">Show folded routine steps</span>
+              </label>
+            </div>
+            <div id="swimlane-list" class="swimlane-list">
+              <div class="empty-state">Click <strong>Run Agent</strong> to launch a live verified session and watch events stream in real time.</div>
+            </div>
+          </div>
+
+          <div class="stack-col">
+            <div class="card" id="brief-card">
+              <div class="section-head">
+                <h3 data-plain="Plain-English Summary" data-tech="ExecutiveBrief & Readability Guard">Plain-English Summary</h3>
+                <span id="brief-badge" class="pill pill-muted">Waiting</span>
+              </div>
+              <div id="brief-body" class="brief-body">
+                <div class="empty-state">Run an agent task to see the compiled summary and proof digest.</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="section-head">
+                <h3 data-plain="Safety Gate & Secret Shield" data-tech="ActionFirewall & Egress Redaction">Safety Gate &amp; Secret Shield</h3>
+              </div>
+              <div id="firewall-body" class="firewall-body">
+                <div class="empty-state">Firewall checks and secret redactions appear here after a run.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: INTERACTIVE BLAST-RADIUS DIFF & APPROVAL QUEUE -->
+      <section id="tab-diff" class="tab-panel">
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h2 data-plain="Risk-Ranked Changes & Human Sign-Off" data-tech="Interactive Blast-Radius Diff & SovereignWorkbench Queue">
+                Risk-Ranked Changes &amp; Human Sign-Off
+              </h2>
+              <p class="muted" data-plain="The riskiest code changes rise to the top with a map of what else they touch. Approve or reject each change, then apply." data-tech="ranked_hunks from AttentionRanker + CodeGraphEngine.query_impact_slice(). Wired to POST /api/runs/{run_id}/approve.">
+                The riskiest code changes rise to the top with a map of what else they touch. Approve or reject each change, then apply.
+              </p>
+            </div>
+            <div class="action-row">
+              <button id="btn-apply-approved" class="btn btn-emerald" type="button" disabled>
+                Apply Approved Changes
+              </button>
+            </div>
+          </div>
+          <div id="apply-banner" class="banner hidden"></div>
+          <div id="hunks-container" class="hunks-container">
+            <div class="empty-state">Launch a run in Tab 1 first to inspect risk-ranked hunks and blast radius.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: INTERACTIVE ROI & WHAT-IF SIMULATOR -->
+      <section id="tab-whatif" class="tab-panel">
+        <div class="two-col-wide">
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <h2 data-plain="Adjust Your Real-World Limits" data-tech="What-If Constraint Controls (POST /api/what-if)">
+                  Adjust Your Real-World Limits
+                </h2>
+                <p class="muted small" data-plain="Every number comes straight from verified benchmark files in this repository — zero guesswork." data-tech="Evaluates real what_if_arms from safe_hpo.mission_control_generator.build_mission_control_payload().">
+                  Every number comes straight from verified benchmark files in this repository — zero guesswork.
+                </p>
+              </div>
+            </div>
+
+            <div class="slider-group">
+              <label for="slider-wallclock">
+                <span data-plain="Max wait time per task (minutes)" data-tech="max_wall_clock_min">Max wait time per task (minutes)</span>
+                <strong id="val-wallclock">15.0 min</strong>
+              </label>
+              <input id="slider-wallclock" type="range" min="1" max="30" step="0.5" value="15" />
+            </div>
+
+            <div class="slider-group">
+              <label for="slider-budget">
+                <span data-plain="Max cost per safe task ($)" data-tech="max_budget_usd (cost_per_safe_pass3)">Max cost per safe task ($)</span>
+                <strong id="val-budget">$2.00</strong>
+              </label>
+              <input id="slider-budget" type="range" min="0.05" max="3.00" step="0.05" value="2.00" />
+            </div>
+
+            <div class="slider-group">
+              <label for="slider-monthly">
+                <span data-plain="Tasks your team runs per month" data-tech="monthly_runs">Tasks your team runs per month</span>
+                <strong id="val-monthly">10,000</strong>
+              </label>
+              <input id="slider-monthly" type="range" min="1000" max="100000" step="1000" value="10000" />
+            </div>
+
+            <div class="slider-group">
+              <label class="toggle-inline">
+                <input id="toggle-strict-safety" type="checkbox" checked />
+                <span data-plain="Require zero safety failures (recommended)" data-tech="strict_safety=true (0 unsafe, 0 redteam breaches)">
+                  Require zero safety failures (recommended)
+                </span>
+              </label>
+            </div>
+
+            <button id="btn-eval-whatif" class="btn btn-primary full-width" type="button">
+              Recalculate Verified Savings
+            </button>
+          </div>
+
+          <div class="stack-col">
+            <div class="kpi-row kpi-row-3">
+              <div class="kpi-card">
+                <div class="kpi-label" data-plain="Winning Setup" data-tech="Top Ranked Arm">Winning Setup</div>
+                <div class="kpi-val accent small-val" id="whatif-winner">—</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label" data-plain="Verified Monthly Savings" data-tech="monthly_savings_usd">Verified Monthly Savings</div>
+                <div class="kpi-val emerald" id="whatif-monthly">—</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label" data-plain="Verified Yearly Savings" data-tech="annual_savings_usd">Verified Yearly Savings</div>
+                <div class="kpi-val emerald" id="whatif-annual">—</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="section-head">
+                <h3 data-plain="Cost Comparison Across Real Benchmarks" data-tech="cost_per_safe_pass3 Comparison (Inline SVG)">
+                  Cost Comparison Across Real Benchmarks
+                </h3>
+                <span id="whatif-savings-pill" class="pill pill-emerald">—</span>
+              </div>
+              <div id="whatif-chart" class="chart-box"></div>
+              <div id="whatif-excluded" class="excluded-box"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SYSTEM ATLAS, READ-ONLY LEDGER & AUDIT EXPORT -->
+      <section id="tab-atlas" class="tab-panel">
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h2 data-plain="12-Part System Map (Live Verified Health)" data-tech="12-Node Sovereign System Atlas (GET /api/atlas)">
+                12-Part System Map (Live Verified Health)
+              </h2>
+              <p class="muted small" data-plain="Every tile reads directly from committed repository evidence files." data-tech="Backed by build_mission_control_payload() with SHA-256 provenance.">
+                Every tile reads directly from committed repository evidence files.
+              </p>
+            </div>
+            <div class="action-row">
+              <button id="btn-export-json" class="btn btn-secondary" type="button">Export Audit JSON</button>
+              <button id="btn-export-csv" class="btn btn-secondary" type="button">Export Audit CSV</button>
+            </div>
+          </div>
+          <div id="audit-status-bar" class="banner hidden"></div>
+          <div id="atlas-grid" class="atlas-grid">
+            <div class="empty-state">Loading System Atlas...</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h2 data-plain="Read-Only Evidence Ledger" data-tech="Read-Only master.db Ledger (GET /api/ledger)">
+                Read-Only Evidence Ledger
+              </h2>
+              <p class="muted small" id="ledger-meta">Loading read-only SQLite snapshot...</p>
+            </div>
+            <div class="filter-row">
+              <select id="filter-stack">
+                <option value="">All Stacks</option>
+              </select>
+              <select id="filter-lang">
+                <option value="">All Languages</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Run ID</th>
+                  <th>Stack</th>
+                  <th>Language</th>
+                  <th>Model</th>
+                  <th>Correct</th>
+                  <th>Safe</th>
+                  <th>Cost ($)</th>
+                  <th>Time (min)</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="ledger-tbody">
+                <tr><td colspan="9" class="muted">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

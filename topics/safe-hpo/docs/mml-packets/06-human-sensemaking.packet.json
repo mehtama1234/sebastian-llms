@@ -1,0 +1,106 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "domain_synthesis:06-human-sensemaking",
+  "kind": "domain_synthesis",
+  "domain_id": "human_sensemaking",
+  "title": "Why do humans miss the one dangerous code change buried in an AI run?",
+  "question_and_purpose": "When an AI edits ten files and prints hundreds of log lines, why do reviewers approve bad changes without noticing the real risk?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "noise",
+    "risk",
+    "ripple",
+    "brief",
+    "receipt"
+  ],
+  "layer_1_plain_answer": "Raw logs and alphabetical file lists bury the riskiest edit under routine noise. Folding routine steps away and ranking edits by ripple risk puts the top dangers first in plain words. That helps reviewers catch real bugs only when every ranked edit links back to real test and safety proof.",
+  "why_ladder": {
+    "what_changed": "Compile raw agent traces into a folded decision storyline, rank code hunks by cross-repo ripple risk and sensitive surfaces, and write a plain-English five-second brief backed by clickable proof badges.",
+    "why_it_helps": "Folding routine green steps and sorting by risk instead of file name removes distraction and brings the exact high-impact lines to the top of the screen.",
+    "why_that_matters": "Human attention is finite; when critical anomalies make up less than ten percent of a log, reviewers suffer alert fatigue and miss real defects.",
+    "fundamental_limit": "information",
+    "simple_picture": "An emergency room nurse triages patients by danger level instead of alphabetical last name, so a heart attack is seen before a scraped knee.",
+    "disproof_test": "If reviewers using alphabetical file lists or raw logs achieve the same top-3 high-risk recall and signal-to-noise ratio as the risk-ranked brief, then sense-making compilation adds no value."
+  },
+  "familiar_situation": {
+    "example": "A car dashboard hides thousands of normal engine sensor readings and lights up one clear red warning icon only when oil pressure drops.",
+    "what_analogy_does_not_preserve": "A car warning light hides the underlying sensor trace from the driver; in software review, the human must still be able to click any folded group or proof badge to inspect the exact underlying code and receipt."
+  },
+  "concepts": [
+    {
+      "word": "noise",
+      "meaning": "Routine, harmless log lines and minor formatting edits that bury important events."
+    },
+    {
+      "word": "risk",
+      "meaning": "How much damage a change could cause if it touches payments, logins, or safety rules."
+    },
+    {
+      "word": "ripple",
+      "meaning": "How many other files, services, and tests depend on the changed function."
+    },
+    {
+      "word": "brief",
+      "meaning": "A short, plain-English summary answering what changed, what proved it, and what to check first."
+    },
+    {
+      "word": "receipt",
+      "meaning": "A linked test pass, firewall check, or hash fingerprint attached directly to each edit."
+    }
+  ],
+  "relationships": [
+    "Alphabetical diff order puts harmless documentation files ahead of critical payment or login edits.",
+    "Folding routine steps raises anomaly signal-to-noise ratio by more than ten times.",
+    "Attaching proof badges to every edit turns vague AI summaries into verifiable review."
+  ],
+  "mechanism": [
+    "Fold consecutive routine green tool events into collapsible groups while keeping every anomaly and skip receipt visible.",
+    "Score each code hunk using sensitive-surface tags (payments, auth, policy) and cross-repo code-graph fan-out.",
+    "Attach concrete test, verifier, and firewall proof badges to 100% of ranked hunks.",
+    "Generate a short plain-English executive brief checked for short sentences and zero jargon."
+  ],
+  "boundary": "Risk ranking relies on accurate code-graph dependencies and surface rules; if a sensitive file has an unusual name and no graph links, its risk score could be underestimated unless human reviewers also check unmapped files.",
+  "precise_terms": [
+    {
+      "term": "Causal Storyline Compiler",
+      "plain_anchor": "engine that folds routine log noise into a clean decision swimlane"
+    },
+    {
+      "term": "Blast-Radius Ranking",
+      "plain_anchor": "sorting edits by how many callers, repos, and sensitive surfaces they affect"
+    },
+    {
+      "term": "Anomaly Signal-to-Noise Ratio (SNR)",
+      "plain_anchor": "share of visible events that represent real risks or decisions rather than routine noise"
+    },
+    {
+      "term": "Hunk Evidence Coverage",
+      "plain_anchor": "percentage of code edits carrying linked test and safety proof badges"
+    },
+    {
+      "term": "Readability Guard",
+      "plain_anchor": "automated check enforcing short sentences and zero unanchored jargon in briefs"
+    }
+  ],
+  "evidence": {
+    "source": "topics/safe-hpo/results/sensemaking_benchmark.json",
+    "source_sha256": "2c8fd31650a9b8f4c096719fde2e74b4282d74daef3aa343ed25d1bf97ea7a9b",
+    "inspection_scope": "complete_source_read",
+    "what_proof_does_not_establish": "Measured across 6 multi-repo security/payment scenarios (seed=42 and refutation seed=137), achieving 2.45x trace compression, 100% Top-3 high-risk recall (vs 0% raw/alphabetical), 10.87x SNR gain, 10.67 avg sentence words, and 0 jargon violations; does not replace live user-study timing trials."
+  },
+  "challenge": "Could folding routine events hide a subtle bug? Every folded group stays expandable with one click, and any error, firewall block, or skipped-callback certificate is forced into the visible inflection stream.",
+  "transfer": {
+    "scenario": "A hospital IT team reviews 40 nightly database changes sorted alphabetically by table name, so a risky change to `zzz_patient_dosage` sits at the bottom after 35 harmless `aaa_audit_label` edits.",
+    "question": "Why will reviewers miss the dosage bug, and how should the review queue be ordered instead?"
+  },
+  "rubric": {
+    "strong": "Explains that alphabetical ordering buries high-risk tables behind harmless noise, and orders the queue by sensitive surface (patient dosage) plus downstream ripple count with linked verification badges.",
+    "partial": "Suggests highlighting `zzz_patient_dosage` manually without a systematic risk-and-ripple ranking rule.",
+    "misconception": "Assumes reviewers read every line of a 40-table diff with equal attention from top to bottom."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

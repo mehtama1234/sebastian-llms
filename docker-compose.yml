@@ -1,0 +1,30 @@
+services:
+  sovereign-agent-os:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: sovereign-agent-os:local
+    container_name: sovereign-agent-os
+    ports:
+      - "${SOVEREIGN_PORT:-8000}:8000"
+    environment:
+      SOVEREIGN_AUTH_MODE: "${SOVEREIGN_AUTH_MODE:-open}"
+      SOVEREIGN_API_KEYS: "${SOVEREIGN_API_KEYS:-viewer-demo:viewer,operator-demo:operator,admin-demo:admin}"
+      SOVEREIGN_PORT: "8000"
+    volumes:
+      # Mount committed benchmark ledger strictly read-only to preserve PRAGMA journal_mode=delete
+      # and guarantee zero -wal/-shm sidecar files on the host filesystem.
+      - ./topics/safe-hpo/results/master.db:/app/topics/safe-hpo/results/master.db:ro
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import sys, urllib.request; resp = urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3); sys.exit(0 if resp.status == 200 else 1)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped

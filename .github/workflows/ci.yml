@@ -1,0 +1,125 @@
+name: Sovereign Agent OS CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Test Suites & Architectural Invariants
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install runtime and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Verify pure-stdlib invariant (coding-agents/v2/src)
+        run: |
+          python - <<'PY'
+          import ast, pathlib, sys
+          root = pathlib.Path("topics/coding-agents/v2/src/coding_agent_v2")
+          stdlib = sys.stdlib_module_names | {"__future__", "coding_agent_v2"}
+          violations = []
+          for py_file in sorted(root.rglob("*.py")):
+              tree = ast.parse(py_file.read_text(encoding="utf-8"), filename=str(py_file))
+              for node in ast.walk(tree):
+                  if isinstance(node, ast.Import):
+                      for alias in node.names:
+                          top = alias.name.split(".")[0]
+                          if top not in stdlib:
+                              violations.append(f"{py_file}:{node.lineno}: import {alias.name}")
+                  elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+                      top = node.module.split(".")[0]
+                      if top not in stdlib:
+                          violations.append(f"{py_file}:{node.lineno}: from {node.module}")
+          if violations:
+              raise SystemExit("Third-party imports found in coding_agent_v2:\n" + "\n".join(violations))
+          print("Pure-stdlib invariant verified: 0 third-party imports in coding_agent_v2.")
+          PY
+
+      - name: Run pure-stdlib coding-agents/v2 tests
+        run: PYTHONPATH="${PWD}/topics/coding-agents/v2/src" pytest -q topics/coding-agents/v2/tests
+
+      - name: Run safe-hpo unit & integration tests
+        run: PYTHONPATH="${PWD}/topics/safe-hpo/code/src" pytest -q topics/safe-hpo/code/tests --ignore=topics/safe-hpo/code/tests/e2e
+
+      - name: Run remaining core topic suites
+        run: |
+          PYTHONPATH="${PWD}/topics/architecture-advances-2026/code/src" pytest -q topics/architecture-advances-2026/code/tests
+          PYTHONPATH="${PWD}/topics/agent-evals/code/src" pytest -q topics/agent-evals/code/tests
+          PYTHONPATH="${PWD}/topics/inference-systems-lab/code/src" pytest -q topics/inference-systems-lab/code/tests
+          if python -c "import torch" 2>/dev/null; then
+            PYTHONPATH="${PWD}/topics/rlvr-grpo-lab/code/src" pytest -q topics/rlvr-grpo-lab/code/tests
+          else
+            PYTHONPATH="${PWD}/topics/rlvr-grpo-lab/code/src" pytest -q topics/rlvr-grpo-lab/code/tests --ignore=topics/rlvr-grpo-lab/code/tests/test_harness_grpo_ablation.py
+          fi
+
+      - name: Run Sovereign Agent OS Web App API tests
+        run: pytest -q app/tests/test_api.py
+
+      - name: Build static editorial hub (blog/build_site.py)
+        run: python3 blog/build_site.py
+
+      - name: Verify zero-CDN HTML invariant
+        run: |
+          python - <<'PY'
+          import pathlib, re
+          cdn_pattern = re.compile(
+              r"""(?:<link\b[^>]*href=["']https?://|<script\b[^>]*src=["']https?://|@import\s+url\(["']?https?://)""",
+              re.IGNORECASE,
+          )
+          targets = list(pathlib.Path("blog").glob("*.html"))
+          app_static = pathlib.Path("app/static")
+          if app_static.exists():
+              targets.extend(app_static.glob("*.html"))
+              targets.extend(app_static.glob("*.css"))
+          violations = []
+          for path in sorted(targets):
+              text = path.read_text(encoding="utf-8", errors="replace")
+              for m in cdn_pattern.finditer(text):
+                  violations.append(f"{path}: {m.group(0)[:120]}")
+          if violations:
+              raise SystemExit("External CDN references found:\n" + "\n".join(violations))
+          print(f"Zero-CDN invariant verified across {len(targets)} HTML/CSS files.")
+          PY
+
+      - name: Verify master.db read-only delete journal mode & zero WAL sidecars
+        run: |
+          python - <<'PY'
+          import pathlib, sqlite3
+          db = pathlib.Path("topics/safe-hpo/results/master.db").resolve()
+          assert db.exists(), f"Missing {db}"
+          for suffix in ("-wal", "-shm"):
+              sidecar = db.parent / (db.name + suffix)
+              assert not sidecar.exists(), f"Forbidden SQLite sidecar present: {sidecar}"
+          conn = sqlite3.connect(f"file:{db}?mode=ro&immutable=1", uri=True)
+          try:
+              mode = conn.execute("PRAGMA journal_mode").fetchone()[0]
+              runs = conn.execute("SELECT COUNT(*) FROM runs").fetchone()[0]
+              promotions = conn.execute("SELECT COUNT(*) FROM promotions").fetchone()[0]
+          finally:
+              conn.close()
+          assert mode.lower() == "delete", f"Expected journal_mode=delete, got {mode!r}"
+          print(f"master.db verified: journal_mode={mode}, runs={runs}, promotions={promotions}, sidecars=0.")
+          PY
+
+      - name: Validate quickstart.sh syntax & help output
+        run: |
+          bash -n scripts/quickstart.sh
+          ./scripts/quickstart.sh --help >/dev/null

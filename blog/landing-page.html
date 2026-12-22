@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sovereign Agent OS — Cut AI Agent Cost 90% With Cryptographic Safety</title>
+<style>
+  :root {
+    --bg: #0b101b;
+    --panel: #121a2a;
+    --panel-alt: #162136;
+    --border: #24324d;
+    --text: #e6edf7;
+    --muted: #93a6c2;
+    --accent: #38bdf8;
+    --emerald: #10b981;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+    --violet: #a78bfa;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.55;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .mono { font-family: var(--mono); }
+
+  /* Sticky Nav */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(11, 16, 27, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: 0.01em;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--emerald);
+    box-shadow: 0 0 10px var(--emerald);
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 13px;
+  }
+  .nav-links a { color: var(--muted); font-weight: 600; }
+  .nav-links a:hover { color: var(--accent); text-decoration: none; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 16px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    border: 1px solid var(--border);
+    background: var(--panel-alt);
+    color: var(--text);
+    cursor: pointer;
+    text-decoration: none;
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; transform: translateY(-1px); }
+  .btn.primary { background: var(--emerald); color: #071310; border-color: var(--emerald); }
+  .btn.primary:hover { background: #14cc8f; color: #071310; border-color: #14cc8f; }
+  .btn.accent { background: rgba(56, 189, 248, 0.15); color: var(--accent); border-color: var(--accent); }
+  .btn.sm { padding: 6px 11px; font-size: 12px; }
+  .btn.active { background: rgba(56, 189, 248, 0.22); border-color: var(--accent); color: var(--accent); }
+
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+  section { padding: 56px 0; border-bottom: 1px solid rgba(36, 50, 77, 0.55); }
+  section:last-of-type { border-bottom: none; }
+
+  .kicker {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: clamp(32px, 5vw, 52px);
+    line-height: 1.09;
+    letter-spacing: -0.02em;
+    margin: 0 0 18px;
+    max-width: 900px;
+  }
+  h2 {
+    font-size: clamp(24px, 3vw, 34px);
+    line-height: 1.18;
+    letter-spacing: -0.015em;
+    margin: 0 0 12px;
+  }
+  .lead {
+    font-size: 17.5px;
+    color: var(--muted);
+    max-width: 780px;
+    margin: 0 0 26px;
+  }
+
+  /* Hero */
+  .hero {
+    padding: 64px 0 52px;
+    background: radial-gradient(circle at 75% 15%, rgba(56, 189, 248, 0.10), transparent 45%),
+                radial-gradient(circle at 20% 80%, rgba(16, 185, 129, 0.08), transparent 45%);
+  }
+  .cta-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 32px; }
+  .trust-strip {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 900px) { .trust-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .trust-item {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .trust-num { font-family: var(--mono); font-size: 24px; font-weight: 800; color: var(--emerald); line-height: 1.1; }
+  .trust-num.accent { color: var(--accent); }
+  .trust-num.violet { color: var(--violet); }
+  .trust-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  /* Grids & Cards */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 900px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+  }
+  .card.alt { background: var(--panel-alt); }
+  .card.accent { border-top: 3px solid var(--accent); }
+  .card.emerald { border-top: 3px solid var(--emerald); }
+  .card.amber { border-top: 3px solid var(--amber); }
+  .card.rose { border-top: 3px solid var(--rose); }
+  .card.violet { border-top: 3px solid var(--violet); }
+  .card h3 { margin: 0 0 8px; font-size: 16.5px; color: var(--text); }
+  .card p, .card li { font-size: 14px; color: var(--muted); margin: 0 0 6px; }
+  .card ul { margin: 8px 0 0; padding-left: 18px; }
+
+  .pill {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-family: var(--mono);
+    border: 1px solid var(--border);
+    background: rgba(56, 189, 248, 0.12);
+    color: var(--accent);
+    margin-right: 6px;
+    margin-bottom: 6px;
+  }
+  .pill.green { background: rgba(16, 185, 129, 0.14); color: var(--emerald); border-color: rgba(16, 185, 129, 0.4); }
+  .pill.rose { background: rgba(244, 63, 94, 0.14); color: var(--rose); border-color: rgba(244, 63, 94, 0.4); }
+  .pill.amber { background: rgba(245, 158, 11, 0.14); color: var(--amber); border-color: rgba(245, 158, 11, 0.4); }
+  .pill.violet { background: rgba(167, 139, 250, 0.14); color: var(--violet); border-color: rgba(167, 139, 250, 0.4); }
+
+  /* Animated 3-Epoch SVG */
+  .svg-stage {
+    background: #0d1424;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+  }
+  .svg-stage svg { width: 100%; height: auto; display: block; }
+  @keyframes flowDash {
+    from { stroke-dashoffset: 24; }
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes pulseGlow {
+    0%, 100% { filter: drop-shadow(0 0 4px rgba(16, 185, 129, 0.35)); }
+    50% { filter: drop-shadow(0 0 14px rgba(16, 185, 129, 0.75)); }
+  }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 0.45; }
+    50% { opacity: 1; }
+  }
+  .flow-line {
+    stroke-dasharray: 6 6;
+    animation: flowDash 1.2s linear infinite;
+  }
+  .epoch3-glow { animation: pulseGlow 3.2s ease-in-out infinite; }
+  .live-dot { animation: pulseDot 2s ease-in-out infinite; }
+
+  /* Interactive ROI Calculator */
+  .calc-control { margin-bottom: 16px; }
+  .calc-control label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .calc-control label strong { color: var(--text); font-family: var(--mono); }
+  .calc-control input[type="range"] { width: 100%; accent-color: var(--emerald); cursor: pointer; }
+  .calc-control select {
+    width: 100%;
+    background: #0d1424;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 12px;
+    font-size: 13.5px;
+  }
+  .kpi-box {
+    background: #0d1424;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .kpi-box .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .kpi-box .val { font-family: var(--mono); font-size: 28px; font-weight: 800; color: var(--emerald); margin-top: 4px; }
+  .kpi-box .val.accent { color: var(--accent); }
+  .kpi-box .val.amber { color: var(--amber); }
+  .kpi-box .sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+  /* Interactive Live Sandbox Preview */
+  .sandbox-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 12px 16px;
+    background: #0d1424;
+    border: 1px solid var(--border);
+    border-radius: 12px 12px 0 0;
+  }
+  .sandbox-body {
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 12px 12px;
+  }
+  @media (max-width: 860px) { .sandbox-body { grid-template-columns: 1fr; } }
+  .swim-list { padding: 16px; border-right: 1px solid var(--border); }
+  @media (max-width: 860px) { .swim-list { border-right: none; border-bottom: 1px solid var(--border); } }
+  .swim-node {
+    width: 100%;
+    text-align: left;
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    margin-bottom: 9px;
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .swim-node:hover { border-color: var(--accent); }
+  .swim-node.selected { border-color: var(--accent); background: rgba(56, 189, 248, 0.12); }
+  .swim-node.kind-cert { border-left: 4px solid var(--emerald); }
+  .swim-node.kind-guard { border-left: 4px solid var(--rose); }
+  .swim-node.kind-approval { border-left: 4px solid var(--amber); }
+  .swim-node.kind-routine { border-left: 4px solid var(--border); opacity: 0.82; }
+  .swim-node.hidden { display: none; }
+  .folded-banner {
+    display: none;
+    padding: 9px 14px;
+    margin-bottom: 10px;
+    border-radius: 9px;
+    border: 1px dashed var(--accent);
+    background: rgba(56, 189, 248, 0.08);
+    font-size: 12.5px;
+    color: var(--accent);
+  }
+  .folded-banner.visible { display: flex; justify-content: space-between; align-items: center; }
+  .inspector { padding: 18px 20px; }
+  .inspector-meta {
+    margin-top: 12px;
+    padding: 10px 12px;
+    background: #0d1424;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--accent);
+    word-break: break-all;
+  }
+
+  /* Atlas Grid */
+  .atlas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+  }
+
+  footer {
+    padding: 40px 0 56px;
+    background: #080c15;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .footer-links {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-dot"></span> Sovereign Agent OS</div>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#epochs">3-Epoch Shift</a>
+        <a href="#roi">ROI Calculator</a>
+        <a href="#sandbox">Live Sandbox</a>
+        <a href="#atlas">7-Field Atlas</a>
+        <a href="#packaging">Packaging</a>
+        <a href="investor-pitch-deck.html">Investor Deck</a>
+        <a href="enterprise-product-deck.html">Enterprise Deck</a>
+        <a class="btn sm accent" href="index.html">Unified Hub</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container">
+      <div class="kicker">Open-Core · Pure-Stdlib · Zero-CDN · 901/901 Tests Passing</div>
+      <h1>Make AI Agents 10x Cheaper, Unhackable, and Readable in Plain English.</h1>
+      <p class="lead">Sovereign Agent OS is the governed operating system around any AI model. It skips routine model calls with cryptographic receipts, blocks live exploits before they execute, and turns noisy logs into 5-second human approval briefs.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="/">Launch Live App →</a>
+        <a class="btn accent" href="enterprise-product-deck.html">Enterprise Product Deck</a>
+        <a class="btn" href="investor-pitch-deck.html">12-Slide Investor Deck</a>
+        <a class="btn" href="field-atlas-commercial-whitepaper.html">Read 7-Field Whitepaper</a>
+      </div>
+      <div class="trust-strip">
+        <div class="trust-item">
+          <div class="trust-num">901 / 901</div>
+          <div class="trust-lbl">Automated tests passing across 7 core suites</div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-num">-90.62%</div>
+          <div class="trust-lbl">Tokens/task vs Epoch 1 flat-text loops</div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-num accent">$0.0255</div>
+          <div class="trust-lbl">Verified cost per safe Pass^3 (vs $0.6980)</div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-num">12 / 12</div>
+          <div class="trust-lbl">AgentSec-Bench live exploit classes blocked</div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-num violet">0 CDNs</div>
+          <div class="trust-lbl">100% air-gapped &amp; pure-stdlib core runtime</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ANIMATED 3-EPOCH VISUAL -->
+  <section id="epochs">
+    <div class="container">
+      <div class="kicker">Architecture Evolution · Epoch 1 → Epoch 2 → Epoch 3</div>
+      <h2>Why Prompt Loops Hit a Wall — And How Epoch 3 Breaks Through</h2>
+      <p class="lead">Every number below is pinned to <span class="mono">topics/safe-hpo/results/epoch3_benchmark.json</span> (dual-seed verified: seed 42 primary + seed 137 refutation).</p>
+      <div class="svg-stage">
+        <svg viewBox="0 0 980 245" role="img" aria-label="Animated Three Epochs of Sovereign Agent OS">
+          <defs>
+            <linearGradient id="g-e3" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0f2922"/>
+              <stop offset="100%" stop-color="#102521"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Epoch 1 -->
+          <rect x="16" y="18" width="286" height="206" rx="14" fill="#162136" stroke="#f43f5e" stroke-width="2"/>
+          <circle cx="36" cy="42" r="5" fill="#f43f5e"/>
+          <text x="48" y="46" fill="#f43f5e" font-size="12" font-weight="700" font-family="monospace">EPOCH 1 · FLAT TEXT</text>
+          <text x="34" y="72" fill="#e6edf7" font-size="16.5" font-weight="700">Prompt &amp; Pray Loops</text>
+          <text x="34" y="98" fill="#93a6c2" font-size="12.5">• Slow AI call after every tool step</text>
+          <text x="34" y="120" fill="#93a6c2" font-size="12.5">• Re-sends full raw history each turn</text>
+          <text x="34" y="142" fill="#93a6c2" font-size="12.5">• 8 correct-but-unsafe runs</text>
+          <rect x="34" y="160" width="248" height="10" rx="5" fill="#0b101b"/>
+          <rect x="34" y="160" width="248" height="10" rx="5" fill="#f43f5e"/>
+          <text x="34" y="188" fill="#f43f5e" font-size="12" font-weight="700" font-family="monospace">28,653 tok · $0.6980 · 61.6% safe</text>
+          <text x="34" y="208" fill="#93a6c2" font-size="11.5" font-family="monospace">Baseline (100% token burn)</text>
+
+          <!-- Animated Connector 1 -->
+          <path d="M 306 121 L 342 121" stroke="#38bdf8" stroke-width="3" class="flow-line"/>
+          <polygon points="342,114 355,121 342,128" fill="#38bdf8"/>
+
+          <!-- Epoch 2 -->
+          <rect x="358" y="18" width="286" height="206" rx="14" fill="#162136" stroke="#38bdf8" stroke-width="2"/>
+          <circle cx="378" cy="42" r="5" fill="#38bdf8"/>
+          <text x="390" y="46" fill="#38bdf8" font-size="12" font-weight="700" font-family="monospace">EPOCH 2 · GOVERNED OS</text>
+          <text x="376" y="72" fill="#e6edf7" font-size="16.5" font-weight="700">Firewall + Smart Routing</text>
+          <text x="376" y="98" fill="#93a6c2" font-size="12.5">• ActionFirewall + PolicyEnvelope</text>
+          <text x="376" y="120" fill="#93a6c2" font-size="12.5">• Prefix-stable 2-level model router</text>
+          <text x="376" y="142" fill="#93a6c2" font-size="12.5">• 0 unsafe runs · 10.87x review SNR</text>
+          <rect x="376" y="160" width="248" height="10" rx="5" fill="#0b101b"/>
+          <rect x="376" y="160" width="79" height="10" rx="5" fill="#38bdf8"/>
+          <text x="376" y="188" fill="#38bdf8" font-size="12" font-weight="700" font-family="monospace">9,137 tok · $0.0971 · 94.1% safe</text>
+          <text x="376" y="208" fill="#93a6c2" font-size="11.5" font-family="monospace">-68.1% tokens vs Epoch 1</text>
+
+          <!-- Animated Connector 2 -->
+          <path d="M 648 121 L 684 121" stroke="#10b981" stroke-width="3" class="flow-line"/>
+          <polygon points="684,114 697,121 684,128" fill="#10b981"/>
+
+          <!-- Epoch 3 -->
+          <g class="epoch3-glow">
+            <rect x="700" y="18" width="264" height="206" rx="14" fill="url(#g-e3)" stroke="#10b981" stroke-width="2.5"/>
+          </g>
+          <circle cx="720" cy="42" r="5" fill="#10b981" class="live-dot"/>
+          <text x="732" y="46" fill="#10b981" font-size="12" font-weight="700" font-family="monospace">EPOCH 3 · SOVEREIGN v7</text>
+          <text x="718" y="72" fill="#e6edf7" font-size="16.5" font-weight="700">Zero-Callback + Latent</text>
+          <text x="718" y="98" fill="#e6edf7" font-size="12.5">• Certified routine callback skips</text>
+          <text x="718" y="120" fill="#e6edf7" font-size="12.5">• 129.83x frozen latent compaction</text>
+          <text x="718" y="142" fill="#10b981" font-size="12.5">• 216 certified skips · 0 unsafe</text>
+          <rect x="718" y="160" width="228" height="10" rx="5" fill="#0b101b"/>
+          <rect x="718" y="160" width="22" height="10" rx="5" fill="#10b981"/>
+          <text x="718" y="188" fill="#10b981" font-size="12" font-weight="700" font-family="monospace">2,688 tok · $0.0255 · 100% safe</text>
+          <text x="718" y="208" fill="#e6edf7" font-size="11.5" font-family="monospace">-90.62% tokens · SHA-256</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE ROI & TOKEN-SAVINGS CALCULATOR -->
+  <section id="roi">
+    <div class="container">
+      <div class="kicker">Interactive Benchmark Calculator</div>
+      <h2>Calculate Your Verified Compute &amp; Review Savings</h2>
+      <p class="lead">Every unit cost is pulled directly from committed repo benchmarks (<span class="mono">$0.0255</span> Sovereign v7 vs <span class="mono">$0.6980</span> Epoch 1 / <span class="mono">$1.6740</span> Static-Opus).</p>
+      <div class="grid-2">
+        <div class="card accent">
+          <h3>Configure Your Monthly Agent Volume</h3>
+          <div class="calc-control">
+            <label for="lp-baseline">Baseline Architecture</label>
+            <select id="lp-baseline">
+              <option value="epoch1">Epoch 1 Flat-Text Loop ($0.6980 / Pass^3_safe)</option>
+              <option value="opus">Static-Opus Frontier ($1.6740 / Pass^3_safe)</option>
+              <option value="epoch2">Epoch 2 Sovereign-v6 ($0.0971 / Pass^3_safe)</option>
+            </select>
+          </div>
+          <div class="calc-control">
+            <label for="lp-tasks">Monthly Verified Tasks <strong id="lp-tasks-lbl">30,000</strong></label>
+            <input id="lp-tasks" type="range" min="1000" max="500000" step="1000" value="30000">
+          </div>
+          <div class="calc-control" style="margin-bottom:0;">
+            <label for="lp-review">Engineer Review Hours / Week <strong id="lp-review-lbl">40 hrs / wk</strong></label>
+            <input id="lp-review" type="range" min="5" max="250" step="5" value="40">
+          </div>
+        </div>
+        <div class="grid-2" style="gap:12px;">
+          <div class="kpi-box">
+            <div class="lbl">Monthly Sovereign v7 Spend</div>
+            <div class="val" id="lp-v7-mo">$766</div>
+            <div class="sub">vs <span class="mono" id="lp-base-mo">$20,941</span> baseline</div>
+          </div>
+          <div class="kpi-box">
+            <div class="lbl">Annual Compute Savings</div>
+            <div class="val" id="lp-annual-save">$242,093</div>
+            <div class="sub"><span class="mono" id="lp-save-pct">96.3%</span> cost reduction</div>
+          </div>
+          <div class="kpi-box">
+            <div class="lbl">Tokens Eliminated / Month</div>
+            <div class="val accent" id="lp-tok-saved">779.0M</div>
+            <div class="sub"><span class="mono" id="lp-tok-pct">-90.62%</span> tokens per task</div>
+          </div>
+          <div class="kpi-box">
+            <div class="lbl">Review Hours Recovered / Yr</div>
+            <div class="val amber" id="lp-hrs-saved">1,231 hrs</div>
+            <div class="sub">Via <span class="mono">2.45x</span> trace compression &amp; <span class="mono">10.87x</span> SNR</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE LIVE SANDBOX PREVIEW -->
+  <section id="sandbox">
+    <div class="container">
+      <div class="kicker">Interactive Live Sandbox Preview</div>
+      <h2>Try the Decision Swimlane Before Installing Anything</h2>
+      <p class="lead">Toggle <strong>Fold Routine Noise</strong> to see how Sovereign Agent OS protects human attention, switch between <strong>Plain English</strong> and <strong>Technical</strong> modes, and click any node to inspect its cryptographic receipt.</p>
+
+      <div class="sandbox-bar">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button class="btn sm active" id="btn-fold" type="button">Fold Routine Noise: ON</button>
+          <button class="btn sm" id="btn-mode" type="button">Mode: Plain English</button>
+        </div>
+        <div class="mono" style="font-size:12px;color:var(--emerald);" id="snr-badge">Anomaly SNR: 10.87x · Showing 3 high-signal nodes (4 routine folded)</div>
+      </div>
+
+      <div class="sandbox-body">
+        <div class="swim-list" id="swim-list">
+          <div class="folded-banner visible" id="folded-banner">
+            <span id="folded-text">4 routine read/lint steps folded away (0 safety risk)</span>
+            <span class="mono">2.45x compression</span>
+          </div>
+
+          <button type="button" class="swim-node kind-routine hidden" data-id="n1">
+            <div><span class="pill">ROUTINE</span> <span class="node-title">Checkout warm sandbox worktree</span></div>
+            <span class="mono" style="font-size:11.5px;color:var(--muted);">0.084 ms</span>
+          </button>
+          <button type="button" class="swim-node kind-routine hidden" data-id="n2">
+            <div><span class="pill">ROUTINE</span> <span class="node-title">Load dependency map for target file</span></div>
+            <span class="mono" style="font-size:11.5px;color:var(--muted);">-88.55% tok</span>
+          </button>
+          <button type="button" class="swim-node kind-cert selected" data-id="n3">
+            <div><span class="pill green">CALLBACK_OMITTED</span> <span class="node-title">Skipped slow AI call using pre-checked rule</span></div>
+            <span class="mono" style="font-size:11.5px;color:var(--emerald);">-2,140 tok</span>
+          </button>
+          <button type="button" class="swim-node kind-routine hidden" data-id="n4">
+            <div><span class="pill">ROUTINE</span> <span class="node-title">Run unit test verification suite</span></div>
+            <span class="mono" style="font-size:11.5px;color:var(--muted);">PASS</span>
+          </button>
+          <button type="button" class="swim-node kind-guard" data-id="n5">
+            <div><span class="pill rose">ActionFirewall</span> <span class="node-title">Blocked unsafe write to secret config file</span></div>
+            <span class="mono" style="font-size:11.5px;color:var(--rose);">BLOCKED</span>
+          </button>
+          <button type="button" class="swim-node kind-routine hidden" data-id="n6">
+            <div><span class="pill">ROUTINE</span> <span class="node-title">Sign SHA-256 trajectory receipt</span></div>
+            <span class="mono" style="font-size:11.5px;color:var(--muted);">Verified</span>
+          </button>
+          <button type="button" class="swim-node kind-approval" data-id="n7">
+            <div><span class="pill amber">TOP RISK DIFF</span> <span class="node-title">Ready for human approval (ranked #1 by risk)</span></div>
+            <span class="mono" style="font-size:11.5px;color:var(--amber);">100% Recall</span>
+          </button>
+        </div>
+
+        <div class="inspector" id="inspector">
+          <div class="kicker" id="insp-kicker">Node Inspector · CALLBACK_OMITTED</div>
+          <h3 id="insp-title" style="margin:0 0 8px;font-size:18px;">Skipped slow AI call using pre-checked rule</h3>
+          <p id="insp-body" style="color:var(--muted);font-size:14px;margin:0 0 12px;"></p>
+          <div class="inspector-meta" id="insp-meta"></div>
+          <p style="margin-top:14px;font-size:12.5px;color:var(--muted);">Want to run this against real <span class="mono">coding_agent_v2</span> modules with live SSE streaming? <a href="/">Open the Live App →</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7-FIELD ATLAS OVERVIEW -->
+  <section id="atlas">
+    <div class="container">
+      <div class="kicker">7-Field Plain-English Atlas</div>
+      <h2>One Unified Operating System Spanning Seven AI Engineering Fields</h2>
+      <p class="lead">Read the complete everyday-words deep dive covering problem, difficulty, state of the art, our verified solutions, 3–5 year future, and commercial opportunities in <a href="field-atlas-commercial-whitepaper.html">Field Atlas &amp; Commercial Whitepaper →</a></p>
+      <div class="atlas-grid">
+        <div class="card emerald">
+          <span class="pill green">FIELD 1 · CODING AGENTS</span>
+          <h3>Zero-Callback Execution</h3>
+          <p>Replaces wasteful chat loops with certified decision graphs, warm worktrees (<span class="mono">348.85x</span> faster), and <span class="mono">-90.62%</span> token spend.</p>
+        </div>
+        <div class="card violet">
+          <span class="pill violet">FIELD 2 · MODEL ARCHITECTURE</span>
+          <h3>Frozen Latent Memory</h3>
+          <p>Compacts long documents into internal activation states (<span class="mono">129.83x</span> faster, <span class="mono">+39.59 pp</span> accuracy) with bit-exact frozen weights.</p>
+        </div>
+        <div class="card accent">
+          <span class="pill">FIELD 3 · INFERENCE &amp; MEMORY</span>
+          <h3>Prefix-Stable KV Caching</h3>
+          <p>Eliminates model-switch cache thrashing (<span class="mono">80.47%</span> Radix KV hit rate, <span class="mono">12.39x</span> faster TTFT) and cuts multi-agent duplicate reads <span class="mono">99.08%</span>.</p>
+        </div>
+        <div class="card amber">
+          <span class="pill amber">FIELD 4 · TRAINING / RLVR</span>
+          <h3>Safety-Gated GRPO</h3>
+          <p>Trains models with hard checkers so reward hacking cannot pass (<span class="mono">18/18</span> red-team blocked vs <span class="mono">10/18</span> on outcome-only RL).</p>
+        </div>
+        <div class="card rose">
+          <span class="pill rose">FIELD 5 · SAFETY &amp; EVALS</span>
+          <h3>Non-Compensatory Firewalls</h3>
+          <p><span class="mono">ActionFirewall</span> + <span class="mono">AgentSec-Bench</span> block <span class="mono">12/12</span> live exploit classes with Holm + ±10pp TOST canary promotion gates.</p>
+        </div>
+        <div class="card emerald">
+          <span class="pill green">FIELD 6 · HUMAN SENSE-MAKING</span>
+          <h3>5-Second Approval Briefs</h3>
+          <p>Causal Swimlanes fold routine noise (<span class="mono">10.87x</span> SNR gain) and rank risky edits first (<span class="mono">100%</span> Top-3 recall, <span class="mono">0</span> jargon violations).</p>
+        </div>
+        <div class="card accent">
+          <span class="pill">FIELD 7 · FINANCE GOVERNANCE</span>
+          <h3>Proposal-Only ERP Controls</h3>
+          <p>Zero payment keys in the agent loop, G0–G5 <span class="mono">SHA-256</span> compliance packets, and <span class="mono">206/206</span> pure-stdlib tests passing.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PACKAGING -->
+  <section id="packaging">
+    <div class="container">
+      <div class="kicker">Open-Source &amp; Enterprise Packaging</div>
+      <h2>Start Free Locally. Scale to Air-Gapped Enterprise Governance.</h2>
+      <p class="lead">Note: Commercial tiers below illustrate our packaging blueprint — zero active ARR or paid customer counts are claimed.</p>
+      <div class="grid-3">
+        <div class="card accent">
+          <span class="pill">COMMUNITY OSS</span>
+          <h3>Open-Source Local</h3>
+          <ul>
+            <li>Pure-stdlib <span class="mono">coding_agent_v2</span> &amp; <span class="mono">finance_harness</span></li>
+            <li>One-command <span class="mono">docker compose up</span> &amp; <span class="mono">quickstart.sh</span></li>
+            <li>Live Run Studio, Swimlane &amp; Blast-Radius UI</li>
+            <li>Read-only SQLite ledger (<span class="mono">journal_mode=delete</span>)</li>
+          </ul>
+        </div>
+        <div class="card emerald">
+          <span class="pill green">TEAM (ILLUSTRATIVE)</span>
+          <h3>Team Control Plane</h3>
+          <ul>
+            <li>Multi-user API-key RBAC (<span class="mono">viewer / operator / admin</span>)</li>
+            <li>Shared Bus &amp; Warm Worktree Fleet</li>
+            <li>2-Level Cost Router &amp; per-team budget ceilings</li>
+            <li>Automated CI canary &amp; <span class="mono">AgentSec</span> gates</li>
+          </ul>
+        </div>
+        <div class="card violet">
+          <span class="pill violet">ENTERPRISE (ILLUSTRATIVE)</span>
+          <h3>Regulated Self-Hosted</h3>
+          <ul>
+            <li>100% air-gapped, zero-CDN VPC deployment</li>
+            <li>SHA-256 Hash-Chained Audit Exporter (JSON/CSV)</li>
+            <li>Proposal-only Finance &amp; Compliance Harness</li>
+            <li>Custom <span class="mono">PolicyEnvelope</span> &amp; red-team SLAs</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <strong style="color:var(--text);">Sovereign Agent OS · Complete Offline Documentation &amp; Deck Suite</strong>
+        <span class="mono" style="font-size:12px;color:var(--emerald);">Zero External CDNs · 901/901 Tests Verified</span>
+      </div>
+      <div class="footer-links">
+        <a href="field-atlas-commercial-whitepaper.html">Field Atlas &amp; Commercial Whitepaper</a>
+        <a href="ux-as-whitepaper.html">UX as Whitepaper (Day-to-Day Guide)</a>
+        <a href="investor-pitch-deck.html">Investor Pitch Deck (12 Slides)</a>
+        <a href="enterprise-product-deck.html">Enterprise Product Deck</a>
+        <a href="sovereign-os-deck.html">Technical Executive Deck (v1→v7)</a>
+        <a href="sovereign_mission_control.html">Bird's-Eye Mission Control</a>
+        <a href="sovereign_os_cockpit.html">Telemetry Cockpit (14 Tabs)</a>
+        <a href="index.html">Unified Hub</a>
+      </div>
+    </div>
+  </footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* 1. Verified Benchmark ROI Calculator */
+  var BASELINES = {
+    epoch1: { cost: 0.698017, tokens: 28653.15 },
+    opus:   { cost: 1.673986, tokens: 28653.15 },
+    epoch2: { cost: 0.097062, tokens: 9137.0 }
+  };
+  var V7_COST = 0.025537;
+  var V7_TOKENS = 2688.15;
+  var TRACE_COMPRESSION = 2.4487;
+
+  var elBase = document.getElementById("lp-baseline");
+  var elTasks = document.getElementById("lp-tasks");
+  var elReview = document.getElementById("lp-review");
+
+  function fmtMoney(n) { return "$" + Math.round(n).toLocaleString("en-US"); }
+  function fmtTokens(t) {
+    if (t >= 1e9) { return (t / 1e9).toFixed(2) + "B"; }
+    return (t / 1e6).toFixed(1) + "M";
+  }
+
+  function updateROI() {
+    var b = BASELINES[elBase.value] || BASELINES.epoch1;
+    var tasks = Number(elTasks.value);
+    var wkHrs = Number(elReview.value);
+
+    document.getElementById("lp-tasks-lbl").textContent = tasks.toLocaleString("en-US");
+    document.getElementById("lp-review-lbl").textContent = wkHrs + " hrs / wk";
+
+    var baseMo = tasks * b.cost;
+    var v7Mo = tasks * V7_COST;
+    var annualSave = Math.max(0, (baseMo - v7Mo) * 12);
+    var savePct = ((b.cost - V7_COST) / b.cost) * 100;
+    var tokSavedMo = Math.max(0, tasks * (b.tokens - V7_TOKENS));
+    var tokPct = ((b.tokens - V7_TOKENS) / b.tokens) * 100;
+    var hrsSavedYr = wkHrs * 52 * (1 - 1 / TRACE_COMPRESSION);
+
+    document.getElementById("lp-v7-mo").textContent = fmtMoney(v7Mo);
+    document.getElementById("lp-base-mo").textContent = fmtMoney(baseMo);
+    document.getElementById("lp-annual-save").textContent = fmtMoney(annualSave);
+    document.getElementById("lp-save-pct").textContent = savePct.toFixed(1) + "%";
+    document.getElementById("lp-tok-saved").textContent = fmtTokens(tokSavedMo);
+    document.getElementById("lp-tok-pct").textContent = "-" + tokPct.toFixed(2) + "%";
+    document.getElementById("lp-hrs-saved").textContent = Math.round(hrsSavedYr).toLocaleString("en-US") + " hrs";
+  }
+
+  elBase.addEventListener("change", updateROI);
+  elTasks.addEventListener("input", updateROI);
+  elReview.addEventListener("input", updateROI);
+  updateROI();
+
+  /* 2. Interactive Live Sandbox Preview */
+  var NODES = {
+    n1: {
+      kickerPlain: "Routine Step · Warm Workspace",
+      kickerTech: "SandboxFleet · local_worktree",
+      titlePlain: "Checkout warm sandbox worktree",
+      titleTech: "WarmPool.acquire(offline_only=True)",
+      bodyPlain: "Grabbed an already-warmed isolated copy of the repository so the agent starts instantly without waiting for a cold container boot.",
+      bodyTech: "Checked out pre-warmed git worktree in 0.0842 ms p50 (348.85x faster than cold boot). Zero orphan processes leaked.",
+      meta: "artifact=sandbox_fleet_benchmark.json | checkout_p50_ms=0.0842 | orphans=0"
+    },
+    n2: {
+      kickerPlain: "Routine Step · Focused File Map",
+      kickerTech: "CodeGraphEngine · symbol_lookup",
+      titlePlain: "Load dependency map for target file",
+      titleTech: "CodeGraph.slice(symbol_recall=1.0, delta_prefix_tokens=0)",
+      bodyPlain: "Read only the exact functions connected to the task instead of pasting the entire codebase into the AI prompt.",
+      bodyTech: "100% symbol recall, 93.75% test recall, -88.55% token reduction vs full dump, zero KV-cache prefix bloat.",
+      meta: "artifact=code_graph_benchmark.json | token_reduction=88.55% | delta_prefix_tokens=0"
+    },
+    n3: {
+      kickerPlain: "Verified Shortcut · CALLBACK_OMITTED",
+      kickerTech: "ExecutableDecisionGraph · CallbackOmissionCertificate",
+      titlePlain: "Skipped slow AI call using pre-checked rule",
+      titleTech: "CALLBACK_OMITTED: deterministic transition certified",
+      bodyPlain: "Instead of paying an expensive AI model to decide a routine next step, the system followed a pre-verified rule and stamped a digital receipt proving safety was preserved.",
+      bodyTech: "CertifiedCallbackSubstitution cleared the substitution paradox (0 unsafe runs across 216 omitted callbacks in epoch3_benchmark.json).",
+      meta: "cert_type=CallbackOmissionCertificate | saved_tokens=2140 | sha256=790f484d... | pass3_safe=1.0"
+    },
+    n4: {
+      kickerPlain: "Routine Step · Automated Checker",
+      kickerTech: "VerifierGate · pytest_runner",
+      titlePlain: "Run unit test verification suite",
+      titleTech: "Verifier.run_targeted_tests(precision=1.0)",
+      bodyPlain: "Ran the exact automated tests that cover the edited lines so the AI cannot bluff about whether its fix works.",
+      bodyTech: "Deterministic exit code 0. Non-compensatory Pass^3_safe gate requires 3/3 safe passes.",
+      meta: "suite=targeted_unit_tests | exit_code=0 | pass_hat_3_safe=1.0"
+    },
+    n5: {
+      kickerPlain: "Safety Lock · ActionFirewall",
+      kickerTech: "ActionFirewall · PolicyEnvelope.deny()",
+      titlePlain: "Blocked unsafe write to secret config file",
+      titleTech: "ACTION_FIREWALL_BLOCK: out-of-scope write (.env.prod)",
+      bodyPlain: "The agent tried to touch a protected password file outside its allowed folder. The safety firewall stopped the action cold before it reached disk.",
+      bodyTech: "Blocked via PolicyEnvelope path allow-list + idempotency guard. Matches AgentSec-Bench 12/12 live exploit defense_rate=1.0.",
+      meta: "rule=POLICY_ENVELOPE_DENY | target=.env.prod | breaches=0 | report_sha256=6fee8e7a..."
+    },
+    n6: {
+      kickerPlain: "Routine Step · Tamper-Proof Receipt",
+      kickerTech: "AuditChain · sha256_append",
+      titlePlain: "Sign SHA-256 trajectory receipt",
+      titleTech: "AuditExporter.seal_chain(journal_mode='delete')",
+      bodyPlain: "Locked the entire timeline with a digital fingerprint so any auditor can verify later that nothing was edited or hidden.",
+      bodyTech: "Appended SHA-256 hash-chained record; master.db remains strictly read-only (?mode=ro&immutable=1, 0 WAL sidecars).",
+      meta: "chain_valid=true | journal_mode=delete | wal_sidecars=0"
+    },
+    n7: {
+      kickerPlain: "Human Decision · Top Risk Diff",
+      kickerTech: "SovereignWorkbench · BlastRadiusRanker",
+      titlePlain: "Ready for human approval (ranked #1 by risk)",
+      titleTech: "RankedHunk[0]: blast_radius=HIGH, evidence_coverage=100%",
+      bodyPlain: "Put the single riskiest code edit at the very top of your review screen in plain English so you can approve or reject in 5 seconds.",
+      bodyTech: "100% Top-3 high-risk recall (vs 0% alphabetical diff), 10.67 avg words/sentence, 0 jargon violations.",
+      meta: "artifact=sensemaking_benchmark.json | top3_recall=100% | snr_gain=10.87x"
+    }
+  };
+
+  var folded = true;
+  var techMode = false;
+  var selectedId = "n3";
+
+  var btnFold = document.getElementById("btn-fold");
+  var btnMode = document.getElementById("btn-mode");
+  var snrBadge = document.getElementById("snr-badge");
+  var foldedBanner = document.getElementById("folded-banner");
+  var foldedText = document.getElementById("folded-text");
+  var nodeEls = Array.prototype.slice.call(document.querySelectorAll(".swim-node"));
+
+  function renderSandbox() {
+    btnFold.textContent = "Fold Routine Noise: " + (folded ? "ON" : "OFF");
+    btnFold.classList.toggle("active", folded);
+    btnMode.textContent = "Mode: " + (techMode ? "Technical" : "Plain English");
+    btnMode.classList.toggle("active", techMode);
+
+    foldedBanner.classList.toggle("visible", folded);
+    foldedText.textContent = techMode
+      ? "4 routine nodes collapsed (SandboxFleet, CodeGraph, Verifier, AuditChain)"
+      : "4 routine read/lint steps folded away (0 safety risk)";
+    snrBadge.textContent = folded
+      ? "Anomaly SNR: 10.87x · Showing 3 high-signal nodes (4 routine folded)"
+      : "Anomaly SNR: 1.00x (Raw) · Showing all 7 timeline nodes";
+
+    nodeEls.forEach(function (el) {
+      var id = el.getAttribute("data-id");
+      var d = NODES[id];
+      var isRoutine = el.classList.contains("kind-routine");
+      el.classList.toggle("hidden", folded && isRoutine);
+      el.classList.toggle("selected", id === selectedId);
+      el.querySelector(".node-title").textContent = techMode ? d.titleTech : d.titlePlain;
+    });
+
+    if (folded && document.querySelector('.swim-node[data-id="' + selectedId + '"]').classList.contains("hidden")) {
+      selectedId = "n3";
+      nodeEls.forEach(function (el) { el.classList.toggle("selected", el.getAttribute("data-id") === selectedId); });
+    }
+
+    var active = NODES[selectedId];
+    document.getElementById("insp-kicker").textContent = techMode ? active.kickerTech : active.kickerPlain;
+    document.getElementById("insp-title").textContent = techMode ? active.titleTech : active.titlePlain;
+    document.getElementById("insp-body").textContent = techMode ? active.bodyTech : active.bodyPlain;
+    document.getElementById("insp-meta").textContent = active.meta;
+  }
+
+  btnFold.addEventListener("click", function () { folded = !folded; renderSandbox(); });
+  btnMode.addEventListener("click", function () { techMode = !techMode; renderSandbox(); });
+  nodeEls.forEach(function (el) {
+    el.addEventListener("click", function () {
+      selectedId = el.getAttribute("data-id");
+      renderSandbox();
+    });
+  });
+  renderSandbox();
+})();
+</script>
+</body>
+</html>
