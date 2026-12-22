@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DeepSeek deeper — how the verifier stack and the indexer get trained</title>
 <style>
-:root { --ink:#1f2328; --muted:#59636e; --line:#d8dee4; --accent:#8a5a2b; --bg:#fbf9f6; --card:#fff; --code:#f3efe9; }
+:root { --ink:#211a16; --muted:#5e5045; --line:#dccfba; --accent:#7a4b2a; --bg:#f4ede1; --card:#fbf8f2; --code:#ece4d5; }
 * { box-sizing: border-box; }
 body { margin:0; background:var(--bg); color:var(--ink);
   font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; }
@@ -19,6 +19,7 @@ nav a.active { background:var(--accent); color:#fff; }
 nav .sec { font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:16px 0 4px 10px; }
 main { flex:1; min-width:0; padding:40px 52px 90px; }
 article { max-width:780px; }
+h1,h2,h3 { font-family:Georgia,"Times New Roman",serif; }
 h1 { font-size:31px; line-height:1.2; margin:0 0 8px; }
 .lede { color:var(--muted); font-size:17px; margin:0 0 28px; }
 h2 { font-size:23px; margin:44px 0 12px; padding-bottom:6px; border-bottom:1px solid var(--line); }
@@ -43,14 +44,14 @@ figcaption b { color:var(--ink); }
 .bxa { fill:#faf3ea; stroke:var(--accent); stroke-width:1.5; }
 .bxd { fill:#2b2620; stroke:#2b2620; }
 .bxg { fill:#f3efe9; stroke:#c9cdd2; stroke-width:1.5; }
-text.t { fill:#1f2328; font:600 13px -apple-system,system-ui,sans-serif; }
-text.tc{ fill:#1f2328; font:600 13px -apple-system,system-ui,sans-serif; text-anchor:middle; }
-text.s { fill:#59636e; font:11.5px ui-monospace,monospace; }
-text.sc{ fill:#59636e; font:11.5px ui-monospace,monospace; text-anchor:middle; }
+text.t { fill:#211a16; font:600 13px -apple-system,system-ui,sans-serif; }
+text.tc{ fill:#211a16; font:600 13px -apple-system,system-ui,sans-serif; text-anchor:middle; }
+text.s { fill:#5e5045; font:11.5px ui-monospace,monospace; }
+text.sc{ fill:#5e5045; font:11.5px ui-monospace,monospace; text-anchor:middle; }
 text.w { fill:#f5efe6; font:600 13px system-ui,sans-serif; text-anchor:middle; }
-text.a { fill:#8a5a2b; font:600 12px ui-monospace,monospace; }
-text.ac{ fill:#8a5a2b; font:600 12px ui-monospace,monospace; text-anchor:middle; }
-.ln { stroke:#8a5a2b; stroke-width:2; fill:none; marker-end:url(#ar); }
+text.a { fill:#7a4b2a; font:600 12px ui-monospace,monospace; }
+text.ac{ fill:#7a4b2a; font:600 12px ui-monospace,monospace; text-anchor:middle; }
+.ln { stroke:#7a4b2a; stroke-width:2; fill:none; marker-end:url(#ar); }
 .lnq{ stroke:#b9bdc2; stroke-width:1.6; fill:none; stroke-dasharray:5 4; marker-end:url(#arq); }
 @media (max-width:860px){ .wrap{flex-direction:column;} nav{width:auto;height:auto;position:static;
   border-right:none;border-bottom:1px solid var(--line);} main{padding:26px 20px 60px;} }
@@ -59,7 +60,7 @@ text.ac{ fill:#8a5a2b; font:600 12px ui-monospace,monospace; text-anchor:middle;
 <body>
 <svg width="0" height="0" style="position:absolute"><defs>
 <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-<path d="M0 0L10 5L0 10z" fill="#8a5a2b"/></marker>
+<path d="M0 0L10 5L0 10z" fill="#7a4b2a"/></marker>
 <marker id="arq" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
 <path d="M0 0L10 5L0 10z" fill="#b9bdc2"/></marker>
 </defs></svg>
@@ -317,7 +318,7 @@ is that the meta-trust <b>m</b> scales the verifier's influence.</p>
   <rect class="bx"  x="250" y="28" width="216" height="54" rx="10"/><text class="tc" x="358" y="50">Verifier → v = 0.5</text><text class="sc" x="358" y="70">"gap at step 3"</text>
   <path class="ln" d="M466 55 H522"/>
   <rect class="bx"  x="524" y="28" width="220" height="54" rx="10"/><text class="tc" x="634" y="50">Meta → m = 0.9</text><text class="sc" x="634" y="70">"critique is fair"</text>
-  <text class="s" x="16" y="104">reward₁ = 0 + (0.9 × 0.5) − 0.1 + 0  =  <tspan fill="#8a5a2b" font-weight="700">0.35</tspan></text>
+  <text class="s" x="16" y="104">reward₁ = 0 + (0.9 × 0.5) − 0.1 + 0  =  <tspan fill="#7a4b2a" font-weight="700">0.35</tspan></text>
 
   <!-- revise -->
   <path class="ln" d="M358 82 C340 128 120 118 104 156"/>
@@ -330,7 +331,7 @@ is that the meta-trust <b>m</b> scales the verifier's influence.</p>
   <rect class="bx"  x="250" y="158" width="216" height="54" rx="10"/><text class="tc" x="358" y="180">Verifier → v = 1.0</text><text class="sc" x="358" y="200">"rigorous"</text>
   <path class="ln" d="M466 185 H522"/>
   <rect class="bx"  x="524" y="158" width="220" height="54" rx="10"/><text class="tc" x="634" y="180">Meta → m = 0.95</text><text class="sc" x="634" y="200">"critique is fair"</text>
-  <text class="s" x="16" y="238">reward₂ = 1 + (0.95 × 1.0) − 0.1 + <tspan fill="#8a5a2b">0.5</tspan>  =  <tspan fill="#8a5a2b" font-weight="700">2.35</tspan></text>
+  <text class="s" x="16" y="238">reward₂ = 1 + (0.95 × 1.0) − 0.1 + <tspan fill="#7a4b2a">0.5</tspan>  =  <tspan fill="#7a4b2a" font-weight="700">2.35</tspan></text>
   <text class="sc" x="16" y="262">refine bonus 0.5 = the verifier score climbed 0.5 → 1.0 · reward jumps 0.35 → 2.35</text>
 </svg>
 <figcaption><b>Reward flows turn by turn.</b> Round 1 scores low and the critique drives a revision; round 2
@@ -375,12 +376,12 @@ land where the teacher put its mass. We measure "how much of the teacher's atten
   <line x1="170" y1="205" x2="600" y2="205" stroke="#d8dee4"/>
   <rect x="177" y="192" width="46" height="13" class="bx"/>
   <rect x="247" y="179" width="46" height="26" class="bx"/>
-  <rect x="317" y="127" width="46" height="78" class="bx" stroke="#8a5a2b"/>
+  <rect x="317" y="127" width="46" height="78" class="bx" stroke="#7a4b2a"/>
   <rect x="387" y="192" width="46" height="13" class="bx"/>
-  <rect x="457" y="166" width="46" height="39" class="bx" stroke="#8a5a2b"/>
+  <rect x="457" y="166" width="46" height="39" class="bx" stroke="#7a4b2a"/>
   <rect x="527" y="192" width="46" height="13" class="bx"/>
-  <circle cx="340" cy="119" r="6" fill="none" stroke="#8a5a2b" stroke-width="2"/>
-  <circle cx="480" cy="158" r="6" fill="none" stroke="#8a5a2b" stroke-width="2"/>
+  <circle cx="340" cy="119" r="6" fill="none" stroke="#7a4b2a" stroke-width="2"/>
+  <circle cx="480" cy="158" r="6" fill="none" stroke="#7a4b2a" stroke-width="2"/>
   <text class="s" x="612" y="207" fill="#b4443a">picks t3,t5 → keeps 0.08 ✗</text>
 
   <!-- student after -->
@@ -392,8 +393,8 @@ land where the teacher put its mass. We measure "how much of the teacher's atten
   <rect x="387" y="254" width="46" height="46" class="bxa"/>
   <rect x="457" y="296" width="46" height="4"  class="bx"/>
   <rect x="527" y="297" width="46" height="3"  class="bx"/>
-  <circle cx="270" cy="227" r="6" fill="none" stroke="#8a5a2b" stroke-width="2"/>
-  <circle cx="410" cy="246" r="6" fill="none" stroke="#8a5a2b" stroke-width="2"/>
+  <circle cx="270" cy="227" r="6" fill="none" stroke="#7a4b2a" stroke-width="2"/>
+  <circle cx="410" cy="246" r="6" fill="none" stroke="#7a4b2a" stroke-width="2"/>
   <text class="s" x="612" y="302">picks t2,t4 → keeps 0.85 ✓</text>
 
   <!-- distill arrow -->

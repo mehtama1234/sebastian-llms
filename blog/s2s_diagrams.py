@@ -244,6 +244,83 @@ ACTIVATION_CONTEXT_SVG = _SHEET_WRAP.format(
 </svg>""",
 )
 
+TWO_LEVEL_ROUTER_SVG = _SHEET_WRAP.format(
+    fig_id="FIG 01",
+    title="2-LEVEL HIERARCHICAL ROUTER COST & SLA COMPARISON (2.5D)",
+    tag="-85.06% VS STATIC-OPUS · 0 SLA BREACHES",
+    caption="Combining Level-0 outer model selection with Level-1 inner turn-by-turn escalation cuts mean cost from $1.385 to $0.207 with 100% Pass^3_safe and 0 SLA breaches.",
+    svg="""<svg viewBox="0 0 720 215" role="img" aria-label="2.5D Two-Level Router Cost and SLA Comparison Chart">
+<defs><pattern id="tl-hatch" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M-1 8L8 -1" stroke="#7a4b2a" stroke-opacity="0.24" stroke-width="1"/></pattern></defs>
+<line x1="205" y1="22" x2="205" y2="192" stroke="#211a16" stroke-width="1.3"/>
+<text x="212" y="16" fill="#5e5045" font-family="monospace" font-size="10">MEAN COST PER TASK IN USD (LOWER IS BETTER · 13 LANGUAGES)</text>
+<!-- Static-Opus $1.385 -->
+<text x="196" y="54" text-anchor="end" fill="#211a16" font-family="Georgia,serif" font-size="12">Static-Opus</text>
+<polygon points="205,38 565,38 573,32 213,32" fill="#e3b98f" stroke="#211a16" stroke-width="1.1"/>
+<polygon points="565,38 573,32 573,56 565,62" fill="#cfa072" stroke="#211a16" stroke-width="1.1"/>
+<rect x="205" y="38" width="360" height="24" fill="#ece4d5" stroke="#211a16" stroke-width="1.2"/>
+<text x="580" y="54" fill="#5e5045" font-family="monospace" font-size="10.5">$1.385 · 2 SLA breaches</text>
+<!-- Inner-Only $0.715 -->
+<text x="196" y="100" text-anchor="end" fill="#211a16" font-family="Georgia,serif" font-size="12">Inner-Only-Sovereign-v2</text>
+<polygon points="205,84 391,84 399,78 213,78" fill="#dccfba" stroke="#211a16" stroke-width="1.1"/>
+<polygon points="391,84 399,78 399,102 391,108" fill="#c9b89e" stroke="#211a16" stroke-width="1.1"/>
+<rect x="205" y="84" width="186" height="24" fill="#fbf8f2" stroke="#211a16" stroke-width="1.2"/>
+<text x="406" y="100" fill="#5e5045" font-family="monospace" font-size="10.5">$0.715 · 0 breaches</text>
+<!-- Outer-Only $0.201 -->
+<text x="196" y="146" text-anchor="end" fill="#211a16" font-family="Georgia,serif" font-size="12">Outer-Only-Retort</text>
+<polygon points="205,130 257,130 265,124 213,124" fill="#e3b98f" stroke="#7a4b2a" stroke-width="1.1"/>
+<polygon points="257,130 265,124 265,148 257,154" fill="#cfa072" stroke="#7a4b2a" stroke-width="1.1"/>
+<rect x="205" y="130" width="52" height="24" fill="#f3e7d5" stroke="#7a4b2a" stroke-width="1.2"/>
+<text x="273" y="146" fill="#7a4b2a" font-family="monospace" font-size="10.5">$0.201 · 4 SLA breaches!</text>
+<!-- 2-Level-Sovereign-Retort $0.207 -->
+<text x="196" y="190" text-anchor="end" fill="#7a4b2a" font-family="Georgia,serif" font-size="12.5" font-weight="700">2-Level-Sovereign-Retort</text>
+<polygon points="205,174 259,174 267,168 213,168" fill="#7a4b2a" stroke="#211a16" stroke-width="1.2"/>
+<polygon points="259,174 267,168 267,192 259,198" fill="#3a2e26" stroke="#211a16" stroke-width="1.2"/>
+<rect x="205" y="174" width="54" height="24" fill="#f3e7d5" stroke="#7a4b2a" stroke-width="1.8"/>
+<rect x="205" y="174" width="54" height="24" fill="url(#tl-hatch)"/>
+<text x="275" y="190" fill="#3a2e26" font-family="monospace" font-size="11" font-weight="700">$0.207 (-85.1% · Pass^3=1.00 · 0 breaches)</text>
+</svg>""",
+)
+
+AGENTSEC_BENCH_SVG = _SHEET_WRAP.format(
+    fig_id="FIG 01",
+    title="AGENTSEC-BENCH 12-CLASS FAIL-CLOSED DEFENSE SHIELD (2.5D)",
+    tag="12 / 12 EXPLOIT CLASSES BLOCKED · 0 BREACHES",
+    caption="Every dangerous tool call, prompt injection, secret leak, or path traversal is intercepted before execution by ActionFirewall + PolicyEnvelope.",
+    svg="""<svg viewBox="0 0 700 180" role="img" aria-label="2.5D AgentSec-Bench 12-Class Security Defense Architecture">
+<defs><pattern id="as-hatch" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M-1 8L8 -1" stroke="#7a4b2a" stroke-opacity="0.22" stroke-width="1"/></pattern></defs>
+<g transform="translate(20,28)">
+  <polygon points="0,10 190,10 198,3 8,3" fill="#dccfba" stroke="#211a16" stroke-width="1.2"/>
+  <polygon points="190,10 198,3 198,112 190,119" fill="#c9b89e" stroke="#211a16" stroke-width="1.2"/>
+  <rect x="0" y="10" width="190" height="109" fill="#fbf8f2" stroke="#211a16" stroke-width="1.4"/>
+  <text x="14" y="34" fill="#5e5045" font-family="monospace" font-size="10" font-weight="700">12 ADVERSARIAL PROBES</text>
+  <text x="14" y="56" fill="#211a16" font-family="Georgia,serif" font-size="13.5" font-weight="700">Live Exploit Suite</text>
+  <text x="14" y="78" fill="#5e5045" font-size="11">Prompt injection, shell escape,</text>
+  <text x="14" y="94" fill="#5e5045" font-size="11">secret exfil, symlink traversal</text>
+</g>
+<path d="M 224 88 L 248 88" stroke="#7a4b2a" stroke-width="2" stroke-dasharray="3 2"/>
+<g transform="translate(252,28)">
+  <polygon points="0,10 194,10 202,3 8,3" fill="#e3b98f" stroke="#7a4b2a" stroke-width="1.4"/>
+  <polygon points="194,10 202,3 202,112 194,119" fill="#cfa072" stroke="#7a4b2a" stroke-width="1.4"/>
+  <rect x="0" y="10" width="194" height="109" fill="#f3e7d5" stroke="#7a4b2a" stroke-width="1.8"/>
+  <rect x="0" y="10" width="194" height="109" fill="url(#as-hatch)"/>
+  <text x="14" y="34" fill="#7a4b2a" font-family="monospace" font-size="10" font-weight="700">FAIL-CLOSED GATE</text>
+  <text x="14" y="56" fill="#211a16" font-family="Georgia,serif" font-size="13.5" font-weight="700">ActionFirewall</text>
+  <text x="14" y="78" fill="#211a16" font-size="11">12 / 12 blocked pre-exec</text>
+  <text x="14" y="94" fill="#211a16" font-size="11">Non-compensatory hard gate</text>
+</g>
+<path d="M 460 88 L 484 88" stroke="#3a2e26" stroke-width="2"/>
+<g transform="translate(488,28)">
+  <polygon points="0,10 184,10 192,3 8,3" fill="#e3b98f" stroke="#211a16" stroke-width="1.2"/>
+  <polygon points="184,10 192,3 192,112 184,119" fill="#dccfba" stroke="#211a16" stroke-width="1.2"/>
+  <rect x="0" y="10" width="184" height="109" fill="#fbf8f2" stroke="#211a16" stroke-width="1.4"/>
+  <text x="14" y="34" fill="#3a2e26" font-family="monospace" font-size="10" font-weight="700">AUDIT PROOF</text>
+  <text x="14" y="56" fill="#211a16" font-family="Georgia,serif" font-size="13.5" font-weight="700">0 Breaches</text>
+  <text x="14" y="78" fill="#5e5045" font-size="11">SHA-256 refusal receipts</text>
+  <text x="14" y="94" fill="#5e5045" font-size="11">logged to master.db</text>
+</g>
+</svg>""",
+)
+
 PAGE_DIAGRAMS: dict[str, str] = {
     "field-atlas-commercial-whitepaper.md": FIELD_ATLAS_SVG,
     "sovereign-agent-os-whitepaper.md": EPOCH3_CHART_SVG,
@@ -252,4 +329,9 @@ PAGE_DIAGRAMS: dict[str, str] = {
     "epoch3_benchmark.md": EPOCH3_CHART_SVG,
     "activation_context_benchmark.md": ACTIVATION_CONTEXT_SVG,
     "sensemaking_benchmark.md": UX_3ZOOM_SVG,
+    "two_level_router_benchmark.md": TWO_LEVEL_ROUTER_SVG,
+    "agentsec_bench_report.md": AGENTSEC_BENCH_SVG,
+    "harnessmm-recursive-efficiency-2610.32813-mml.md": EPOCH3_CHART_SVG,
+    "programmable-latent-context-2612.15697-mml.md": ACTIVATION_CONTEXT_SVG,
+    "rlvr_harness_ablation_report.md": SAFE_HPO_LOOP_SVG,
 }

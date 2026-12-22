@@ -50,6 +50,7 @@ EXTRA_HTML: list[tuple[str, str]] = [
     ("sovereign_os_cockpit.html", "Telemetry Cockpit (14 Tabs)"),
     ("deepseek-illustrated.html", "DeepSeek V3 → V3.2 · illustrated"),
     ("deepseek-deeper.html", "DeepSeek deeper · training internals"),
+    ("writeups-index.html", "All Writeups & Reports"),
 ]
 
 AUX_ASSETS: tuple[str, ...] = (
@@ -98,6 +99,19 @@ AUX_PAGES: list[tuple[str, str]] = [
     ("epoch3_benchmark.md", "Findings · Epoch 3 Dual-Channel Benchmark"),
     ("activation_context_benchmark.md", "Findings · Frozen-Backbone Activation Contexts"),
     ("sensemaking_benchmark.md", "Findings · Human Sense-Making Benchmark"),
+    ("zero_tax_benchmark_report.md", "Findings · v1 Zero-Tax Benchmark"),
+    ("sovereign_os_v2_benchmark_report.md", "Findings · v2 Sovereign OS Benchmark"),
+    ("sovereign_os_v3_multi_agent_benchmark.md", "Findings · v3 Multi-Agent Shared-Bus Benchmark"),
+    ("two_level_router_benchmark.md", "Findings · v4 2-Level Hierarchical Router"),
+    ("agentsec_bench_report.md", "Findings · AgentSec-Bench (12-Class Security)"),
+    ("rlvr_harness_ablation_report.md", "Findings · RLVR / GRPO Harness Ablation"),
+    ("harnessmm-recursive-efficiency-2610.32813-mml.md", "MML · HarnessMM Zero-Callback (2610.32813)"),
+    ("programmable-latent-context-2612.15697-mml.md", "MML · Programmable Latent Context (2612.15697)"),
+    ("self-evolving-harness-papers-review.md", "Review · Self-Evolving Harness Papers"),
+    ("end-to-end-goal.md", "Design · End-to-End Harness Goal"),
+    ("end-to-end-execution-plan.md", "Design · End-to-End Execution Plan"),
+    ("implementation-roadmap.md", "Design · Harness Implementation Roadmap"),
+    ("v1-roadmap-alignment.md", "Design · v1 Roadmap Alignment"),
     ("01-coding-agents-mml.md", "MML Brief 01 · Coding Agents"),
     ("02-model-architecture-mml.md", "MML Brief 02 · Model Architecture"),
     ("03-inference-memory-mml.md", "MML Brief 03 · Inference & Memory"),
@@ -118,6 +132,8 @@ _SRC_DIRS = (
     "../topics/safe-hpo/docs/mml-packets",
     "../topics/harness-design",
     "../topics/architecture-advances-2026/results",
+    "../topics/agent-evals/results",
+    "../topics/rlvr-grpo-lab/results",
     "..",
 )
 
@@ -400,7 +416,80 @@ def build() -> None:
         )
         (SITE_DIR / out_name(md)).write_text(page)
         aux_built += 1
-    print(f"built {len(PAGES)} primary + {aux_built} companion pages into {SITE_DIR}")
+    # Generate complete categorized Writeups & Reports directory page
+    groups = [
+        ("Flagship Whitepapers & UX Guides", [
+            ("field-atlas-commercial-whitepaper.md", "7-Field Atlas & 3–5 Year Commercial Whitepaper"),
+            ("ux-as-whitepaper.md", "UX as Whitepaper (Day-to-Day Guide)"),
+            ("sovereign-agent-os-whitepaper.md", "Sovereign Agent OS Unified Whitepaper (v1 → v7)"),
+            ("architecture-review.md", "Safe-HPO Architecture Review & ADRs"),
+            ("epoch3-north-star-edg-and-latent-context-review.md", "Epoch 3 North Star Synthesis (HarnessMM × MIT CSAIL)"),
+        ]),
+        ("Empirical Benchmark Reports (v1 → v7 + Security + RLVR + Latent Context)", [
+            ("epoch3_benchmark.md", "Epoch 3 Dual-Channel Benchmark (-90.62% tokens, $0.0255/Pass^3_safe)"),
+            ("activation_context_benchmark.md", "Frozen-Backbone Activation Contexts (+39.59 pp, 129.83x speedup)"),
+            ("sensemaking_benchmark.md", "Human Sense-Making Benchmark (2.45x fold, 100% Top-3 recall)"),
+            ("two_level_router_benchmark.md", "v4 2-Level Hierarchical Router (-85.06% cost, 0 SLA breaches)"),
+            ("agentsec_bench_report.md", "AgentSec-Bench 12-Class Security Benchmark (12/12 blocked)"),
+            ("rlvr_harness_ablation_report.md", "RLVR / GRPO Harness Ablation Report"),
+            ("sovereign_os_v3_multi_agent_benchmark.md", "v3 Multi-Agent Shared-Bus Benchmark"),
+            ("sovereign_os_v2_benchmark_report.md", "v2 Sovereign OS Benchmark"),
+            ("zero_tax_benchmark_report.md", "v1 Zero-Tax Harness Benchmark"),
+        ]),
+        ("2026 Frontier Paper Reviews, Surveys & Validated MML Briefs", [
+            ("startups-and-oss-harnesses-2026-survey-review.md", "2026 Startups & Open-Source Harnesses Survey"),
+            ("frontier-2026-hpo-hase-qd-review.md", "Frontier 2026 HPO / HASE / QD Review"),
+            ("self-evolving-harness-papers-review.md", "Self-Evolving Harness Papers Review"),
+            ("visual-guide-to-agent-harnesses-review.md", "Review · Visual Guide to Agent Harnesses"),
+            ("freehand-bitter-lesson-2612.02442-review.md", "Review · Freehand & Bitter Lesson (2612.02442)"),
+            ("harness-engineering-eleven-systems-2609.00006-review.md", "Review · Eleven Harness Systems (2609.00006)"),
+            ("harnesstax-coding-agents-2612.05657-review.md", "Review · Harness Tax (2612.05657)"),
+            ("shellbench-models-vs-harness-2611.32946-review.md", "Review · ShellBench Models vs Harness (2611.32946)"),
+            ("metaharness-routing-retort-cockcroft-2026-review.md", "Review · MetaHarness Routing + Retort"),
+            ("harnessmm-recursive-efficiency-2610.32813-mml.md", "MML Brief · HarnessMM Zero-Callback (2610.32813)"),
+            ("programmable-latent-context-2612.15697-mml.md", "MML Brief · Programmable Latent Context (2612.15697)"),
+            ("01-coding-agents-mml.md", "MML Brief 01 · Coding Agents"),
+            ("02-model-architecture-mml.md", "MML Brief 02 · Model Architecture"),
+            ("03-inference-memory-mml.md", "MML Brief 03 · Inference & Memory"),
+            ("04-training-checkers-rlvr-mml.md", "MML Brief 04 · Training with Checkers"),
+            ("05-safety-evals-mml.md", "MML Brief 05 · Safety & Evals"),
+            ("06-human-sensemaking-mml.md", "MML Brief 06 · Human Sense-Making"),
+            ("07-finance-governance-mml.md", "MML Brief 07 · Finance Governance"),
+        ]),
+        ("Design Roadmaps & 8-Part Plain-English LLM Lab Series", [
+            ("end-to-end-goal.md", "Design · End-to-End Harness Goal"),
+            ("end-to-end-execution-plan.md", "Design · End-to-End Execution Plan"),
+            ("implementation-roadmap.md", "Design · Implementation Roadmap"),
+            ("v1-roadmap-alignment.md", "Design · v1 Roadmap Alignment"),
+            ("01-why-this-lab-exists.md", "Lab 01 · Why This Lab Exists"),
+            ("02-how-the-benchmark-works.md", "Lab 02 · How the Benchmark Works"),
+            ("03-retrieval-grep-vs-vector.md", "Lab 03 · Retrieval: Grep vs Vector"),
+            ("04-context-delivery.md", "Lab 04 · Context Delivery"),
+            ("05-repo-instructions.md", "Lab 05 · Repo Instructions"),
+            ("06-verifier-and-bluffing.md", "Lab 06 · The Verifier"),
+            ("07-test-time-scaling.md", "Lab 07 · Test-Time Scaling"),
+            ("08-putting-it-together.md", "Lab 08 · Putting It Together"),
+        ]),
+    ]
+    idx_parts = [
+        "<h1>Complete Writeups &amp; Research Archive</h1>",
+        "<p>Every whitepaper, empirical benchmark report, frontier survey, MML brief, and lab essay in this repository — rendered end-to-end in the same <strong>Sense-to-Silicon Coffee &amp; Cream</strong> architectural sheet style with handcrafted 2.5D SVG diagrams.</p>",
+    ]
+    for heading, items in groups:
+        idx_parts.append(f"<h2>{html.escape(heading)}</h2><ul>")
+        for md, label in items:
+            idx_parts.append(f'<li><a href="{out_name(md)}">{html.escape(label)}</a></li>')
+        idx_parts.append("</ul>")
+    (SITE_DIR / "writeups-index.html").write_text(
+        PAGE_TEMPLATE.format(
+            title="All Writeups & Research Reports — Sovereign Agent OS",
+            navlinks=navlinks_for("writeups-index.html"),
+            body="\n".join(idx_parts),
+            prev='<a href="index.html">&larr; Back to Hub</a>',
+            next="<span></span>",
+        )
+    )
+    print(f"built {len(PAGES)} primary + {aux_built} companion pages + writeups-index.html into {SITE_DIR}")
 
 
 def serve(port: int = 8000) -> None:
