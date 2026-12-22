@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>Why do coding assistants waste most of their budget on routine steps? — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html" class="active">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="index.html#benchmarks">Benchmarks (9)</a><a href="index.html#harness">Harness Briefs</a><a href="index.html#labs">Labs</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">MML Plain-Language Packet · <code>topics/safe-hpo/docs/mml-packets/01-coding-agents-mml.md</code></p>
+          <h1>Why do coding assistants waste most of their budget on routine steps?</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#whitepapers">All Whitepapers &amp; MML Packets</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><figure class="s2s-plate"><table class="s2s-titleblock" aria-label="Why do coding assistants waste most of their budget on routine steps? plate"><tr><th>DWG</th><td>SLLM-WP02-2.5D</td><th>SUBJECT</th><td>Why do coding assistants waste most of their bud</td></tr></table><svg class="iso-plate-svg" viewBox="-82 -124 236 218" role="img" aria-label="2.5D three-tier verification stack"><g class="iso iso-sand"><title>Base: Frozen Model / Source Record</title><polygon class="iso-l" points="-57.2,27.0 32.9,79.0 32.9,60.0 -57.2,8.0"/><polygon class="iso-r" points="90.1,46.0 32.9,79.0 32.9,60.0 90.1,27.0"/><polygon class="iso-t" points="0.0,-25.0 90.1,27.0 32.9,60.0 -57.2,8.0"/></g><g class="iso iso-warm"><title>Middle: Deterministic Verifier &amp; Benchmark</title><polygon class="iso-l" points="-57.2,-13.0 32.9,39.0 32.9,20.0 -57.2,-32.0"/><polygon class="iso-r" points="90.1,6.0 32.9,39.0 32.9,20.0 90.1,-13.0"/><polygon class="iso-t" points="0.0,-65.0 90.1,-13.0 32.9,20.0 -57.2,-32.0"/></g><g class="iso iso-focus"><title>Top: Plain-English Findings &amp; Decisions</title><polygon class="iso-l" points="-57.2,-53.0 32.9,-1.0 32.9,-20.0 -57.2,-72.0"/><polygon class="iso-r" points="90.1,-34.0 32.9,-1.0 32.9,-20.0 90.1,-53.0"/><polygon class="iso-t" points="0.0,-105.0 90.1,-53.0 32.9,-20.0 -57.2,-72.0"/></g></svg><figcaption class="s2s-caption">FIG. — MML Plain-Language Packet from topics/safe-hpo/docs/mml-packets/01-coding-agents-mml.md: pinned evidence (cream) → 5-Rung Why-Ladder &amp; MML gate (latte) → plain-English whitepaper (rust).</figcaption></figure><article class="wp-chapter"><div class="caveat-box"><strong>Status:</strong> <code>draft_awaiting_meaning_review</code> · <code>claims_allowed: false</code> · <strong>Everyday words:</strong> helper, checklist, receipt, guard, memory</div>
+<h2>Layer 1 — Everyday Puzzle &amp; Plain Answer</h2>
+<p><strong>Puzzle:</strong> Why does an AI helper spend nine out of ten dollars repeating the same simple steps instead of writing real code?</p>
+<p>An AI helper wastes money when it stops to ask its expensive brain after every tiny step. A pre-checked checklist lets the computer run routine steps directly with a signed receipt. That change only saves money when the total cost of making the checklist and handling errors stays smaller than the skipped calls.</p>
+<h2>5-Rung Why-Ladder (Fundamental Limit: <code>waiting_or_movement</code>)</h2>
+<ol>
+<li><strong>What changed:</strong> Replace step-by-step plain-text calls to a large model with a pre-checked decision graph, a rule guard that reads real tool receipts, and signed skip receipts for routine steps.</li>
+<li><strong>Why it helps:</strong> Routine file reads and test checks run directly in local code without sending the full chat history back to a slow remote model on every turn.</li>
+<li><strong>Why that matters:</strong> Every extra round-trip waits on network and model compute while resending thousands of repeated words, which burns budget and adds chances for the helper to drift off course.</li>
+<li><strong>Simple picture:</strong> Instead of phoning a head chef after chopping every single carrot, a line cook follows a written prep card and stamps each finished step on a clipboard.</li>
+<li><strong>What would disprove it:</strong> If counting the cost of writing the prep card, checking guards, and fixing failed steps costs more total tokens than calling the model every turn, the fast path failed.</li>
+</ol>
+<h2>Layer 2 — Familiar Example, Break Point &amp; Transfer Check</h2>
+<ul>
+<li><strong>Familiar situation:</strong> A warehouse picker follows a printed pick list with barcode scans instead of calling the floor manager after every single box.</li>
+<li><strong>Where the analogy breaks:</strong> A human warehouse picker can improvise safely if a box is torn; software automation must stop immediately and hand control back whenever a barcode or safety check fails.</li>
+<li><strong>Boundary / counterexample:</strong> When a task is genuinely ambiguous at every turn or the step map fails frequently, setup and fallback costs wipe out the savings and direct model calls are cheaper.</li>
+<li><strong>Transfer puzzle:</strong> A hospital lab automates routine blood-tube sorting with a barcode rule machine so technicians only inspect flagged tubes, but forgets to stop the belt when a barcode is smudged. <em>What goes wrong and which missing guard prevents it?</em></li>
+<li><em>Strong answer:</em> Predicts that smudged tubes will be misrouted silently without technician review, and names a fail-closed guard that halts the fast path and escalates any unreadable scan.</li>
+<li><em>Common misconception:</em> Assumes automation speed alone reduces errors because fewer human steps occur.</li>
+</ul>
+<h2>Layer 3 — Technical Names &amp; Provenance</h2>
+<ul>
+<li><strong>Technical names:</strong> <strong>Executable Decision Graph (EDG)</strong> (pre-checked step map authored once for routine sequences), <strong>Grounded Decision Rules (GDR)</strong> (rule checker that trusts only real tool outputs), <strong>Certified Callback Substitution (CCS)</strong> (signed receipt proving a slow model call was safely skipped), <strong>Substitution Paradox</strong> (trap where a fast path costs more total tokens once setup and retries are counted), <strong>ActionFirewall</strong> (hard safety lock that blocks unsafe commands before execution)</li>
+<li><strong>Source:</strong> <code>topics/safe-hpo/results/epoch3_benchmark.json</code> (SHA-256: <code>63ad76a45a400bee…</code>)</li>
+<li><strong>What proof does not establish:</strong> Measured on 24 deterministic CPU benchmark tasks x 3 repeats (seed=42 and refutation seed=137); proves mechanism direction, safety invariants, and complete-task token accounting, not live production accuracy across every cloud model.</li>
+</ul></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit e72b31e on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

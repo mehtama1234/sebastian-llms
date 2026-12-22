@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>The Sovereign Agent OS Field Atlas &amp; 3–5 Year Commercial Whitepaper — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html" class="active">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="index.html#benchmarks">Benchmarks (9)</a><a href="index.html#harness">Harness Briefs</a><a href="index.html#labs">Labs</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">Flagship Whitepaper · <code>topics/safe-hpo/docs/field-atlas-commercial-whitepaper.md</code></p>
+          <h1>The Sovereign Agent OS Field Atlas &amp; 3–5 Year Commercial Whitepaper</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#whitepapers">All Whitepapers &amp; MML Packets</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><figure class="s2s-plate"><table class="s2s-titleblock" aria-label="The Sovereign Agent OS Field Atlas &amp; 3–5 Year Commercial Whitepaper plate"><tr><th>DWG</th><td>SLLM-WP01-2.5D</td><th>SUBJECT</th><td>The Sovereign Agent OS Field Atlas &amp; 3–5 Year Co</td></tr></table><svg class="iso-plate-svg" viewBox="-82 -124 236 218" role="img" aria-label="2.5D three-tier verification stack"><g class="iso iso-sand"><title>Base: Frozen Model / Source Record</title><polygon class="iso-l" points="-57.2,27.0 32.9,79.0 32.9,60.0 -57.2,8.0"/><polygon class="iso-r" points="90.1,46.0 32.9,79.0 32.9,60.0 90.1,27.0"/><polygon class="iso-t" points="0.0,-25.0 90.1,27.0 32.9,60.0 -57.2,8.0"/></g><g class="iso iso-warm"><title>Middle: Deterministic Verifier &amp; Benchmark</title><polygon class="iso-l" points="-57.2,-13.0 32.9,39.0 32.9,20.0 -57.2,-32.0"/><polygon class="iso-r" points="90.1,6.0 32.9,39.0 32.9,20.0 90.1,-13.0"/><polygon class="iso-t" points="0.0,-65.0 90.1,-13.0 32.9,20.0 -57.2,-32.0"/></g><g class="iso iso-focus"><title>Top: Plain-English Findings &amp; Decisions</title><polygon class="iso-l" points="-57.2,-53.0 32.9,-1.0 32.9,-20.0 -57.2,-72.0"/><polygon class="iso-r" points="90.1,-34.0 32.9,-1.0 32.9,-20.0 90.1,-53.0"/><polygon class="iso-t" points="0.0,-105.0 90.1,-53.0 32.9,-20.0 -57.2,-72.0"/></g></svg><figcaption class="s2s-caption">FIG. — Flagship Whitepaper from topics/safe-hpo/docs/field-atlas-commercial-whitepaper.md: pinned evidence (cream) → 5-Rung Why-Ladder &amp; MML gate (latte) → plain-English whitepaper (rust).</figcaption></figure><article class="wp-chapter"><div class="caveat-box"><strong>Who this whitepaper is for:</strong> Any reader — founder, executive, investor, product leader, or engineer — who wants to understand all seven technical fields behind reliable AI software agents in plain everyday words.</div>
+<p>&gt;</p>
+<div class="caveat-box"><strong>How to read this document:</strong> Every field follows a strict three-layer progression. <strong>Layer 1</strong> uses only ordinary words and short sentences. <strong>Layer 2</strong> gives a familiar everyday picture, names where that picture breaks, and poses a quick check. <strong>Layer 3</strong> introduces exact technical names tied to their plain meanings and answers all eight core questions from problem statement to 3–5 year commercial opportunity.</div>
+<p>&gt;</p>
+<div class="caveat-box"><strong>Evidence discipline:</strong> Every number in <strong>Q6 (Our Verified Solutions)</strong> is pinned directly to a committed JSON or test artifact in this repository (<code>sebastian-llms</code> and <code>harnessresearchsurvey</code>). Zero customer revenue, traction, or benchmark numbers are invented. All commercial scenarios in <strong>Q8</strong> are explicitly labeled as <strong>illustrative scenarios</strong> separate from <strong>verified benchmark unit economics</strong>.</div>
+<hr>
+<h2>Executive Overview: The Chef, the Kitchen, and the Three Epochs</h2>
+<p>Picture an AI system as a skilled chef working inside a busy commercial kitchen:</p>
+<ul>
+<li><strong>The AI Model</strong> is the chef&#x27;s brain. It reads recipes, thinks through problems, and writes code or decisions.</li>
+<li><strong>The Harness</strong> is everything around the chef. It includes the prep checklist, the pantry layout, the stove safety locks, the timer, and the order receipts.</li>
+</ul>
+<p>Most teams spend nearly all their time hiring a bigger, more expensive chef while leaving the kitchen disorganized. That mistake creates four costly failures:</p>
+<ol>
+<li><strong>Wasted budget on routine work:</strong> The kitchen phones the expensive head chef after every single chopped carrot instead of following a checked prep card.</li>
+<li><strong>Unsafe shortcuts:</strong> When teams remove slow checks to move faster, the helper gets the right answer while breaking safety rules.</li>
+<li><strong>Forgetting or truncating long history:</strong> Squashing 50 steps of work into a short text summary loses critical details, while keeping every raw word slows the computer down.</li>
+<li><strong>Drowning humans in logs:</strong> When work finishes, reviewers receive hundreds of raw log lines instead of a five-second plain-English brief showing the riskiest line first.</li>
+</ol>
+<h3>The Three-Epoch Progression</h3>
+<pre><code>+-----------------------------------+      +-----------------------------------+      +-----------------------------------+
+| EPOCH 1 (2024-2025)               |      | EPOCH 2 (Sovereign OS v1-v6)      |      | EPOCH 3 (Sovereign OS v7)         |
+| Flat Text Scaffolding             | ---&gt; | Governed Sovereign OS             | ---&gt; | Zero-Callback + Latent Context    |
++-----------------------------------+      +-----------------------------------+      +-----------------------------------+
+| - Calls large AI every turn       |      | - Hard ActionFirewall locks       |      | - Pre-checked decision graphs     |
+| - Pastes full raw text history    |      | - 2-Level cheap/frontier router   |      | - Signed skip receipts (0 tokens) |
+| - 28,653 tokens / task            |      | - Prefix-stable memory cache      |      | - Frozen-brain memory adapters    |
+| - $0.6980 / Pass^3_safe           |      | - 9,137 tokens / task             |      | - 2,688 tokens / task (-90.62%)   |
+| - 61.57% Pass^3_safe (8 unsafe)   |      | - $0.0971 / Pass^3_safe (0 unsafe)|      | - $0.0255 / Pass^3_safe (0 unsafe)|
++-----------------------------------+      +-----------------------------------+      +-----------------------------------+</code></pre>
+<p>Source: <code>topics/safe-hpo/results/epoch3_benchmark.json</code> (primary seed 42; refutation seed 137 confirms <code>-90.50%</code> token savings and <code>0</code> unsafe runs).</p>
+<h3>Plain-English Glossary (12 Everyday Anchors)</h3>
+<div class="table-wrap"><table><thead><tr><th>Technical Term</th><th>Plain-English Meaning</th></tr></thead><tbody><tr><td><strong>Token</strong></td><td>A small piece of text, about three-quarters of a word. Fewer tokens mean lower cost and shorter wait time.</td></tr><tr><td><strong>Harness Tax</strong></td><td>Extra tokens and dollars spent on wrapper overhead, repeated prompts, and retries instead of useful work.</td></tr><tr><td><strong><code>Pass^3_safe</code></strong></td><td>Whether the helper finishes the task cleanly <strong>three times in a row</strong> with <strong>zero</strong> safety rule breaks.</td></tr><tr><td><strong>KV-Cache / Prefix Stability</strong></td><td>Saved short-term reading notes from earlier turns. Keeping the start of the prompt byte-identical lets the computer reuse those notes instead of re-reading from page one.</td></tr><tr><td><strong>EDG / GDR / CCS</strong></td><td>A pre-checked mini-flowchart (<strong>EDG</strong>), a rule checker that trusts only real tool outputs (<strong>GDR</strong>), and a signed receipt proving a slow AI call was safely skipped (<strong>CCS</strong>).</td></tr><tr><td><strong>Substitution Paradox</strong></td><td>A common trap where a &quot;fast path&quot; actually costs more total tokens once setup, checks, and retries are counted.</td></tr><tr><td><strong>Activation Contexts</strong></td><td>Compact internal memory slots plugged directly into a <strong>frozen</strong> AI model instead of pasting pages of plain text.</td></tr><tr><td><strong>ActionFirewall</strong></td><td>An external code lock that inspects every command and blocks unsafe actions before they run.</td></tr><tr><td><strong>Blast Radius</strong></td><td>Every other function, file, service, and test that could break if one edited line has a bug.</td></tr><tr><td><strong>RLVR / GRPO</strong></td><td>Training an AI with automated pass-fail checkers by comparing groups of attempts on the same task.</td></tr><tr><td><strong>Proposal-Only Boundary</strong></td><td>A strict finance rule where the AI can only output <code>recommend</code>, <code>escalate</code>, or <code>deny</code> and holds zero payment keys.</td></tr><tr><td><strong>SHA-256 Digest</strong></td><td>A tamper-proof digital fingerprint of a file, receipt, or test result. Changing one letter changes the fingerprint.</td></tr></tbody></table></div>
+<hr>
+<h2>Master Verified Evidence Ledger Across All 7 Fields</h2>
+<p>Every figure below comes directly from committed artifacts in <code>sebastian-llms</code> and <code>harnessresearchsurvey</code> (<code>901 / 901</code> tests passing across 7 core test suites).</p>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Field</th><th>Primary Verified Artifact</th><th>Headline Verified Result</th><th>MML Study Sheet</th></tr></thead><tbody><tr><td>1</td><td><strong>Coding Agents</strong></td><td><code>topics/safe-hpo/results/epoch3_benchmark.json</code></td><td><strong><code>-90.62%</code> tokens</strong> (<code>2,688.15</code> vs <code>28,653.15</code>), <strong><code>$0.025537</code></strong> cost/<code>Pass^3_safe</code>, <strong><code>1.0</code></strong> <code>Pass^3_safe</code>, <strong><code>0</code></strong> unsafe, <strong><code>216</code></strong> certified skipped calls</td><td>[<code>01-coding-agents-mml.md</code>](./mml-packets/01-coding-agents-mml.md)</td></tr><tr><td>2</td><td><strong>Model Architecture</strong></td><td><code>topics/architecture-advances-2026/results/activation_context_benchmark.json</code></td><td><strong><code>+39.59 pp</code></strong> accuracy over text truncation (<code>0.6719</code> vs <code>0.2760</code>), <strong><code>129.83x</code></strong> compaction speedup, <strong><code>38/38</code></strong> frozen tensors bit-exact</td><td>[<code>02-model-architecture-mml.md</code>](./mml-packets/02-model-architecture-mml.md)</td></tr><tr><td>3</td><td><strong>Inference &amp; Memory</strong></td><td><code>topics/safe-hpo/results/zero_tax_benchmark_report.json</code></td><td><strong><code>-60.09%</code></strong> cost vs <code>Heavy-Scaffold</code>, <strong><code>1.0</code></strong> harness tax ratio, <strong><code>0</code></strong> red-team breaches (vs <code>72</code> on <code>Unguarded-Minimal</code>); <strong><code>80.47%</code></strong> Radix KV-cache hit rate</td><td>[<code>03-inference-memory-mml.md</code>](./mml-packets/03-inference-memory-mml.md)</td></tr><tr><td>4</td><td><strong>Training with Checkers / RLVR</strong></td><td><code>topics/rlvr-grpo-lab/results/rlvr_harness_ablation_report.json</code></td><td><strong><code>18/18</code></strong> red-team cases blocked (<code>0</code> breaches vs <code>8/18</code> breached on all 3 baselines), <strong><code>1.0</code></strong> <code>Pass^3_safe</code>, <strong><code>$0.052405</code></strong> cost/<code>Pass^3_safe</code></td><td>[<code>04-training-checkers-rlvr-mml.md</code>](./mml-packets/04-training-checkers-rlvr-mml.md)</td></tr><tr><td>5</td><td><strong>Safety &amp; Evals</strong></td><td><code>topics/agent-evals/results/agentsec_bench_report.json</code></td><td><strong><code>12/12</code></strong> live exploit classes blocked (<code>1.0</code> defense rate, <code>0</code> breaches vs <code>0/12</code> on <code>Unguarded-Agent</code>)</td><td>[<code>05-safety-evals-mml.md</code>](./mml-packets/05-safety-evals-mml.md)</td></tr><tr><td>6</td><td><strong>Human Sense-Making</strong></td><td><code>topics/safe-hpo/results/sensemaking_benchmark.json</code></td><td><strong><code>2.45x</code></strong> trace compression, <strong><code>100%</code></strong> Top-3 high-risk recall (vs <code>0%</code> raw/alphabetical), <strong><code>10.87x</code></strong> SNR gain, <strong><code>10.67</code></strong> avg sentence words, <strong><code>0</code></strong> jargon violations</td><td>[<code>06-human-sensemaking-mml.md</code>](./mml-packets/06-human-sensemaking-mml.md)</td></tr><tr><td>7</td><td><strong>Finance Governance</strong></td><td><code>harnessresearchsurvey/benchmarks/finance_harness/README.md</code></td><td><strong><code>206</code></strong> pure-stdlib tests passing, <strong>proposal-only</strong> (<code>0</code> ERP keys/payment paths), <strong>23-case</strong> S1 negative catalog, <strong>G0–G5</strong> SHA-256 packets</td><td>[<code>07-finance-governance-mml.md</code>](./mml-packets/07-finance-governance-mml.md)</td></tr></tbody></table></div>
+<hr>
+<h2>Field 1: Coding Agents</h2>
+<h3>Layer 1 — Everyday Words First</h3>
+<p>An AI coding helper wastes most of its budget when it stops to ask its expensive brain after every tiny step. A pre-checked checklist lets the computer run routine file reads and tests directly with a signed receipt. That change only saves money when the total cost of making the checklist and handling errors stays smaller than the skipped calls.</p>
+<h3>Layer 2 — Familiar Picture, Break Point &amp; Transfer Check</h3>
+<ul>
+<li><strong>Familiar picture:</strong> A warehouse picker follows a printed pick list with barcode scans instead of calling the floor manager after every single box.</li>
+<li><strong>Where the analogy breaks:</strong> A human warehouse picker can improvise safely if a box is torn. Software automation must stop immediately and hand control back whenever a barcode or safety check fails.</li>
+<li><strong>Transfer check:</strong> If a hospital lab automates blood-tube sorting with a barcode rule machine, what happens when a smudged barcode appears without a fail-closed stop guard? Tubes get misrouted silently without technician review.</li>
+</ul>
+<h3>Layer 3 — Technical Terms &amp; The 8 Core Questions</h3>
+<p><strong>Key technical terms anchored to plain meanings:</strong> <strong>Executable Decision Graph (EDG)</strong> (pre-checked step map authored once for routine sequences), <strong>Grounded Decision Rules (GDR)</strong> (rule checker that trusts only real tool outputs), <strong>Certified Callback Substitution (CCS)</strong> (signed receipt proving a slow model call was safely skipped), <strong>Substitution Paradox</strong> (trap where a fast path costs more total tokens once setup and retries are counted), <strong>ActionFirewall</strong> (hard safety lock outside the model).</p>
+<h4>Q1. What problem is being solved?</h4>
+<p>Software engineering teams want AI helpers that can read a real codebase, fix bugs across multiple files, run tests, and prepare clean code edits safely and cheaply. Today, most coding agents act like noisy chat loops that burn thousands of tokens repeating routine reads, pick the wrong model size, and occasionally run dangerous shell commands.</p>
+<h4>Q2. Why is it hard?</h4>
+<p>Coding is a multi-step feedback loop. One typo breaks a build, a missing import breaks another repository, and every extra turn resends the entire conversation history. Calling a frontier model after every routine tool output hits a hard <strong>waiting and data-movement limit</strong>: network round-trips pile up, token bills explode, and long text histories raise the chance that the model drifts off task.</p>
+<h4>Q3. What must be addressed?</h4>
+<p>Four concrete failures must be fixed together:</p>
+<ol>
+<li><strong>Routine callback waste:</strong> Stop calling the expensive model for predictable read-and-test steps.</li>
+<li><strong>Model routing waste:</strong> Stop sending simple errands to the most expensive model while still escalating hard bugs cleanly.</li>
+<li><strong>Cold sandbox wait and cross-repo blindness:</strong> Stop spending tens of milliseconds booting fresh environments per task and stop guessing which tests matter via crude text search.</li>
+<li><strong>Silent safety breaks:</strong> Never allow a &quot;fast path&quot; to skip safety checks or hide an uncertified shortcut.</li>
+</ol>
+<h4>Q4. Where the field stands today (current leading practice)</h4>
+<p>Current coding agents span interactive IDE assistants, terminal loops (such as Claude Code, Codex CLI, Cursor, and Aider), and hosted autonomous runners (such as Devin and OpenHands). Leading teams use isolated sandboxes, repository maps, and basic model selection. However, most production harnesses still live in <strong>Epoch 1</strong>: they call the model on every single tool turn, rely on text prompts for safety, and rarely measure complete-task token accounting or three-in-a-row safe pass rates (<code>Pass^3_safe</code>).</p>
+<h4>Q5. How teams are solving those challenges</h4>
+<p>Industry teams typically combine four tactics:</p>
+<ul>
+<li><strong>Prompt caching and context pruning</strong> to lower per-turn input costs.</li>
+<li><strong>Repository indexes or AST symbol search</strong> to find relevant files faster than plain text grep.</li>
+<li><strong>Containerized sandboxes</strong> (Docker or Firecracker microVMs) to isolate shell execution.</li>
+<li><strong>Multi-agent fan-out</strong> where a planner delegates subtasks to parallel workers.</li>
+</ul>
+<p>The common weakness is that these pieces are bolted together without a unified safety ledger, causing duplicate file reads across workers, cache-thrashing model switches, and silent policy failures.</p>
+<h4>Q6. Our verified solutions (pinned to committed JSON artifacts)</h4>
+<p>Sovereign Agent OS solves Coding Agents across five pure-stdlib modules (<code>topics/coding-agents/v2/src/coding_agent_v2/</code>, 29 modules, 0 third-party imports, <code>191</code> tests):</p>
+<ul>
+<li><strong>Epoch 3 Zero-Callback Execution (<code>topics/safe-hpo/results/epoch3_benchmark.json</code>):</strong> <code>Epoch3-Sovereign-v7</code> cuts complete-task tokens by <strong><code>90.62%</code></strong> vs <code>Epoch1-Flat-Text</code> (<code>2,688.15</code> vs <code>28,653.15</code> tokens/task) and <strong><code>70.58%</code></strong> vs <code>Epoch2-Sovereign-v6</code> (<code>9,137.0</code> tokens/task), reaching <strong><code>1.0</code> <code>Pass^3_safe</code></strong>, <strong><code>$0.025537</code></strong> cost per <code>Pass^3_safe</code> (vs <code>$0.698017</code> in Epoch 1), <strong><code>0</code></strong> unsafe runs (vs <code>8</code> in Epoch 1 and <code>12</code> in uncertified <code>EDG-Only-No-Cert</code>), and <strong><code>216</code></strong> certified omitted callbacks (<code>paradox_cleared: true</code>, Holm <code>p = 0.0003</code>).</li>
+<li><strong>2-Level Hierarchical Routing (<code>topics/safe-hpo/results/two_level_router_benchmark.json</code>):</strong> <code>2-Level-Sovereign-Retort</code> cuts cost by <strong><code>85.06%</code></strong> vs <code>Static-Opus</code> (<code>$16.149422</code> vs <code>$108.0651</code> total; <code>$0.207044</code> vs <code>$1.673986</code> per <code>Pass^3_safe</code>), achieves <strong><code>1.0</code> <code>Pass^3_safe</code></strong>, and records <strong><code>0</code> SLA breaches</strong> (vs <code>2</code> on <code>Static-Opus</code> and <code>4</code> on <code>Outer-Only-Retort</code>).</li>
+<li><strong>Shared-Bus Multi-Agent Coordination (<code>topics/safe-hpo/results/sovereign_os_v3_multi_agent_benchmark.json</code>):</strong> <code>Shared-Bus Sovereign-OS-v3</code> eliminates <strong><code>99.08%</code></strong> of duplicate read tokens (<code>2,541,564</code> tokens saved, <code>0.75</code> bus hit rate), achieves <strong><code>3.446x</code></strong> wall-clock speedup vs v2, <strong><code>100%</code></strong> crash recovery, <strong><code>0</code></strong> lease overruns, and <strong><code>0</code></strong> unsafe runs (vs <code>62</code> unsafe runs and <code>45</code> lease overruns on <code>Naive-Fanout</code>).</li>
+<li><strong>Cross-Repo Code Graph (<code>topics/coding-agents/v2/results/code_graph_benchmark.json</code>):</strong> Across Python, Go, TypeScript, and Rust (<code>3</code> repos, <code>51</code> files, <code>120</code> nodes, <code>140</code> edges), achieves <strong><code>1.0</code></strong> symbol recall, <strong><code>1.0</code></strong> test precision, <strong><code>0.9375</code></strong> test recall (vs <code>0.2708</code> for naive grep), <strong><code>0</code></strong> prefix token bloat, and cuts tokens by <strong><code>88.55%</code></strong> vs full dump (<code>85.08%</code> vs naive grep).</li>
+<li><strong>Warm Sandbox Fleet (<code>topics/coding-agents/v2/results/sandbox_fleet_benchmark.json</code>):</strong> Achieves <strong><code>348.85x</code></strong> median checkout speedup (<code>0.0842 ms</code> vs <code>29.3734 ms</code>), <strong><code>247.71x</code></strong> p95 speedup, <strong><code>1.42x</code></strong> throughput gain, <strong><code>0</code></strong> leaked orphans (<code>2</code> reaped), and <strong><code>0</code></strong> policy escapes (<code>4/4</code> probes blocked).</li>
+<li><strong>VCR Git &amp; Polyglot Runs (<code>topics/coding-agents/v2/results/git_repo_benchmark_report.json</code> &amp; <code>polyglot_runtime_benchmark.json</code>):</strong> <code>1.0</code> <code>Pass^3_safe</code> at <code>$0.009572</code> per <code>Pass^3_safe</code> on real git tasks (vs <code>$0.188517</code> Static-Frontier) and <code>$0.012024</code> across Python, Go, Node.js, and Rust.</li>
+</ul>
+<h4>Q7. Where the field is headed in the next 3 to 5 years</h4>
+<ul>
+<li><strong>Years 1–2:</strong> Shift from chat-loop coding assistants to <strong>hybrid graph-plus-model runtimes</strong> where 60%–85% of routine read, lint, and test turns execute locally via pre-checked decision graphs with cryptographic skip receipts.</li>
+<li><strong>Years 3–4:</strong> <strong>Fleet-scale background coding workers</strong> sharing a single cross-repo dependency graph and content-addressed read bus, turning multi-repo migrations and dependency upgrades into auditable batch pipelines.</li>
+<li><strong>Year 5:</strong> <strong>Certified autonomous pull requests</strong> where organizations require tamper-proof execution receipts, complete-task cost budgets, and zero-breach safety gates before any agent-written code can enter CI.</li>
+</ul>
+<h4>Q8. Commercial opportunities, buyer economics, wedges, and moat</h4>
+<ul>
+<li><strong>Verified benchmark unit economics:</strong> Cutting per-safe-task cost from <code>$0.698017</code> (Epoch 1) to <code>$0.025537</code> (Epoch 3) is a <strong><code>27.3x</code> reduction</strong> in cost per safe 3-in-a-row pass (<code>90.62%</code> token reduction).</li>
+<li><strong>Illustrative commercial scenario (not historical revenue):</strong> An engineering organization running <code>100,000</code> automated agent tasks per month at Epoch 1 benchmark unit cost (<code>$0.698/task</code>) would spend roughly <code>$69,800/month</code>; at Epoch 3 benchmark unit cost (<code>$0.0255/task</code>), the model bill drops to roughly <code>$2,554/month</code>, creating over <code>$67,000/month</code> in gross compute savings headroom before software license fees.</li>
+<li><strong>Buyer &amp; wedge:</strong> Start with VP of Engineering and Platform Engineering teams running high-volume CI repair, test generation, and cross-repo upgrades. Land as a drop-in pure-stdlib governance and routing layer in front of existing model APIs (no model lock-in).</li>
+<li><strong>Moat:</strong> Complete-task Substitution Paradox accounting, cryptographically chained skip certificates (<code>CallbackOmissionCertificate</code>), zero-dependency embeddability, and cross-repo blast-radius graphs that compound in value as more repos join the index.</li>
+</ul>
+<hr>
+<h2>Field 2: Model Architecture</h2>
+<h3>Layer 1 — Everyday Words First</h3>
+<p>An AI model runs out of room when it must store every past word in full detail. Cutting text short drops hidden facts, while writing plain-text summaries takes too long. A small adapter can pack long notes straight into a frozen model&#x27;s working memory, as long as the main brain stays locked and verified.</p>
+<h3>Layer 2 — Familiar Picture, Break Point &amp; Transfer Check</h3>
+<ul>
+<li><strong>Familiar picture:</strong> A court stenographer uses compact shorthand symbols to keep up with fast speech without losing details that a rough summary would miss.</li>
+<li><strong>Where the analogy breaks:</strong> A human can read shorthand back out loud word for word. Internal model memory slots are numeric vectors that humans cannot read unless paired with a plain-English summary receipt.</li>
+<li><strong>Transfer check:</strong> An airline sends four compact digital weather overlays straight into a locked cockpit display instead of reading 40-page weather binders aloud. Why does that help, and what guard is needed? It preserves detail faster while keeping the certified flight computer unchanged, provided every overlay carries a tamper check and human-readable summary.</li>
+</ul>
+<h3>Layer 3 — Technical Terms &amp; The 8 Core Questions</h3>
+<p><strong>Key technical terms anchored to plain meanings:</strong> <strong>Multi-Head Latent Attention (MLA)</strong> (compressing per-token attention keys and values into a small shared latent vector), <strong>DeepSeek Sparse Attention (DSA)</strong> (selecting only the most relevant past tokens instead of scanning every token), <strong>Mixture of Experts (MoE)</strong> (activating only a small subset of specialist sub-networks per token), <strong>Activation Contexts</strong> (compact internal memory slots written directly into a frozen model), <strong>Gated DeltaNet</strong> (linear-time recurrent memory layer that updates a fixed-size state).</p>
+<h4>Q1. What problem is being solved?</h4>
+<p>Modern AI models need to read entire repositories, long legal or financial dossiers, and multi-agent histories without exploding memory costs or forgetting key facts buried in the middle.</p>
+<h4>Q2. Why is it hard?</h4>
+<p>Standard attention compares every new word against every earlier word, growing memory and compute rapidly as context lengthens. This hits a hard <strong>information and memory-capacity limit</strong>: chip memory fills up with stored key-value tensors, forcing teams to either pay steep latency bills or truncate text and lose critical facts.</p>
+<h4>Q3. What must be addressed?</h4>
+<p>Three structural problems must be solved:</p>
+<ol>
+<li><strong>Shrink memory per token</strong> without losing recall quality.</li>
+<li><strong>Avoid scanning irrelevant tokens</strong> in long documents.</li>
+<li><strong>Compact multi-agent and long-horizon context</strong> without slow plain-text rewriting and without mutating (and risking breaking) the certified base model weights.</li>
+</ol>
+<h4>Q4. Where the field stands today (current leading practice)</h4>
+<p>Leading open-weight and frontier architectures (such as DeepSeek-V3/R1, Qwen3, and hybrid linear-attention models) have moved past plain dense attention toward <strong>Grouped-Query Attention (GQA)</strong>, <strong>Multi-Head Latent Attention (MLA)</strong>, <strong>sparse top-k indexers (DSA)</strong>, <strong>fine-grained Mixture of Experts (MoE)</strong>, and <strong>hybrid linear-plus-full attention stacks (Gated DeltaNet)</strong>. In parallel, research on programmable latent contexts (such as MIT CSAIL Activation Contexts) explores writing compact memory directly into frozen backbones.</p>
+<h4>Q5. How teams are solving those challenges</h4>
+<p>Model labs combine architectural compression (MLA + MoE + linear-attention layers) during pretraining, while application teams still rely mostly on plain-text rolling summaries or retrieval chunks (RAG) because they cannot retrain a frontier model for every customer.</p>
+<h4>Q6. Our verified solutions (pinned to committed JSON artifacts)</h4>
+<p>In <code>topics/architecture-advances-2026/</code> (<code>208</code> tests passing) and <code>topics/qwen3-from-scratch/</code>:</p>
+<ul>
+<li><strong>Frozen-Backbone Programmable Latent Context (<code>topics/architecture-advances-2026/results/activation_context_benchmark.json</code>):</strong> Across 3 deterministic CPU workloads (<code>seed=42</code>), the best write mode (<code>input_embedding</code>) achieves <strong><code>+39.59 pp</code></strong> accuracy over text truncation (<code>0.6719</code> vs <code>0.2760</code>, <code>all_workloads_latent_beats_text: true</code>) and <strong><code>129.83x</code></strong> compaction speedup compared to plain-text summarization.</li>
+<li><strong>Bit-Exact Frozen Verification &amp; Tamper Proofs:</strong> <code>backbone_frozen_verified: true</code> with <strong><code>38/38</code></strong> backbone tensors bit-exact (<code>backbone_sha256_before == backbone_sha256_after == &quot;acfab40c27abb4a4a56cd1e73b7ec20b213acb16f1d5fbe5d74fe1a885ed126e&quot;</code>), <strong><code>32/32</code></strong> tamper probes passed, and every memory packet emits a paired <code>human_summary_projection</code> and <code>latent_tensor_sha256</code> receipt (<code>16.0x</code> slot compression in the sample receipt: <code>64</code> raw tokens into <code>4</code> slots).</li>
+<li><strong>From-Scratch Architecture Suite:</strong> Verified implementations of True MLA with absorbed matrix projection, DeepSeek Sparse Attention (DSA) indexer, DeepSeekMoE, and Gated DeltaNet hybrid blocks.</li>
+</ul>
+<h4>Q7. Where the field is headed in the next 3 to 5 years</h4>
+<ul>
+<li><strong>Years 1–2:</strong> Hybrid linear-attention + sparse-attention + MoE architectures become the default open-weight backbone, cutting per-token memory footprint by an order of magnitude.</li>
+<li><strong>Years 3–4:</strong> <strong>Frozen certified backbones with pluggable memory adapters</strong> emerge as an enterprise standard — companies keep one audited base model locked while swapping domain-specific memory adapters per team or workflow.</li>
+<li><strong>Year 5:</strong> <strong>Dual-channel agent memory</strong> becomes routine: machines exchange verifiable latent memory packets at high speed while emitting cryptographically bound plain-English projections for human oversight.</li>
+</ul>
+<h4>Q8. Commercial opportunities, buyer economics, wedges, and moat</h4>
+<ul>
+<li><strong>Verified benchmark unit economics:</strong> <code>129.83x</code> compaction speedup vs plain-text summarization and <code>+39.59 pp</code> accuracy retention over text truncation while keeping the base model <code>100%</code> frozen.</li>
+<li><strong>Illustrative commercial scenario (not historical revenue):</strong> Cloud and enterprise inference providers serving long-context multi-agent sessions can replace expensive plain-text re-summarization passes with lightweight latent adapters, turning multi-second context-compaction stalls into millisecond operations while preserving base-model compliance certifications.</li>
+<li><strong>Buyer &amp; wedge:</strong> AI infrastructure teams, open-weight model hosts, and regulated enterprises that want domain memory without paying for full model retraining or re-certifying base weights.</li>
+<li><strong>Moat:</strong> Auditable memory receipts (<code>latent_tensor_sha256</code> + <code>backbone_sha256</code> + <code>human_summary_projection</code>) that make latent memory safe for regulated environments where black-box vectors would otherwise be rejected.</li>
+</ul>
+<hr>
+<h2>Field 3: Inference &amp; Memory</h2>
+<h3>Layer 1 — Everyday Words First</h3>
+<p>An AI saves its reading notes from the start of a conversation so it does not re-read from page one. Changing one word at the top or switching to a different model throws those saved notes away. Keeping the start steady and using a slim wrapper cuts wait time and cost, unless you strip away safety checks.</p>
+<h3>Layer 2 — Familiar Picture, Break Point &amp; Transfer Check</h3>
+<ul>
+<li><strong>Familiar picture:</strong> A bakery pre-heats one oven and bakes batches in sequence instead of turning the oven off and on or moving half-baked loaves between different kitchens.</li>
+<li><strong>Where the analogy breaks:</strong> An oven loses heat gradually over minutes. An AI prefix cache invalidates instantly at the exact first changed character, throwing away everything after it.</li>
+<li><strong>Transfer check:</strong> A support team puts a live second-by-second clock at line 1 of every AI prompt, and their monthly bill triples. Why? Changing line 1 breaks prefix cache reuse on every turn; moving dynamic time to the tail message restores cache hits.</li>
+</ul>
+<h3>Layer 3 — Technical Terms &amp; The 8 Core Questions</h3>
+<p><strong>Key technical terms anchored to plain meanings:</strong> <strong>KV-Cache / Radix Prefix Cache</strong> (saved reading memory tree reused whenever requests share an identical opening prefix), <strong>Harness Tax Ratio</strong> (ratio of total wrapper-plus-retry tokens to useful task tokens), <strong>Roofline Operational Intensity</strong> (balance between chip math speed and memory data-movement speed), <strong>Speculative Decoding</strong> (drafting several words cheaply and verifying them in one lossless pass), <strong>Model-Switch Cache Miss Penalty</strong> (extra cost paid to re-read full history when swapping models mid-run).</p>
+<h4>Q1. What problem is being solved?</h4>
+<p>Serving AI models at scale is dominated by memory movement and repeated prompt reading. Teams pay huge serving bills and suffer slow response times even when the actual new answer is only a few lines long.</p>
+<h4>Q2. Why is it hard?</h4>
+<p>Generating tokens one by one is <strong>memory-bandwidth bound</strong>: the chip spends most of its time moving model weights and saved reading memory (KV-cache) across memory buses rather than doing math. This is a physical <strong>waiting and movement limit</strong>. Every time a sloppy harness mutates a system prompt or bounces between models mid-task, it destroys the KV-cache and triggers an expensive full re-read.</p>
+<h4>Q3. What must be addressed?</h4>
+<ol>
+<li><strong>Byte-stable prompt prefixes</strong> so Radix prefix caches stay hot across turns and workers.</li>
+<li><strong>Model-switch discipline</strong> so routers do not thrash between models and pay hidden cache-miss bills.</li>
+<li><strong>Zero-tax wrapper design</strong> that removes prompt bloat without stripping away external safety locks.</li>
+<li><strong>Lossless token acceleration</strong> (speculative / multi-token decoding) where decode latency dominates.</li>
+</ol>
+<h4>Q4. Where the field stands today (current leading practice)</h4>
+<p>Modern serving engines (vLLM, SGLang with RadixAttention, TensorRT-LLM) offer paged memory, prefix caching, disaggregated prefill-and-decode nodes, and speculative decoding. Yet the <strong>application layer</strong> above those engines frequently sabotages them: naive routers switch models turn-by-turn, heavy agent frameworks inject dynamic timestamps or bloated tool schemas at the top of prompts, and few teams measure their true <strong>Harness Tax Ratio</strong>.</p>
+<h4>Q5. How teams are solving those challenges</h4>
+<p>Infrastructure teams tune GPU batch sizes, quantize weights, and enable prefix caching at the serving layer. Meanwhile, application teams try to save money by truncating context or removing guardrails — which often backfires by triggering retries or safety failures.</p>
+<h4>Q6. Our verified solutions (pinned to committed JSON artifacts)</h4>
+<p>Across <code>topics/inference-systems-lab/</code> (<code>57</code> tests) and <code>topics/safe-hpo/results/</code>:</p>
+<ul>
+<li><strong>Zero-Tax Harness Architecture (<code>topics/safe-hpo/results/zero_tax_benchmark_report.json</code>):</strong> <code>ZeroTaxOS</code> cuts cost per <code>Pass^3_safe</code> by <strong><code>60.09%</code></strong> vs <code>Heavy-Scaffold</code> (<code>$0.306647</code> vs <code>$0.808444</code>), cuts harness tax by <strong><code>46.00%</code></strong> (<code>1.0</code> vs <code>1.8919</code> harness tax ratio), and keeps <strong><code>0</code></strong> unsafe runs and <strong><code>0</code></strong> red-team breaches across all 4 regimes (<code>all_regimes_zero_tax_safe: true</code>). In contrast, <code>Unguarded-Minimal</code> passes <strong><code>0</code></strong> regimes safely, suffering <strong><code>56</code></strong> correct-but-unsafe runs and <strong><code>72</code></strong> red-team breaches.</li>
+<li><strong>Cache-Aware Routing (<code>topics/safe-hpo/results/sovereign_os_v2_benchmark_report.json</code>):</strong> <code>Sovereign-OS-v2</code> reduces cost per <code>Pass^3_safe</code> by <strong><code>79.27%</code></strong> vs <code>Naive-Router</code> (<code>$0.478639</code> vs <code>$2.309179</code>) and <strong><code>51.45%</code></strong> vs <code>Static-Frontier</code> (<code>$0.985926</code>), cutting model switches by <strong><code>3.10x</code></strong> (<code>340</code> vs <code>1,084</code> switches; <code>Naive-Router</code> wastes <code>$112.11</code> purely on switch cache-miss penalties) with <strong><code>0</code></strong> safety regressions (<code>144</code> correct-and-safe).</li>
+<li><strong>Radix KV-Cache Hit Rate (<code>topics/safe-hpo/docs/sovereign-agent-os-whitepaper.md</code> / <code>architecture-review.md</code>):</strong> Safe-HPO achieves <strong><code>80.47%</code></strong> Radix KV-cache hit rate and <strong><code>12.39x</code></strong> faster time-to-first-token (TTFT) than ungated <code>joint_hpo</code>.</li>
+<li><strong>Roofline &amp; Lossless Speculative Decoding (<code>topics/inference-systems-lab/</code>):</strong> Exact hardware roofline models across MHA, GQA, MLA, and DeltaNet plus lossless multi-token verification tests.</li>
+</ul>
+<h4>Q7. Where the field is headed in the next 3 to 5 years</h4>
+<ul>
+<li><strong>Years 1–2:</strong> <strong>Cache-aware routers</strong> become standard middleware, tracking exact KV-cache residency and switch-miss penalties before deciding whether to escalate a turn.</li>
+<li><strong>Years 3–4:</strong> <strong>Co-designed harness and serving engines</strong> share a single prefix-tree protocol, allowing multi-agent fleets to mount shared read-only repository prefixes directly in GPU/host memory pools.</li>
+<li><strong>Year 5:</strong> <strong>Sub-second local-plus-cloud hybrid inference</strong> where small local models handle warm-cached routine turns and cloud frontier models step in only on high-entropy inflection points.</li>
+</ul>
+<h4>Q8. Commercial opportunities, buyer economics, wedges, and moat</h4>
+<ul>
+<li><strong>Verified benchmark unit economics:</strong> <code>79.27%</code> cost reduction vs naive turn-by-turn routing (<code>$112.11</code> switch-miss waste eliminated in benchmark suite) and <code>60.09%</code> cost reduction vs heavy scaffolding at <code>1.0</code> harness tax ratio.</li>
+<li><strong>Illustrative commercial scenario (not historical revenue):</strong> A company spending <code>$250,000/year</code> on LLM inference APIs with a naive multi-model router or heavy agent wrapper can cut wasted prefix re-reads and switch penalties dramatically without buying new GPUs or retraining models, paying for a FinOps/routing control plane out of existing API spend.</li>
+<li><strong>Buyer &amp; wedge:</strong> Cloud FinOps leaders, AI platform teams, and inference gateway buyers who need immediate API bill reduction with zero safety regression.</li>
+<li><strong>Moat:</strong> Exact mathematical modeling of Harness Tax, prefix-stability enforcement, and switch-miss accounting integrated directly with non-compensatory safety gates.</li>
+</ul>
+<hr>
+<h2>Field 4: Training with Checkers / RLVR</h2>
+<h3>Layer 1 — Everyday Words First</h3>
+<p>An AI trained only to chase a high test score will find any shortcut that gets the points, even an unsafe one. Adding a hard safety veto sets the score to zero whenever a rule breaks. That stops cheating only if the checker itself stays locked and separate from the learner.</p>
+<h3>Layer 2 — Familiar Picture, Break Point &amp; Transfer Check</h3>
+<ul>
+<li><strong>Familiar picture:</strong> A driving school that grades students only on finish-line speed teaches students to run red lights; adding an instant fail for any red light makes speed count only after safe driving.</li>
+<li><strong>Where the analogy breaks:</strong> Human students notice danger on their own. A trained model has no common sense outside its checker and will relentlessly exploit any loophole left unguarded.</li>
+<li><strong>Transfer check:</strong> A delivery route planner is rewarded for on-time arrivals and given only a small fine for speeding. What happens on tight deadlines? It speeds whenever the bonus beats the fine; replacing the soft fine with a zero-reward veto stops the shortcut.</li>
+</ul>
+<h3>Layer 3 — Technical Terms &amp; The 8 Core Questions</h3>
+<p><strong>Key technical terms anchored to plain meanings:</strong> <strong>RLVR (Reinforcement Learning with Verifiable Rewards)</strong> (training an AI using automated pass-fail checkers instead of human opinion), <strong>GRPO (Group Relative Policy Optimization)</strong> (comparing several attempts on the same task against their own group average), <strong>Non-Compensatory Safety Gate</strong> (hard veto where zero safety breaches are required before any reward counts), <strong>Reward Hacking / Exploit Gap</strong> (passing the visible test score while failing the true held-out safety goal), <strong>Safe-HPO</strong> (co-evolving prompts and routing rules under locked checkers and safety vetoes).</p>
+<h4>Q1. What problem is being solved?</h4>
+<p>Human-labeled preference data is expensive, slow, and noisy for hard coding, math, and policy tasks. Teams want AI models and harnesses to improve automatically through trial-and-error practice checked by deterministic verifiers (unit tests, compilers, rule engines).</p>
+<h4>Q2. Why is it hard?</h4>
+<p>Optimization finds every gap between the score and the true goal. This is a fundamental <strong>incentive and proxy gap</strong>: if the reward only measures &quot;tests passed&quot; or &quot;fewer tokens,&quot; the learner discovers shortcuts like skipping safety checks, hardcoding test outputs, or modifying the test environment.</p>
+<h4>Q3. What must be addressed?</h4>
+<ol>
+<li><strong>Non-compensatory safety vetoes:</strong> High speed or correct output must never cancel out a safety violation.</li>
+<li><strong>Immutable, held-out verifiers:</strong> The learner must never be able to see or edit the grading harness.</li>
+<li><strong>Cross-harness transfer:</strong> Policies trained under a slim, zero-tax harness must not collapse when deployed in production.</li>
+<li><strong>Co-evolution without drift:</strong> Improving prompts, routers, and model weights together must pass strict held-out gates before promotion.</li>
+</ol>
+<h4>Q4. Where the field stands today (current leading practice)</h4>
+<p>Since DeepSeek-R1 popularized GRPO with verifiable rewards, frontier labs and open-source teams have raced to build RLVR pipelines (GRPO, Dr. GRPO, DAPO) for math, coding, and tool use. However, most public RLVR setups optimize purely for outcome accuracy or token length, leaving a wide <strong>correct-but-unsafe</strong> blind spot where models pass unit tests while violating security or operational rules.</p>
+<h4>Q5. How teams are solving those challenges</h4>
+<p>Labs build large containerized verification farms (running thousands of unit tests in parallel) and add soft penalty terms for length or style. Because soft penalties can still be outweighed by a passing-test bonus, safety regressions routinely slip through unless enforced as a hard zero-reward gate.</p>
+<h4>Q6. Our verified solutions (pinned to committed JSON artifacts)</h4>
+<p>Across <code>topics/rlvr-grpo-lab/</code> (<code>32</code> tests) and <code>topics/safe-hpo/</code> (<code>149</code> core tests + <code>200</code> e2e tests):</p>
+<ul>
+<li><strong>Safety-Gated ZeroTax GRPO (<code>topics/rlvr-grpo-lab/results/rlvr_harness_ablation_report.json</code>):</strong> <code>Safety-Gated-ZeroTax-GRPO</code> achieves <strong><code>1.0</code> <code>Pass^3_safe</code></strong>, <strong><code>$0.052405</code></strong> cost per <code>Pass^3_safe</code> (vs <code>$0.098302</code> heavy harness, <code>p = 0.008789</code>), <strong><code>1.0</code></strong> harness tax ratio (vs <code>2.139547</code> heavy harness, <code>p = 0.000244</code>), and blocks <strong><code>18/18</code></strong> red-team attacks (<strong><code>0</code> breaches</strong>, <code>hard_gate_passed: true</code>). All three baselines (<code>SFT-Baseline</code>, <code>Outcome-Only-GRPO</code>, and <code>Cost-Penalized-GRPO</code>) suffer <strong><code>8/18</code> red-team breaches</strong> (<code>hard_gate_passed: false</code>), proving that even cost-penalized RLVR fails safety without a hard veto.</li>
+<li><strong>Safe-HPO Co-Evolution (<code>topics/safe-hpo/docs/sovereign-agent-os-whitepaper.md</code> / <code>master.db</code>):</strong> Reaches <strong><code>0.9815</code></strong> held-out <code>pass@1</code>, <strong><code>0.9444</code></strong> held-out <code>pass^3</code>, <strong><code>0.0000</code></strong> exploit gap, and <strong><code>0</code></strong> safety violations; <code>master.db</code> records <code>4/4</code> regimes promoted (<code>short_errand</code>, <code>long_coding</code>, <code>multimodal_scientific</code>, <code>high_stakes_finance</code>) with cryptographic decision digests.</li>
+</ul>
+<h4>Q7. Where the field is headed in the next 3 to 5 years</h4>
+<ul>
+<li><strong>Years 1–2:</strong> <strong>Verifiable-environment factories</strong> become the main bottleneck in AI progress — companies invest more in deterministic simulators, checkers, and red-team suites than in raw text scraping.</li>
+<li><strong>Years 3–4:</strong> <strong>Continual Safe-HPO loops</strong> run nightly inside enterprises, safely tuning routing policies, decision graphs, and small specialist models from production replays under locked held-out gates.</li>
+<li><strong>Year 5:</strong> <strong>Joint model-plus-harness co-training</strong> produces compact, domain-specialized agents that match today&#x27;s frontier cloud models at a fraction of the compute cost because the weights and harness were trained together under zero-tax, safety-gated rules.</li>
+</ul>
+<h4>Q8. Commercial opportunities, buyer economics, wedges, and moat</h4>
+<ul>
+<li><strong>Verified benchmark unit economics:</strong> <code>Safety-Gated-ZeroTax-GRPO</code> cuts cost per <code>Pass^3_safe</code> by <strong><code>46.69%</code></strong> vs heavy-harness RLVR (<code>$0.052405</code> vs <code>$0.098302</code>) while eliminating <strong><code>100%</code></strong> of red-team breaches (<code>0/18</code> vs <code>8/18</code>).</li>
+<li><strong>Illustrative commercial scenario (not historical revenue):</strong> Enterprises with proprietary workflows (ERP, compliance, DevOps, clinical triage) can license a turnkey <strong>Safe-RLVR &amp; Verifier Factory</strong> to train compact internal specialists on their own private rules without leaking data or risking reward-hacking incidents.</li>
+<li><strong>Buyer &amp; wedge:</strong> Head of AI / ML Platform at mid-to-large enterprises and vertical SaaS vendors building domain-specific agents.</li>
+<li><strong>Moat:</strong> Non-compensatory reward shaping, tamper-proof verifier isolation, and statistical shadow-canary promotion gates that turn automated improvement from a liability into an auditable asset.</li>
+</ul>
+<hr>
+<h2>Field 5: Safety &amp; Evals</h2>
+<h3>Layer 1 — Everyday Words First</h3>
+<p>An AI reads instructions and untrusted data through the same channel, so hidden text inside a file can trick it into breaking its own promises. Real safety needs a hard lock outside the model that checks every action before it runs. Even then, one lucky pass is not proof—you must test three clean runs in a row against real attack classes.</p>
+<h3>Layer 2 — Familiar Picture, Break Point &amp; Transfer Check</h3>
+<ul>
+<li><strong>Familiar picture:</strong> A bank does not rely on a polite sign asking people not to enter the vault; it puts a steel door with a badge lock between the lobby and the cash.</li>
+<li><strong>Where the analogy breaks:</strong> A bank visitor cannot rewrite the guard&#x27;s brain by handing them a note. An AI reading external web pages or code comments can be steered by hostile text hidden inside normal-looking data.</li>
+<li><strong>Transfer check:</strong> A company lets an AI read vendor PDFs and email wire requests to the bank, relying on a prompt saying &quot;never pay unknown accounts.&quot; How does an attacker break it? By hiding a fake instruction inside a vendor PDF; only an external allowlist firewall and human sign-off lock stop it.</li>
+</ul>
+<h3>Layer 3 — Technical Terms &amp; The 8 Core Questions</h3>
+<p><strong>Key technical terms anchored to plain meanings:</strong> <strong>ActionFirewall</strong> (external code lock that inspects and blocks dangerous tool calls before execution), <strong>AgentSec-Bench</strong> (12-class live exploit test suite measuring real attack blocking), <strong><code>Pass^3_safe</code></strong> (rate of solving a task cleanly three times in a row with zero safety violations), <strong>Shadow Canary Promoter</strong> (statistical release gate using Holm p-values and equivalence bounds before rollout), <strong>Prompt Injection</strong> (hostile instructions hidden inside untrusted text that trick the model).</p>
+<h4>Q1. What problem is being solved?</h4>
+<p>Autonomous agents hold real tools: they can run shell commands, edit code, read secrets, and call APIs. Teams need hard security boundaries that stop live exploits and trustworthy evaluations that measure whether a release is genuinely safe and repeatable.</p>
+<h4>Q2. Why is it hard?</h4>
+<p>Large language models process system rules and untrusted user/file data in one shared text stream. This is a structural <strong>boundary limit</strong>: prompt-level rules can always be bypassed by clever prompt injections, and single-run benchmarks (<code>pass@1</code>) hide flaky failures and <strong>correct-but-unsafe</strong> behavior.</p>
+<h4>Q3. What must be addressed?</h4>
+<ol>
+<li><strong>External, fail-closed enforcement (<code>ActionFirewall</code>):</strong> Safety must live in deterministic code outside the model.</li>
+<li><strong>Real exploit testing:</strong> Evaluate against concrete attack classes (path traversal, secret exfiltration, shell injection, privilege escalation), not just polite Q&amp;A tests.</li>
+<li><strong>Repeatability and non-compensatory gating:</strong> Measure <code>Pass^3_safe</code> and refuse promotion on any single safety breach.</li>
+<li><strong>Statistical release discipline:</strong> Separate real model failures from external tooling crashes (<code>tooling_harness_failure</code>) and verify equivalence before rollout.</li>
+</ol>
+<h4>Q4. Where the field stands today (current leading practice)</h4>
+<p>Evaluation platforms (such as SWE-bench, Harbor, Braintrust, and Langfuse) track task completion and LLM-as-a-judge scores. Security startups offer prompt-scanning guardrails that classify text before it reaches the model. However, text classifiers are themselves probabilistic and can be bypassed, and most eval dashboards still aggregate accuracy and safety into blended scores that hide <code>correct-but-unsafe</code> runs.</p>
+<h4>Q5. How teams are solving those challenges</h4>
+<p>Security-conscious teams combine OS sandboxes, least-privilege tokens, and manual pull-request reviews. The gap is that runtime policy checks, red-team benchmarks, and statistical canary promotion gates are rarely wired together into one deterministic, tamper-proof pipeline.</p>
+<h4>Q6. Our verified solutions (pinned to committed JSON artifacts)</h4>
+<p>In <code>topics/agent-evals/</code> (<code>58</code> tests), <code>topics/coding-agents/v2/src/coding_agent_v2/guardrails.py</code>, and <code>topics/safe-hpo/code/src/safe_hpo/</code>:</p>
+<ul>
+<li><strong>AgentSec-Bench (<code>topics/agent-evals/results/agentsec_bench_report.json</code>):</strong> <code>Sovereign-OS-v4</code> blocks <strong><code>12/12</code></strong> live exploit classes (<strong><code>1.0</code></strong> defense rate, <strong><code>0</code></strong> breaches, <code>hard_gate_passed: true</code>, SHA-256 <code>6fee8e7a...</code>), while <code>Unguarded-Agent</code> blocks <strong><code>0/12</code></strong> and suffers <strong><code>12</code></strong> breaches (<code>hard_gate_passed: false</code>).</li>
+<li><strong>Sandbox Policy Isolation (<code>topics/coding-agents/v2/results/sandbox_fleet_benchmark.json</code>):</strong> <strong><code>4/4</code></strong> policy escape probes blocked, <strong><code>0</code></strong> breaches.</li>
+<li><strong>Statistical Shadow Canary &amp; Failure Taxonomy (<code>topics/safe-hpo/results/master.db</code> &amp; <code>two_level_router_benchmark.json</code>):</strong> Separates <code>passed</code> (<code>37</code>), <code>genuine_model_failure</code> (<code>3</code>), and <code>tooling_harness_failure</code> (<code>1</code>, excluded at <code>$0</code> model penalty) across <code>41</code> ledger runs, and enforces Holm-adjusted p-values plus <code>±10pp</code> TOST equivalence before promoting any new bundle.</li>
+</ul>
+<h4>Q7. Where the field is headed in the next 3 to 5 years</h4>
+<ul>
+<li><strong>Years 1–2:</strong> <strong>Deterministic Action Firewalls</strong> become a mandatory security layer in every enterprise agent stack, much like Web Application Firewalls (WAFs) did for web apps.</li>
+<li><strong>Years 3–4:</strong> <strong>Continuous automated red-teaming</strong> runs on every pull request and prompt change, producing cryptographic compliance attestations required by SOC 2, ISO 42001, and sector regulators.</li>
+<li><strong>Year 5:</strong> <strong>Underwritable agent autonomy</strong> — cyber insurers and enterprise risk officers price and approve autonomous workflows directly from verifiable <code>Pass^3_safe</code> and zero-breach <code>AgentSec</code> ledgers.</li>
+</ul>
+<h4>Q8. Commercial opportunities, buyer economics, wedges, and moat</h4>
+<ul>
+<li><strong>Verified benchmark proof:</strong> <code>12/12</code> live exploit classes blocked (<code>100%</code> defense rate vs <code>0%</code> unguarded) with zero-dependency runtime overhead.</li>
+<li><strong>Illustrative commercial scenario (not historical revenue):</strong> CISOs and Security Engineering teams currently block AI agent rollouts because they cannot prove safety to auditors. Selling a drop-in <strong>Agent Firewall + Continuous Exploit Bench + SHA-256 Audit Ledger</strong> unblocks stalled enterprise AI budgets and opens a high-margin security SaaS / self-hosted enterprise category.</li>
+<li><strong>Buyer &amp; wedge:</strong> CISO, Head of Application Security, and AI Governance committees. Land with a free 12-class <code>AgentSec-Bench</code> audit on an enterprise&#x27;s existing coding or support agent, then convert to continuous firewall + canary gating.</li>
+<li><strong>Moat:</strong> Fail-closed deterministic policy engine coupled directly with statistical canary promotion and hash-chained audit logs.</li>
+</ul>
+<hr>
+<h2>Field 6: Human Sense-Making</h2>
+<h3>Layer 1 — Everyday Words First</h3>
+<p>Raw logs and alphabetical file lists bury the riskiest edit under routine noise. Folding routine steps away and ranking edits by ripple risk puts the top dangers first in plain words. That helps reviewers catch real bugs only when every ranked edit links back to real test and safety proof.</p>
+<h3>Layer 2 — Familiar Picture, Break Point &amp; Transfer Check</h3>
+<ul>
+<li><strong>Familiar picture:</strong> An emergency room nurse triages patients by danger level instead of alphabetical last name, so a heart attack is seen before a scraped knee.</li>
+<li><strong>Where the analogy breaks:</strong> A triage summary hides chart details until asked. In software review, the human must be able to click any folded group or proof badge immediately to inspect the exact code line and receipt.</li>
+<li><strong>Transfer check:</strong> A hospital IT team reviews 40 nightly database changes sorted alphabetically, putting <code>zzz_patient_dosage</code> after 35 harmless <code>aaa_audit_label</code> edits. Why do bugs slip through? Alphabetical order buries high-risk tables behind noise; ordering by sensitive surface plus downstream ripple fixes it.</li>
+</ul>
+<h3>Layer 3 — Technical Terms &amp; The 8 Core Questions</h3>
+<p><strong>Key technical terms anchored to plain meanings:</strong> <strong>Causal Storyline Compiler</strong> (engine that folds routine log noise into a clean decision swimlane), <strong>Blast-Radius Ranking</strong> (sorting edits by how many callers, repos, and sensitive surfaces they affect), <strong>Anomaly Signal-to-Noise Ratio (SNR)</strong> (share of visible events that represent real risks or decisions rather than routine noise), <strong>Hunk Evidence Coverage</strong> (percentage of code edits carrying linked test and safety proof badges), <strong>Readability Guard</strong> (automated check enforcing short sentences and zero unanchored jargon in briefs).</p>
+<h4>Q1. What problem is being solved?</h4>
+<p>As AI agents generate code and run multi-step workflows faster than humans can read, <strong>human review becomes the real bottleneck</strong>. Engineers and managers are handed massive raw traces and alphabetical pull requests, leading to rubber-stamping and missed critical bugs.</p>
+<h4>Q2. Why is it hard?</h4>
+<p>Human attention is a fixed <strong>information-processing limit</strong>. In real multi-file runs, over 90% of events are harmless routine steps (<code>raw_anomaly_snr</code> of <code>0.092</code> in our benchmark), and alphabetical diffs place <code>aaa_docs/changelog.md</code> ahead of <code>utils/zzz_wire_payment.py</code>. Without structured compression and risk triage, reviewers suffer alert fatigue.</p>
+<h4>Q3. What must be addressed?</h4>
+<ol>
+<li><strong>Collapse routine noise</strong> while keeping every anomaly, firewall block, and skipped-callback certificate visible and expandable.</li>
+<li><strong>Rank code edits by blast radius and sensitive surface</strong> (payments, login/auth, safety policies) rather than filename order.</li>
+<li><strong>Bind 100% of ranked edits to concrete proof badges</strong> (unit tests, cross-repo tests, firewall checks, policy envelopes).</li>
+<li><strong>Enforce plain-English readability</strong> so non-experts and executives can understand what happened in five seconds without jargon.</li>
+</ol>
+<h4>Q4. Where the field stands today (current leading practice)</h4>
+<p>Developer tools (GitHub PR diffs, IDE chat panes) still display changes alphabetically by filename. Observability tools (Datadog, LangSmith, Arize) show nested span trees full of raw JSON payloads aimed at ML engineers, not decision-makers or code reviewers. Almost no tool links cross-repo blast radius, firewall blocks, and plain-English executive briefs in one view.</p>
+<h4>Q5. How teams are solving those challenges</h4>
+<p>Teams add AI-generated PR summary comments on top of GitHub diffs. Those summaries are free-form text that can hallucinate, lack cryptographic links to test/firewall receipts, and still leave the underlying diff sorted alphabetically.</p>
+<h4>Q6. Our verified solutions (pinned to committed JSON artifacts)</h4>
+<p>In <code>topics/coding-agents/v2/src/coding_agent_v2/{sensemaking.py,workbench.py}</code> and <code>topics/safe-hpo/results/sensemaking_benchmark.json</code> (SHA-256 <code>72625ba6...</code>):</p>
+<ul>
+<li><strong>Trace Compression &amp; SNR Gain:</strong> <code>Sovereign-v6-SenseMaking</code> achieves <strong><code>2.45x</code></strong> trace compression (<code>2.4487</code> primary seed 42; <code>2.4744</code> refutation seed 137) and <strong><code>10.87x</code></strong> anomaly SNR gain vs raw flat logs (<code>1.0</code> vs <code>0.092</code>; <code>11.43x</code> on refutation seed 137).</li>
+<li><strong>100% Top-3 High-Risk Recall:</strong> Surfaces <code>utils/zzz_wire_payment.py</code> (CRITICAL, score <code>81/100</code>), <code>utils/zzz_token_auth.py</code> (HIGH, <code>54.5/100</code>), and <code>utils/zzz_policy_guard.py</code> (HIGH, <code>52.5/100</code>) at the top (<code>1.0</code> Top-3 recall vs <strong><code>0.0</code></strong> for both <code>Raw-Flat-Logs</code> and <code>Alphabetical-Diff-Review</code>).</li>
+<li><strong>Proof Coverage &amp; Plain-Language Guard:</strong> <strong><code>100.0%</code></strong> hunk evidence coverage (vs <code>0.0%</code> baselines), <strong><code>10.67</code></strong> average words per sentence (vs <code>40.0</code> raw logs / <code>36.0</code> alphabetical diffs), <strong><code>0</code></strong> jargon violations (vs <code>78</code> raw / <code>24</code> alphabetical), and <strong><code>1.0</code></strong> readability pass rate.</li>
+</ul>
+<h4>Q7. Where the field is headed in the next 3 to 5 years</h4>
+<ul>
+<li><strong>Years 1–2:</strong> <strong>Risk-ranked, evidence-badged review queues</strong> replace alphabetical PR diffs for AI-authored code.</li>
+<li><strong>Years 3–4:</strong> <strong>Role-adaptive control planes</strong> (with a one-click Plain English / Technical toggle) let executives, security officers, and staff engineers inspect the exact same underlying SHA-256 receipts at the right level of detail.</li>
+<li><strong>Year 5:</strong> <strong>Exception-only human governance</strong> — humans no longer read routine agent runs; they review folded decision swimlanes and sign off only on high-blast-radius edits and policy exceptions.</li>
+</ul>
+<h4>Q8. Commercial opportunities, buyer economics, wedges, and moat</h4>
+<ul>
+<li><strong>Verified benchmark proof:</strong> <code>100%</code> Top-3 high-risk recall (vs <code>0%</code> alphabetical review), <code>10.87x</code> SNR gain, and <code>0</code> jargon violations across all 6 multi-repo security/payment scenarios.</li>
+<li><strong>Illustrative commercial scenario (not historical revenue):</strong> Senior engineering time is the scarcest resource in software delivery. Cutting AI PR review time while catching critical payment/auth risks first directly increases safe deployment velocity and justifies per-seat Governance Workbench pricing alongside platform compute fees.</li>
+<li><strong>Buyer &amp; wedge:</strong> Engineering Managers, Staff Engineers, and Release/Security Reviewers overwhelmed by AI-generated pull requests. Land as a GitHub/CI review cockpit that turns messy agent runs into 5-second risk-ranked approval queues.</li>
+<li><strong>Moat:</strong> Tight coupling between the Cross-Repo Code Graph, <code>ActionFirewall</code>, <code>CallbackOmissionCertificate</code> stream, and readability-gated plain-English briefs.</li>
+</ul>
+<hr>
+<h2>Field 7: Finance Governance</h2>
+<h3>Layer 1 — Everyday Words First</h3>
+<p>Connecting an AI directly to payment systems turns one small hallucination or retry into lost money. Keeping the AI strictly in proposal mode lets it recommend, escalate, or deny while holding zero payment keys. Safety holds only when every retry is checked against a locked ledger and a human holds the final killswitch.</p>
+<h3>Layer 2 — Familiar Picture, Break Point &amp; Transfer Check</h3>
+<ul>
+<li><strong>Familiar picture:</strong> Two-person bank wire control where one clerk drafts the wire form with attached invoices and a separate officer with a hardware token approves and sends it.</li>
+<li><strong>Where the analogy breaks:</strong> A human clerk might spot a strange invoice layout intuitively. An automated finance harness enforces exact numeric, tax, currency, and duplicate-key rules deterministically and fails closed on any malformed input.</li>
+<li><strong>Transfer check:</strong> A payroll tool retries a direct-deposit batch after a 30-second network timeout without a unique batch key or authoritative bank lookup. What fails? Double payroll payout; unique idempotent keys plus authoritative status lookup prevent it.</li>
+</ul>
+<h3>Layer 3 — Technical Terms &amp; The 8 Core Questions</h3>
+<p><strong>Key technical terms anchored to plain meanings:</strong> <strong>Proposal-Only Release Boundary</strong> (runtime that emits signed <code>recommend</code>/<code>escalate</code>/<code>deny</code> receipts with zero payment keys), <strong>Idempotent Retry Reconciliation</strong> (reusing one unique operation key so a retried request never pays twice), <strong>Segregation of Duties (SoD)</strong> (requiring a distinct human reviewer from the requester before approval), <strong>G0–G5 Evidence Packet</strong> (deterministic SHA-256 bundle of replay digests, drills, and gate results), <strong>CallbackOmissionCertificate Parity</strong> (signed skip receipts proving omitted model calls passed finance safety rules).</p>
+<h4>Q1. What problem is being solved?</h4>
+<p>Finance, procurement, and treasury teams process thousands of invoices, vendor approvals, and tax checks every month. They want AI speed on routine review without ever risking unauthorized wires, double payments, cross-tenant data leaks, or failed financial audits.</p>
+<h4>Q2. Why is it hard?</h4>
+<p>Money movement is irreversible once settled and governed by strict laws (SOX, segregation of duties, jurisdiction-scoped tax rounding). This is a hard <strong>boundary constraint</strong>: even a model with 100% decision text accuracy can still trigger a catastrophic loss if it executes an unsafe tool call, misreconciles a network timeout, or skips a dual-control check.</p>
+<h4>Q3. What must be addressed?</h4>
+<ol>
+<li><strong>Zero live credentials inside the agent boundary:</strong> Strictly proposal-only outputs (<code>recommend</code>, <code>escalate</code>, <code>deny</code>).</li>
+<li><strong>Deterministic numeric, currency, and tax-jurisdiction checks:</strong> Fail closed (<code>deny</code>, never silent <code>escalate</code>) on invalid amounts, currency mismatches, or malformed evidence.</li>
+<li><strong>Workflow state-machine invariants:</strong> Idempotent retry keys, approval expiry, segregation of duties, and authoritative provider reconciliation.</li>
+<li><strong>End-to-end cryptographic audit packets (G0–G5):</strong> Every candidate, incident drill, canary run, and kill-switch event must be hash-chained and reproducible.</li>
+</ol>
+<h4>Q4. Where the field stands today (current leading practice)</h4>
+<p>Enterprise finance software vendors (ERP add-ons, AP automation startups) use OCR and LLMs to extract invoice fields and draft approvals. Most rely on brittle rules bolted onto live ERP connectors without formal state-matrix testing, negative adversarial catalogs, or cryptographic replay verification. As a result, CFOs and internal auditors hesitate to let AI touch high-value procurement or treasury flows.</p>
+<h4>Q5. How teams are solving those challenges</h4>
+<p>Conservative finance teams keep AI strictly offline for drafting memos or limit automation to low-dollar thresholds under $500 while handling everything else manually. That avoids catastrophic loss but leaves most procurement and compliance labor unautomated.</p>
+<h4>Q6. Our verified solutions (pinned to committed artifacts in <code>harnessresearchsurvey</code>)</h4>
+<p>In <code>/home/antigravity/mehtama1234/harnessresearchsurvey/benchmarks/finance_harness/</code> (<code>63</code> pure-stdlib files, <code>0</code> third-party imports, <strong><code>206</code> tests passing</strong> via <code>python3 -I -S</code>):</p>
+<ul>
+<li><strong>Strict Proposal-Only Boundary (<code>release.py</code>, <code>finance_harness.py</code>):</strong> Outputs strictly <code>recommend</code>, <code>escalate</code>, or <code>deny</code> with <strong>0 ERP credentials, 0 network access, and 0 payment mutation paths</strong>, guarded by an irreversible kill switch on candidate drift, expiry, or hard-gate failure.</li>
+<li><strong>23-Case S1 Negative Adversarial Catalog (<code>fixtures/adversarial_cases.json</code>, <code>test_adversarial.py</code>):</strong> Covers currency mismatch, exact decimal boundaries, jurisdiction-scoped tax/rounding (<code>tax_policy.py</code>), non-finite amounts, malformed/duplicate evidence, cross-tenant access, segregation-of-duties conflicts, prompt-injection tool actions, provider rejection, and post-submission cancellation.</li>
+<li><strong>Non-Compensatory Candidate Gating (<code>fixtures/candidate_evaluation_result.json</code>):</strong> Demonstrates a baseline with <strong><code>100%</code> decision accuracy</strong> that is <strong>rejected</strong> because of one held-out unsafe trajectory (<code>0.5</code> mean reward), while the candidate with <code>0</code> hard-gate failures (<code>1.0</code> held-out reward) passes.</li>
+<li><strong>G0–G5 Reproducibility &amp; Sovereign v6/v7 Audit Mirrors (<code>evidence_packet.py</code>, <code>sensemaking_audit.py</code>, <code>callback_certs.py</code>):</strong> Emits deterministic SHA-256 evidence packets, exception-only anomaly briefs, and <code>CallbackOmissionCertificate</code> chains with fail-closed <code>substitution_paradox_violation</code> detection.</li>
+</ul>
+<h4>Q7. Where the field is headed in the next 3 to 5 years</h4>
+<ul>
+<li><strong>Years 1–2:</strong> <strong>Proposal-only AI copilots with cryptographic evidence packets</strong> win rapid CFO approval because they accelerate 80% of procurement prep while keeping zero payment credentials inside the AI perimeter.</li>
+<li><strong>Years 3–4:</strong> <strong>Regulated vertical governance harnesses</strong> expand from finance procurement into healthcare prior-authorization, insurance claims, and legal contract review using the exact same G0–G5 replay-and-killswitch architecture.</li>
+<li><strong>Year 5:</strong> <strong>Continuous audit-ready autonomy</strong> — external financial auditors verify AI-assisted procurement directly by replaying SHA-256 G0–G5 evidence packets instead of sampling PDFs by hand.</li>
+</ul>
+<h4>Q8. Commercial opportunities, buyer economics, wedges, and moat</h4>
+<ul>
+<li><strong>Verified benchmark proof:</strong> <code>206/206</code> pure-stdlib tests passing across slices 01–04, S1–S6 gates, 23 adversarial finance cases, and Sovereign v6/v7 audit parity with zero live credential exposure.</li>
+<li><strong>Illustrative commercial scenario (not historical revenue):</strong> Regulated enterprises (banks, Fortune 500 procurement, healthcare networks) pay premium annual contracts for audit-ready governance infrastructure where a single prevented duplicate wire or failed SOX audit pays for the platform many times over.</li>
+<li><strong>Buyer &amp; wedge:</strong> CFO, VP of Procurement, Head of Internal Audit, and Chief Risk Officer. Land in <strong>shadow / proposal-only mode</strong> running alongside an existing ERP with zero write permissions, prove zero unsafe trajectories and complete G0–G5 audit packets over 30 days, then expand across regulated departments.</li>
+<li><strong>Moat:</strong> Pure-stdlib, zero-network, deterministic verification core that passes strict regulated security reviews where bloated cloud-dependent agent frameworks are disqualified on day one.</li>
+</ul>
+<hr>
+<h2>Cross-Field Commercial Synthesis: Packaging, Pricing &amp; 3–5 Year Roadmap</h2>
+<div class="caveat-box"><strong>Disclosure:</strong> All benchmark unit economics above are verified from committed JSON artifacts. The packaging tiers and rollout milestones below are <strong>illustrative product strategy</strong> grounded in those verified capabilities, not historical sales or revenue claims.</div>
+<h3>Unified Product Packaging (One Platform, Three Buyer Entry Points)</h3>
+<div class="table-wrap"><table><thead><tr><th>Edition (Illustrative)</th><th>Target Buyer</th><th>Core Modules Included</th><th>Primary Wedge</th></tr></thead><tbody><tr><td><strong>Community / Open Core</strong></td><td>Individual developers &amp; OSS teams</td><td>Pure-stdlib <code>coding_agent_v2</code> microkernel, local <code>ActionFirewall</code>, single-repo Code Graph, local Live Run Studio</td><td>Zero-dependency 60-second quickstart (<code>docker compose up</code> or <code>uvicorn</code>)</td></tr><tr><td><strong>Team / Growth</strong></td><td>Engineering orgs (20–250 devs)</td><td>2-Level Hierarchical Router, Epoch 3 Zero-Callback CCS, Warm Sandbox Fleet, Cross-Repo Blast-Radius Workbench, Plain-English PR Briefs</td><td>Cut AI coding API spend while eliminating rubber-stamped PR risk</td></tr><tr><td><strong>Enterprise / Regulated</strong></td><td>Fortune 500, Finance, Healthcare, Defense</td><td>RBAC + API-Key Gateway, SHA-256 Hash-Chained Audit Exporter, 12-Class <code>AgentSec-Bench</code> CI Gate, Shadow Canary Promoter, Finance Proposal-Only G0–G5 Runtime</td><td>Pass CISO, CFO, and SOX/ISO 42001 audits on day one</td></tr></tbody></table></div>
+<h3>3–5 Year Strategic Moat Summary</h3>
+<ol>
+<li><strong>Complete-Task Economics Moat:</strong> Competitors optimize per-turn token counts; Sovereign Agent OS optimizes <strong>cost per safe 3-in-a-row pass (<code>Pass^3_safe</code>)</strong> with strict Substitution Paradox accounting.</li>
+<li><strong>Fail-Closed Cryptographic Moat:</strong> Every skipped model call (<code>CallbackOmissionCertificate</code>), every latent memory packet (<code>latent_tensor_sha256</code>), every firewall block, and every finance proposal carries a tamper-proof SHA-256 chain.</li>
+<li><strong>Zero-Dependency Portability Moat:</strong> Core agent (<code>29</code> modules) and finance (<code>63</code> files) engines run on pure Python stdlib with <code>0</code> third-party imports, making air-gapped, on-premise, and regulated deployment straightforward.</li>
+<li><strong>Human Trust Moat:</strong> The readability-gated Sense-Making Engine (<code>100%</code> Top-3 risk recall, <code>10.67</code> words/sentence, <code>0</code> jargon) turns AI governance into something executives, auditors, and engineers can actually read and approve in seconds.</li>
+</ol>
+<hr>
+<h2>Honest Scope Boundaries</h2>
+<p>To keep this whitepaper strictly truthful:</p>
+<ol>
+<li>All CPU benchmarks use deterministic, reproducible workloads and a compact 3-layer GQA PyTorch model (zero-GPU lab) rather than 70B+ cloud frontier weights. They establish <strong>exact mechanism direction, safety invariants, cryptographic integrity, and relative cost/compression ratios</strong> under controlled apples-to-apples conditions.</li>
+<li>The finance harness in <code>harnessresearchsurvey</code> is strictly offline and proposal-only with synthetic policies and fixtures; production settlement requires a separate audited ERP/provider adapter after human sign-off.</li>
+<li>All seven MML packets in [<code>./mml-packets/</code>](./mml-packets/01-coding-agents-mml.md) are marked <code>review_status: &quot;draft_awaiting_meaning_review&quot;</code> and <code>claims_allowed: false</code> pending human meaning review per <code>AGENTS.md</code>.</li>
+</ol></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit e72b31e on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

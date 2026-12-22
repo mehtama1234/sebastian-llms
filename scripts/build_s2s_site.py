@@ -312,11 +312,20 @@ def build_all() -> int:
         shutil.copytree(src_ui, dst_ui)
 
     blog_files = sorted((ROOT / "blog" / "llm-lab").glob("*.md"))
-    harness_files = sorted(
-        p for p in (ROOT / "topics" / "harness-design").glob("*.md")
-        if p.name.endswith("-mml.md") or p.name.endswith("-review.md")
+    whitepaper_files = sorted(
+        p for p in [
+            ROOT / "topics" / "safe-hpo" / "docs" / "sovereign-agent-os-whitepaper.md",
+            ROOT / "topics" / "safe-hpo" / "docs" / "field-atlas-commercial-whitepaper.md",
+            ROOT / "topics" / "safe-hpo" / "docs" / "ux-as-whitepaper.md",
+            *sorted((ROOT / "topics" / "safe-hpo" / "docs" / "mml-packets").glob("*.md")),
+        ]
+        if p.is_file()
     )
-    bench_files = sorted(ROOT.glob("topics/*/results/*.md"))
+    harness_files = sorted((ROOT / "topics" / "harness-design").glob("*.md"))
+    bench_files = sorted(
+        list(ROOT.glob("topics/*/results/*.md"))
+        + list((ROOT / "topics" / "coding-agents" / "v2" / "results").glob("*.md"))
+    )
     lab_files = [
         p for p in [
             ROOT / "topics" / "safe-hpo" / "docs" / "architecture-review.md",
@@ -324,10 +333,40 @@ def build_all() -> int:
             ROOT / "topics" / "inference-systems-lab" / "README.md",
             ROOT / "topics" / "rlvr-grpo-lab" / "README.md",
             ROOT / "topics" / "qwen3-from-scratch" / "README.md",
+            ROOT / "topics" / "qwen3-from-scratch" / "notes" / "qwen3-from-scratch-summary.md",
             ROOT / "topics" / "architecture-advances-2026" / "README.md",
+            *sorted((ROOT / "topics" / "architecture-advances-2026" / "docs").glob("*.md")),
+            *sorted((ROOT / "topics" / "coding-agents" / "notes").glob("*.md")),
+            ROOT / "topics" / "llm-developments-2026" / "notes" / "llm-developments-2026-implementation-review.md",
+            ROOT / "topics" / "llm-developments-2026" / "projects" / "experiment-findings.md",
         ]
         if p.is_file()
     ]
+
+    wp_cards: list[str] = []
+    for idx, p in enumerate(whitepaper_files):
+        out_name = f"whitepaper-{p.stem}.html"
+        title = first_heading(p)
+        kind = "MML Plain-Language Packet" if "mml-packets" in p.parts else "Flagship Whitepaper"
+        plate = svg_25d_tier_plate(
+            f"SLLM-WP{idx+1:02d}-2.5D",
+            title,
+            f"FIG. — {kind} from {p.relative_to(ROOT)}: pinned evidence (cream) → 5-Rung Why-Ladder & MML gate (latte) → plain-English whitepaper (rust).",
+            focus_idx=0,
+        )
+        body = f"""
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">{kind} · <code>{esc(p.relative_to(ROOT))}</code></p>
+          <h1>{esc(title)}</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#whitepapers">All Whitepapers &amp; MML Packets</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container">{plate}<article class="wp-chapter">{md_to_html(p.read_text(encoding='utf-8'))}</article></div></section>
+        """
+        (SITE / out_name).write_text(shell(title, body, "index", sha, today), encoding="utf-8", newline="\n")
+        wp_cards.append(
+            f'<article class="domain-card"><div><p class="eyebrow">{kind}</p><h3><a href="{esc(out_name)}">{esc(title)}</a></h3><p class="domain-meta"><code>{esc(p.relative_to(ROOT))}</code></p></div>'
+            f'<div class="hero-actions"><a class="btn btn-primary" href="{esc(out_name)}">Read Whitepaper</a></div></article>'
+        )
 
     blog_cards: list[str] = []
     for idx, p in enumerate(blog_files):
@@ -357,7 +396,8 @@ def build_all() -> int:
 
     bench_cards: list[str] = []
     for idx, p in enumerate(bench_files):
-        out_name = f"bench-{p.parent.parent.name}-{p.stem}.html"
+        parent_tag = "-".join(p.relative_to(ROOT).parts[1:-2]) or p.parent.parent.name
+        out_name = f"bench-{parent_tag}-{p.stem}.html"
         title = first_heading(p)
         plate = svg_25d_tier_plate(
             f"SLLM-BM{idx+1:02d}-2.5D",
@@ -369,13 +409,13 @@ def build_all() -> int:
         <section class="hero-paper"><div class="container">
           <p class="eyebrow">Measured Benchmark Report · <code>{esc(p.relative_to(ROOT))}</code></p>
           <h1>{esc(title)}</h1>
-          <div class="hero-actions"><a class="btn btn-primary" href="index.html#benchmarks">All 9 Benchmark Reports</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#benchmarks">All {len(bench_files)} Benchmark Reports</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
         </div></section>
         <section class="section"><div class="container">{plate}<article class="wp-chapter">{md_to_html(p.read_text(encoding='utf-8'))}</article></div></section>
         """
         (SITE / out_name).write_text(shell(title, body, "bench", sha, today), encoding="utf-8", newline="\n")
         bench_cards.append(
-            f'<article class="domain-card"><div><p class="eyebrow">Benchmark Finding · {esc(p.parent.parent.name)}</p><h3><a href="{esc(out_name)}">{esc(title)}</a></h3><p class="domain-meta"><code>{esc(p.relative_to(ROOT))}</code></p></div>'
+            f'<article class="domain-card"><div><p class="eyebrow">Benchmark Finding · {esc(parent_tag)}</p><h3><a href="{esc(out_name)}">{esc(title)}</a></h3><p class="domain-meta"><code>{esc(p.relative_to(ROOT))}</code></p></div>'
             f'<div class="hero-actions"><a class="btn btn-primary" href="{esc(out_name)}">Inspect Report</a></div></article>'
         )
 
@@ -383,7 +423,7 @@ def build_all() -> int:
     for idx, p in enumerate(harness_files):
         out_name = f"harness-{p.stem}.html"
         title = first_heading(p)
-        kind = "MML Plain-Language Brief" if p.name.endswith("-mml.md") else "Deep Technical Review"
+        kind = "MML Plain-Language Brief" if p.name.endswith("-mml.md") else ("Deep Technical Review" if p.name.endswith("-review.md") else "Roadmap & Execution Spec")
         plate = svg_25d_tier_plate(
             f"SLLM-HD{idx+1:02d}-2.5D",
             title,
@@ -406,50 +446,53 @@ def build_all() -> int:
 
     lab_cards: list[str] = []
     for idx, p in enumerate(lab_files):
-        slug = str(p.relative_to(ROOT)).replace("/", "-").replace(".md", "").lower()
+        slug = re.sub(r"[^a-z0-9]+", "-", str(p.relative_to(ROOT)).replace(".md", "").lower()).strip("-")
         out_name = f"lab-{slug}.html"
         title = first_heading(p)
         plate = svg_25d_tier_plate(
             f"SLLM-LB{idx+1:02d}-2.5D",
             title,
-            f"FIG. — Engineering Lab architecture for {p.relative_to(ROOT)} (Base: reproducible code & tests · Middle: deterministic harness · Top: findings).",
+            f"FIG. — Engineering Lab & Deep Note for {p.relative_to(ROOT)} (Base: reproducible code & tests · Middle: deterministic harness · Top: findings).",
             focus_idx=2,
         )
         body = f"""
         <section class="hero-paper"><div class="container">
-          <p class="eyebrow">Engineering Lab &amp; Architecture · <code>{esc(p.relative_to(ROOT))}</code></p>
+          <p class="eyebrow">Engineering Lab &amp; Deep Note · <code>{esc(p.relative_to(ROOT))}</code></p>
           <h1>{esc(title)}</h1>
-          <div class="hero-actions"><a class="btn btn-primary" href="index.html#labs">All Labs</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#labs">All Labs &amp; Notes</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
         </div></section>
         <section class="section"><div class="container">{plate}<article class="wp-chapter">{md_to_html(p.read_text(encoding='utf-8'))}</article></div></section>
         """
         (SITE / out_name).write_text(shell(title, body, "labs", sha, today), encoding="utf-8", newline="\n")
         lab_cards.append(
-            f'<article class="domain-card"><div><p class="eyebrow">Lab &amp; Spec</p><h3><a href="{esc(out_name)}">{esc(title)}</a></h3><p class="domain-meta"><code>{esc(p.relative_to(ROOT))}</code></p></div>'
-            f'<div class="hero-actions"><a class="btn btn-primary" href="{esc(out_name)}">Open Guide</a></div></article>'
+            f'<article class="domain-card"><div><p class="eyebrow">Lab &amp; Deep Note</p><h3><a href="{esc(out_name)}">{esc(title)}</a></h3><p class="domain-meta"><code>{esc(p.relative_to(ROOT))}</code></p></div>'
+            f'<div class="hero-actions"><a class="btn btn-primary" href="{esc(out_name)}">Open Writeup</a></div></article>'
         )
 
-    total_pages = 1 + len(blog_files) + len(bench_files) + len(harness_files) + len(lab_files)
+    total_pages = 1 + len(whitepaper_files) + len(blog_files) + len(bench_files) + len(harness_files) + len(lab_files)
     index_body = f"""
     <section class="hero-espresso"><div class="container">
       <p class="eyebrow">Sebastian LLMs · Sense-to-Silicon Editorial Reader ({total_pages} Pages)</p>
-      <h1>From-scratch LLM systems, measured benchmarks, and agent harnesses — in plain coffee-cream prose.</h1>
-      <p class="lead">Every Markdown blog chapter, measured benchmark report, Harness Design MML brief, and Sovereign OS architecture note rendered with custom 2.5D architectural plates.</p>
+      <h1>Every whitepaper, MML packet, benchmark report, blog chapter, and deep note — in one coffee-cream library.</h1>
+      <p class="lead">End-to-end HTML conversion of all flagship writeups across Sovereign Agent OS, Harness Design, LLM Lab, Qwen3, RLVR, and 2026 Architecture Advances — with custom 2.5D architectural plates.</p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="#benchmarks">Inspect {len(bench_files)} Measured Benchmark Reports</a>
-        <a class="btn btn-secondary" href="blog-01-why-this-lab-exists.html">Start 8-Part LLM Lab Blog</a>
-        <a class="btn btn-secondary" href="#harness">Browse {len(harness_files)} Harness Briefs</a>
+        <a class="btn btn-primary" href="#whitepapers">Whitepapers &amp; 7 MML Packets ({len(whitepaper_files)})</a>
+        <a class="btn btn-secondary" href="#benchmarks">Measured Benchmarks ({len(bench_files)})</a>
+        <a class="btn btn-secondary" href="blog-01-why-this-lab-exists.html">8-Part LLM Lab Blog</a>
+        <a class="btn btn-secondary" href="#harness">Harness Briefs ({len(harness_files)})</a>
       </div>
     </div></section>
     <section class="section"><div class="container">
-      {svg_25d_pillars(len(blog_files), len(harness_files), len(bench_files), len(lab_files), sha, today)}
+      {svg_25d_pillars(len(blog_files), len(harness_files), len(bench_files), len(lab_files) + len(whitepaper_files), sha, today)}
+      <h2 id="whitepapers">Flagship Whitepapers &amp; 7 MML Packets ({len(whitepaper_files)})</h2>
+      <div class="domain-grid">{"".join(wp_cards)}</div>
       <h2 id="benchmarks">Measured Benchmark Findings ({len(bench_files)})</h2>
       <div class="domain-grid">{"".join(bench_cards)}</div>
       <h2 id="blog">8-Part LLM Lab Blog Series</h2>
       <div class="domain-grid">{"".join(blog_cards)}</div>
-      <h2 id="harness">Harness Design MML Briefs &amp; Deep Reviews ({len(harness_files)})</h2>
+      <h2 id="harness">Harness Design Briefs, Reviews &amp; Roadmaps ({len(harness_files)})</h2>
       <div class="domain-grid">{"".join(harness_cards)}</div>
-      <h2 id="labs">Engineering Labs &amp; Architecture Guides ({len(lab_files)})</h2>
+      <h2 id="labs">Engineering Labs &amp; Deep Architecture Notes ({len(lab_files)})</h2>
       <div class="domain-grid">{"".join(lab_cards)}</div>
     </div></section>
     """

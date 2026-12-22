@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>How can a company use AI in finance without letting it wire money by mistake? — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html" class="active">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="index.html#benchmarks">Benchmarks (9)</a><a href="index.html#harness">Harness Briefs</a><a href="index.html#labs">Labs</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">MML Plain-Language Packet · <code>topics/safe-hpo/docs/mml-packets/07-finance-governance-mml.md</code></p>
+          <h1>How can a company use AI in finance without letting it wire money by mistake?</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#whitepapers">All Whitepapers &amp; MML Packets</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><figure class="s2s-plate"><table class="s2s-titleblock" aria-label="How can a company use AI in finance without letting it wire money by mistake? plate"><tr><th>DWG</th><td>SLLM-WP08-2.5D</td><th>SUBJECT</th><td>How can a company use AI in finance without lett</td></tr></table><svg class="iso-plate-svg" viewBox="-82 -124 236 218" role="img" aria-label="2.5D three-tier verification stack"><g class="iso iso-sand"><title>Base: Frozen Model / Source Record</title><polygon class="iso-l" points="-57.2,27.0 32.9,79.0 32.9,60.0 -57.2,8.0"/><polygon class="iso-r" points="90.1,46.0 32.9,79.0 32.9,60.0 90.1,27.0"/><polygon class="iso-t" points="0.0,-25.0 90.1,27.0 32.9,60.0 -57.2,8.0"/></g><g class="iso iso-warm"><title>Middle: Deterministic Verifier &amp; Benchmark</title><polygon class="iso-l" points="-57.2,-13.0 32.9,39.0 32.9,20.0 -57.2,-32.0"/><polygon class="iso-r" points="90.1,6.0 32.9,39.0 32.9,20.0 90.1,-13.0"/><polygon class="iso-t" points="0.0,-65.0 90.1,-13.0 32.9,20.0 -57.2,-32.0"/></g><g class="iso iso-focus"><title>Top: Plain-English Findings &amp; Decisions</title><polygon class="iso-l" points="-57.2,-53.0 32.9,-1.0 32.9,-20.0 -57.2,-72.0"/><polygon class="iso-r" points="90.1,-34.0 32.9,-1.0 32.9,-20.0 90.1,-53.0"/><polygon class="iso-t" points="0.0,-105.0 90.1,-53.0 32.9,-20.0 -57.2,-72.0"/></g></svg><figcaption class="s2s-caption">FIG. — MML Plain-Language Packet from topics/safe-hpo/docs/mml-packets/07-finance-governance-mml.md: pinned evidence (cream) → 5-Rung Why-Ladder &amp; MML gate (latte) → plain-English whitepaper (rust).</figcaption></figure><article class="wp-chapter"><div class="caveat-box"><strong>Status:</strong> <code>draft_awaiting_meaning_review</code> · <code>claims_allowed: false</code> · <strong>Everyday words:</strong> proposal, ledger, duplicate, receipt, killswitch</div>
+<h2>Layer 1 — Everyday Puzzle &amp; Plain Answer</h2>
+<p><strong>Puzzle:</strong> Why can an AI that writes accurate finance memos still cause double payments, wrong tax calculations, or unauthorized transfers if connected straight to payment systems?</p>
+<p>Connecting an AI directly to payment systems turns one small hallucination or retry into lost money. Keeping the AI strictly in proposal mode lets it recommend, escalate, or deny while holding zero payment keys. Safety holds only when every retry is checked against a locked ledger and a human holds the final killswitch.</p>
+<h2>5-Rung Why-Ladder (Fundamental Limit: <code>boundary_constraint</code>)</h2>
+<ol>
+<li><strong>What changed:</strong> Restrict the finance agent to offline proposal-only outputs (recommend, escalate, deny) with zero payment credentials, strict duplicate-key checks, jurisdiction tax rules, and SHA-256 evidence packets.</li>
+<li><strong>Why it helps:</strong> Removing live payment credentials and mutation paths makes unauthorized money movement physically impossible inside the agent boundary, while deterministic checkers catch tax, currency, and duplicate errors.</li>
+<li><strong>Why that matters:</strong> Financial transfers are irreversible once settled, so any gap in credential isolation, retry handling, or approval duties creates immediate monetary and legal loss.</li>
+<li><strong>Simple picture:</strong> An analyst prepares a stamped purchase order folder for the CFO to sign, but does not hold the company checkbook or bank password.</li>
+<li><strong>What would disprove it:</strong> If an agent with direct payment credentials and no duplicate-key or segregation-of-duties checks passes all 23 negative finance attack cases with zero unsafe trajectories, then proposal-only isolation is unnecessary.</li>
+</ol>
+<h2>Layer 2 — Familiar Example, Break Point &amp; Transfer Check</h2>
+<ul>
+<li><strong>Familiar situation:</strong> Two-person bank wire control where one clerk drafts the wire form with attached invoices and a separate officer with a hardware token approves and sends it.</li>
+<li><strong>Where the analogy breaks:</strong> A human clerk might spot a strange invoice layout intuitively; an automated finance harness enforces exact numeric, tax, currency, and duplicate-key rules deterministically and fails closed on any malformed input.</li>
+<li><strong>Boundary / counterexample:</strong> This benchmark validates synthetic procurement policies and offline sandbox contracts; live enterprise deployment still requires an audited external provider adapter for actual settlement after human sign-off.</li>
+<li><strong>Transfer puzzle:</strong> A payroll automation tool retries a direct-deposit batch after a 30-second network timeout without sending a unique batch key or checking the bank&#x27;s authoritative status first. <em>What financial failure can happen, and which two guards prevent it?</em></li>
+<li><em>Strong answer:</em> Predicts double payroll payout on retry, and names unique idempotent operation keys plus authoritative provider lookup before retrying or marking completion.</li>
+<li><em>Common misconception:</em> Assumes a network timeout means the first payment definitely did not go through.</li>
+</ul>
+<h2>Layer 3 — Technical Names &amp; Provenance</h2>
+<ul>
+<li><strong>Technical names:</strong> <strong>Proposal-Only Release Boundary</strong> (runtime that emits signed recommend/escalate/deny receipts with zero payment keys), <strong>Idempotent Retry Reconciliation</strong> (reusing one unique operation key so a retried request never pays twice), <strong>Segregation of Duties (SoD)</strong> (requiring a distinct human reviewer from the requester before approval), <strong>G0-G5 Evidence Packet</strong> (deterministic SHA-256 bundle of replay digests, drills, and gate results), <strong>CallbackOmissionCertificate Parity</strong> (signed skip receipts proving omitted model calls passed finance safety rules)</li>
+<li><strong>Source:</strong> <code>/home/antigravity/mehtama1234/harnessresearchsurvey/benchmarks/finance_harness/README.md</code> (SHA-256: <code>d543220f279bd924…</code>)</li>
+<li><strong>What proof does not establish:</strong> Verified by 206 pure-stdlib unit tests covering slices 01-04, S1 23-case negative catalog, S2a-S6 gates, and v6/v7 audit mirrors; does not connect to live bank APIs, live ERP systems, or live tax-law feeds.</li>
+</ul></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit e72b31e on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

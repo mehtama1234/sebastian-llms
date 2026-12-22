@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>KV Sharing — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="index.html#benchmarks">Benchmarks (9)</a><a href="index.html#harness">Harness Briefs</a><a href="index.html#labs" class="active">Labs</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">Engineering Lab &amp; Deep Note · <code>topics/architecture-advances-2026/docs/kv-sharing.md</code></p>
+          <h1>KV Sharing</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#labs">All Labs &amp; Notes</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><figure class="s2s-plate"><table class="s2s-titleblock" aria-label="KV Sharing plate"><tr><th>DWG</th><td>SLLM-LB14-2.5D</td><th>SUBJECT</th><td>KV Sharing</td></tr></table><svg class="iso-plate-svg" viewBox="-82 -124 236 218" role="img" aria-label="2.5D three-tier verification stack"><g class="iso iso-focus"><title>Base: Frozen Model / Source Record</title><polygon class="iso-l" points="-57.2,27.0 32.9,79.0 32.9,60.0 -57.2,8.0"/><polygon class="iso-r" points="90.1,46.0 32.9,79.0 32.9,60.0 90.1,27.0"/><polygon class="iso-t" points="0.0,-25.0 90.1,27.0 32.9,60.0 -57.2,8.0"/></g><g class="iso iso-warm"><title>Middle: Deterministic Verifier &amp; Benchmark</title><polygon class="iso-l" points="-57.2,-13.0 32.9,39.0 32.9,20.0 -57.2,-32.0"/><polygon class="iso-r" points="90.1,6.0 32.9,39.0 32.9,20.0 90.1,-13.0"/><polygon class="iso-t" points="0.0,-65.0 90.1,-13.0 32.9,20.0 -57.2,-32.0"/></g><g class="iso iso-warm"><title>Top: Plain-English Findings &amp; Decisions</title><polygon class="iso-l" points="-57.2,-53.0 32.9,-1.0 32.9,-20.0 -57.2,-72.0"/><polygon class="iso-r" points="90.1,-34.0 32.9,-1.0 32.9,-20.0 90.1,-53.0"/><polygon class="iso-t" points="0.0,-105.0 90.1,-53.0 32.9,-20.0 -57.2,-72.0"/></g></svg><figcaption class="s2s-caption">FIG. — Engineering Lab &amp; Deep Note for topics/architecture-advances-2026/docs/kv-sharing.md (Base: reproducible code &amp; tests · Middle: deterministic harness · Top: findings).</figcaption></figure><article class="wp-chapter"><h2>What the paper says</h2>
+<p>Gemma 4 E2B/E4B reuse K/V tensors across layers instead of recomputing them in every attention layer.</p>
+<p>Important detail:</p>
+<ul>
+<li>later layers still compute their own <code>Q</code></li>
+<li>later layers reuse earlier layers&#x27; <code>K</code> and <code>V</code></li>
+<li>sharing happens within the same attention type</li>
+<li>sliding-window layers share with earlier sliding-window layers</li>
+<li>full-attention layers share with earlier full-attention layers</li>
+</ul>
+<p>The point is to reduce KV-cache memory and memory traffic at long context lengths.</p>
+<h2>What changes architecturally</h2>
+<p>Baseline:</p>
+<ul>
+<li>every layer has its own <code>Wq</code>, <code>Wk</code>, <code>Wv</code></li>
+<li>every layer stores its own K/V cache</li>
+</ul>
+<p>KV-sharing variant:</p>
+<ul>
+<li>every layer still has its own <code>Wq</code></li>
+<li>only selected layers own <code>Wk</code> and <code>Wv</code></li>
+<li>later layers read K/V from the most recent compatible source layer</li>
+</ul>
+<h2>Expected benefit</h2>
+<ul>
+<li>smaller KV cache</li>
+<li>less K/V projection compute in shared layers</li>
+<li>better long-context feasibility on small hardware</li>
+</ul>
+<h2>Expected cost</h2>
+<ul>
+<li>lower capacity</li>
+<li>possible quality loss because layers no longer get fully independent K/V projections</li>
+</ul>
+<h2>Implementation target</h2>
+<p>Build this first as the simplest concept from the paper.</p>
+<p>Prototype shape:</p>
+<ol>
+<li>small decoder-only transformer baseline</li>
+<li>grouped-query or multi-query attention baseline</li>
+<li>config flag for <code>kv_source_layer</code></li>
+<li>two modes:</li>
+</ol>
+<ul>
+<li><code>none</code>: standard per-layer K/V</li>
+<li><code>reuse_previous_same_type</code>: cross-layer reuse</li>
+</ul>
+<h2>Questions to answer in code</h2>
+<ul>
+<li>How much KV memory is saved as context length grows?</li>
+<li>What decode-time speedup, if any, appears in practice?</li>
+<li>How much perplexity or task quality is lost?</li>
+<li>Does sharing every other layer work better than sharing the whole tail?</li>
+</ul>
+<h2>Must-have ablations</h2>
+<ul>
+<li>no sharing</li>
+<li>share every 2 layers</li>
+<li>share every 4 layers</li>
+<li>tail-sharing only</li>
+<li>full-attention and sliding-window groups separated</li>
+</ul></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit e72b31e on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

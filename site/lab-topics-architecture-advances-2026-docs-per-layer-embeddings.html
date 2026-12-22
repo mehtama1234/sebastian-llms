@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>Per-Layer Embeddings — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="index.html#benchmarks">Benchmarks (9)</a><a href="index.html#harness">Harness Briefs</a><a href="index.html#labs" class="active">Labs</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">Engineering Lab &amp; Deep Note · <code>topics/architecture-advances-2026/docs/per-layer-embeddings.md</code></p>
+          <h1>Per-Layer Embeddings</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#labs">All Labs &amp; Notes</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><figure class="s2s-plate"><table class="s2s-titleblock" aria-label="Per-Layer Embeddings plate"><tr><th>DWG</th><td>SLLM-LB15-2.5D</td><th>SUBJECT</th><td>Per-Layer Embeddings</td></tr></table><svg class="iso-plate-svg" viewBox="-82 -124 236 218" role="img" aria-label="2.5D three-tier verification stack"><g class="iso iso-focus"><title>Base: Frozen Model / Source Record</title><polygon class="iso-l" points="-57.2,27.0 32.9,79.0 32.9,60.0 -57.2,8.0"/><polygon class="iso-r" points="90.1,46.0 32.9,79.0 32.9,60.0 90.1,27.0"/><polygon class="iso-t" points="0.0,-25.0 90.1,27.0 32.9,60.0 -57.2,8.0"/></g><g class="iso iso-warm"><title>Middle: Deterministic Verifier &amp; Benchmark</title><polygon class="iso-l" points="-57.2,-13.0 32.9,39.0 32.9,20.0 -57.2,-32.0"/><polygon class="iso-r" points="90.1,6.0 32.9,39.0 32.9,20.0 90.1,-13.0"/><polygon class="iso-t" points="0.0,-65.0 90.1,-13.0 32.9,20.0 -57.2,-32.0"/></g><g class="iso iso-warm"><title>Top: Plain-English Findings &amp; Decisions</title><polygon class="iso-l" points="-57.2,-53.0 32.9,-1.0 32.9,-20.0 -57.2,-72.0"/><polygon class="iso-r" points="90.1,-34.0 32.9,-1.0 32.9,-20.0 90.1,-53.0"/><polygon class="iso-t" points="0.0,-105.0 90.1,-53.0 32.9,-20.0 -57.2,-72.0"/></g></svg><figcaption class="s2s-caption">FIG. — Engineering Lab &amp; Deep Note for topics/architecture-advances-2026/docs/per-layer-embeddings.md (Base: reproducible code &amp; tests · Middle: deterministic harness · Top: findings).</figcaption></figure><article class="wp-chapter"><h2>What the paper says</h2>
+<p>Gemma 4 E2B/E4B use per-layer embeddings (PLE) as a separate efficiency idea from KV sharing.</p>
+<p>The paper&#x27;s point:</p>
+<ul>
+<li>KV sharing reduces cache cost</li>
+<li>PLE adds token-specific capacity without making the repeated transformer stack as expensive as a much larger dense model</li>
+</ul>
+<p>The hidden state gates a layer-specific embedding-derived residual update.</p>
+<h2>What changes architecturally</h2>
+<p>Baseline:</p>
+<ul>
+<li>one token embedding path</li>
+<li>repeated transformer blocks</li>
+</ul>
+<p>PLE variant:</p>
+<ul>
+<li>token IDs also produce layer-specific embedding slices</li>
+<li>each block receives its own slice</li>
+<li>each block adds a gated PLE residual update</li>
+</ul>
+<p>So capacity moves partly into extra embedding tables instead of only scaling the repeated compute-heavy stack.</p>
+<h2>Why this is interesting</h2>
+<p>This is not primarily a long-context trick.</p>
+<p>It is a parameter-efficiency trick that changes where model capacity lives.</p>
+<h2>Implementation target</h2>
+<p>Prototype a simplified PLE path:</p>
+<ol>
+<li>normal token embedding</li>
+<li>learned per-layer embedding table</li>
+<li>projection into model dimension</li>
+<li>per-layer gate from the block hidden state</li>
+<li>residual add at the end of each block</li>
+</ol>
+<h2>What to measure</h2>
+<ul>
+<li>parameter count versus active compute</li>
+<li>training stability</li>
+<li>quality gain at fixed FLOPs</li>
+<li>whether PLE helps more on small models than medium ones</li>
+</ul>
+<h2>Risks</h2>
+<ul>
+<li>easy to overcomplicate the prototype</li>
+<li>may improve parameter count optics more than real quality</li>
+<li>likely interacts with training recipe strongly</li>
+</ul>
+<h2>Position</h2>
+<p>Implement this after KV sharing.</p>
+<p>It is conceptually clean, but harder to interpret than KV sharing because gains may come from capacity redistribution rather than obvious runtime savings.</p></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit e72b31e on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

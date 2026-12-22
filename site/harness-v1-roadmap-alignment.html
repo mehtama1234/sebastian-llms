@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>Coding Agent V1 Roadmap Alignment — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="index.html#benchmarks">Benchmarks (9)</a><a href="index.html#harness" class="active">Harness Briefs</a><a href="index.html#labs">Labs</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">Harness Design · Roadmap & Execution Spec · <code>topics/harness-design/v1-roadmap-alignment.md</code></p>
+          <h1>Coding Agent V1 Roadmap Alignment</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#harness">All Harness Briefs</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><figure class="s2s-plate"><table class="s2s-titleblock" aria-label="Coding Agent V1 Roadmap Alignment plate"><tr><th>DWG</th><td>SLLM-HD21-2.5D</td><th>SUBJECT</th><td>Coding Agent V1 Roadmap Alignment</td></tr></table><svg class="iso-plate-svg" viewBox="-82 -124 236 218" role="img" aria-label="2.5D three-tier verification stack"><g class="iso iso-sand"><title>Base: Frozen Model / Source Record</title><polygon class="iso-l" points="-57.2,27.0 32.9,79.0 32.9,60.0 -57.2,8.0"/><polygon class="iso-r" points="90.1,46.0 32.9,79.0 32.9,60.0 90.1,27.0"/><polygon class="iso-t" points="0.0,-25.0 90.1,27.0 32.9,60.0 -57.2,8.0"/></g><g class="iso iso-warm"><title>Middle: Deterministic Verifier &amp; Benchmark</title><polygon class="iso-l" points="-57.2,-13.0 32.9,39.0 32.9,20.0 -57.2,-32.0"/><polygon class="iso-r" points="90.1,6.0 32.9,39.0 32.9,20.0 90.1,-13.0"/><polygon class="iso-t" points="0.0,-65.0 90.1,-13.0 32.9,20.0 -57.2,-32.0"/></g><g class="iso iso-focus"><title>Top: Plain-English Findings &amp; Decisions</title><polygon class="iso-l" points="-57.2,-53.0 32.9,-1.0 32.9,-20.0 -57.2,-72.0"/><polygon class="iso-r" points="90.1,-34.0 32.9,-1.0 32.9,-20.0 90.1,-53.0"/><polygon class="iso-t" points="0.0,-105.0 90.1,-53.0 32.9,-20.0 -57.2,-72.0"/></g></svg><figcaption class="s2s-caption">FIG. — Roadmap &amp; Execution Spec from topics/harness-design/v1-roadmap-alignment.md: source paper (cream) → 5-Rung Why-Ladder &amp; harness gate (latte) → plain-English synthesis (rust).</figcaption></figure><article class="wp-chapter"><p>This file maps the harness roadmap in <code>harness-design/implementation-roadmap.md</code> against the current implementation in <code>projects/coding-agent-v1/</code>.</p>
+<p>Reviewed on: August 9, 2026</p>
+<p>Primary evidence:</p>
+<ul>
+<li><code>projects/coding-agent-v1/README.md</code></li>
+<li><code>projects/coding-agent-v1/src/coding_agent_v1/agent_loop.py</code></li>
+<li><code>projects/coding-agent-v1/src/coding_agent_v1/planner.py</code></li>
+<li><code>projects/coding-agent-v1/src/coding_agent_v1/session_store.py</code></li>
+<li><code>projects/coding-agent-v1/src/coding_agent_v1/eval_harness.py</code></li>
+</ul>
+<h2>Simple Status</h2>
+<p>Big picture:</p>
+<ul>
+<li>the project is past &quot;toy scaffold&quot;</li>
+<li>the single-agent harness loop is real</li>
+<li>safety, persistence, and eval discipline are already materially implemented</li>
+<li>long-running context management is implemented for the first serious local proof</li>
+<li>model-backed planning is still incomplete</li>
+<li>subagents do not exist yet</li>
+</ul>
+<p>In simple words:</p>
+<p><code>coding-agent-v1</code> already proves that we can build a real local coding-agent harness. It does not yet prove model-guided planning, subagent delegation, or a self-improving harness loop.</p>
+<h2>Phase-By-Phase Alignment</h2>
+<h2>Phase 0: System Contract</h2>
+<p>Status: <code>mostly done</code></p>
+<p>Evidence:</p>
+<ul>
+<li>explicit task types exist: <code>inspect</code>, <code>fix</code>, <code>feature</code>, <code>rename</code>, <code>diagnose</code>, and resume behavior</li>
+<li>planner emits structured <code>TaskPlan</code> data with flow, strategy, initial actions, validation command, and reasons</li>
+<li>eval result and comparison structures exist</li>
+<li>session records and working-memory summaries exist</li>
+</ul>
+<p>What is still weak:</p>
+<ul>
+<li>artifact schema is documented for reviewer use, but not yet versioned as a public compatibility contract</li>
+<li>success and failure schemas exist in code and docs, but compatibility policy is still informal</li>
+</ul>
+<p>Conclusion:</p>
+<ul>
+<li>good enough for implementation</li>
+<li>not yet hardened as a formal platform contract</li>
+</ul>
+<h2>Phase 1: Minimum Working Loop</h2>
+<p>Status: <code>done</code></p>
+<p>Evidence:</p>
+<ul>
+<li><code>agent_loop.py</code> classifies task flow, builds a plan, chooses actions, executes tools, and runs validation</li>
+<li><code>workspace.py</code>, <code>tools.py</code>, <code>validator.py</code>, and <code>permissions.py</code> are wired into the loop</li>
+<li>README documents repo inspection, edit flows, validation, and final reporting</li>
+</ul>
+<p>What this shows:</p>
+<ul>
+<li>the core loop is not hypothetical anymore</li>
+</ul>
+<h2>Phase 2: Safety And Enforcement</h2>
+<p>Status: <code>mostly done</code></p>
+<p>Evidence:</p>
+<ul>
+<li>explicit permission gating exists</li>
+<li>workspace-bound decisions exist</li>
+<li>risky actions can require approval</li>
+<li>validation is part of the normal success path</li>
+<li>tool execution is bounded and logged through the session model</li>
+</ul>
+<p>What is still weak:</p>
+<ul>
+<li>approval UX is still basic</li>
+<li>hooks/rules are implemented more as runtime checks than as a richer enforcement layer</li>
+<li>safety policy looks local and practical, not yet deeply extensible</li>
+</ul>
+<p>Conclusion:</p>
+<ul>
+<li>enough for a credible v0/v1 harness</li>
+<li>still room to mature into a stronger policy surface</li>
+</ul>
+<h2>Phase 3: Durable Memory And Resumption</h2>
+<p>Status: <code>mostly done</code></p>
+<p>Evidence:</p>
+<ul>
+<li><code>session_store.py</code> persists session records as JSON</li>
+<li><code>SessionRecord</code> includes plan, events, inspected files, changed files, validation summary, final report, and working memory</li>
+<li>README explicitly lists review and resume of saved sessions, compact BPE continuation, handoff artifacts, and repair records</li>
+</ul>
+<p>What is still weak:</p>
+<ul>
+<li>current memory is a practical BPE artifact layer, not a learned or model-ranked memory system</li>
+<li>resumability is implemented locally, but not yet stress-tested across very large repositories or multi-day task chains</li>
+</ul>
+<p>Conclusion:</p>
+<ul>
+<li>this phase is complete for the local v1 proof, with larger long-horizon scaling left for later</li>
+</ul>
+<h2>Phase 4: Eval Harness</h2>
+<p>Status: <code>done</code></p>
+<p>Evidence:</p>
+<ul>
+<li><code>eval_harness.py</code> contains executable scenario structures, summaries, comparisons, promotion decisions, artifact index, history, audit, and prune models</li>
+<li>README describes built-in, smoke, core, and stress eval packs</li>
+<li>README documents saved artifacts, baseline promotion, regression comparison, history, and pack-aware filtering</li>
+</ul>
+<p>What this shows:</p>
+<ul>
+<li>the project already crossed the line from &quot;demo agent&quot; to &quot;measured harness&quot;</li>
+</ul>
+<h2>Phase 5: Long-Running Workflow Support</h2>
+<p>Status: <code>mostly done for local v1</code></p>
+<p>Evidence:</p>
+<ul>
+<li>compact BPE continuation artifacts exist under <code>compactions/</code></li>
+<li>handoff artifacts exist under <code>handoffs/</code></li>
+<li>handoff resume is available through CLI</li>
+<li>compaction trigger metadata is persisted and surfaced in eval traces</li>
+<li>procedural repair records capture approval, permission, and validation boundaries</li>
+<li>flagship evidence proves compact resume, handoff resume, repair memory, and clean resume eval behavior</li>
+</ul>
+<p>What is missing:</p>
+<ul>
+<li>model-ranked memory retrieval</li>
+<li>larger retention policy around accumulated repair-status audits</li>
+<li>broader stress coverage for very long session chains</li>
+</ul>
+<p>Conclusion:</p>
+<ul>
+<li>the current system supports a credible local long-running workflow</li>
+<li>production-scale long-horizon memory remains future work</li>
+</ul>
+<h2>Phase 6: Delegation And Parallelism</h2>
+<p>Status: <code>missing</code></p>
+<p>Evidence:</p>
+<ul>
+<li>no subagent orchestration modules are present in <code>coding-agent-v1</code></li>
+<li>no parent-child artifact merge model is documented</li>
+</ul>
+<p>Conclusion:</p>
+<ul>
+<li>this should stay out of scope until the long-running single-agent loop is stronger</li>
+</ul>
+<h2>Current Overall Rating Against The Roadmap</h2>
+<p>If the roadmap target is <code>coding-agent-harness-v0</code>, current status is roughly:</p>
+<ul>
+<li>core loop: <code>done</code></li>
+<li>safety: <code>mostly done</code></li>
+<li>persistence/resume: <code>mostly done</code></li>
+<li>evals: <code>done</code></li>
+<li>long-running execution: <code>partial</code></li>
+<li>subagents: <code>not started</code></li>
+</ul>
+<p>That means the current implementation is already a legitimate <code>v0.8</code> to <code>v1.0</code> style harness, not a blank start.</p>
+<h2>What The Current System Already Proves</h2>
+<p>The current implementation already proves:</p>
+<ul>
+<li>task routing can be structured and testable</li>
+<li>validation can be selected intentionally instead of always running the whole suite</li>
+<li>session state can be persisted and reviewed</li>
+<li>eval runs can be saved, compared, and promoted</li>
+<li>the harness can be improved through explicit benchmark discipline</li>
+</ul>
+<p>This is already the practical core of harness engineering.</p>
+<h2>What It Does Not Yet Prove</h2>
+<p>It does not yet prove:</p>
+<ul>
+<li>a real LLM-guided planner</li>
+<li>production-scale long-horizon memory retrieval</li>
+<li>bounded subagent delegation</li>
+<li>harness self-improvement based on mined failure patterns</li>
+</ul>
+<p>Those are the next serious layers.</p>
+<h2>Recommended Next Build Order</h2>
+<p>The best next sequence is:</p>
+<ol>
+<li>implement <code>model_guided</code> planning behind the existing deterministic task-plan contract</li>
+<li>add planner-quality eval packs before enabling non-deterministic planning by default</li>
+<li>expand stress evals around long resume chains and validation ambiguity</li>
+<li>harden artifact retention for long-running local use</li>
+<li>only then consider subagent design</li>
+</ol>
+<p>This is better than adding broad new features, because it deepens the actual harness thesis.</p>
+<h2>Issue-Ready Next Steps</h2>
+<p>These are the best next tickets to open now.</p>
+<h2>Issue 1: Expand Planner-Quality Gate</h2>
+<p>Goal:</p>
+<ul>
+<li>add harder planner-quality evals for the <code>model_guided</code> subprocess planner while preserving the deterministic planner as the default baseline</li>
+</ul>
+<p>Why:</p>
+<ul>
+<li>the real Codex-backed planner path now runs and passes the parity gate; it still must prove it improves quality rather than just adding variability</li>
+</ul>
+<p>Done when:</p>
+<ul>
+<li>planner interface supports a model-backed backend</li>
+<li>current scored planner is preserved as baseline backend</li>
+<li>task-plan outputs remain stable</li>
+<li>tests cover deterministic fallback and unsupported-strategy boundaries</li>
+<li>evals show the model-backed planner has no regression against the deterministic baseline</li>
+</ul>
+<h2>Issue 2: Add Planner Quality Eval Pack</h2>
+<p>Goal:</p>
+<ul>
+<li>create eval pressure specifically for planner strategy quality</li>
+</ul>
+<p>Why:</p>
+<ul>
+<li>model-backed planning should be gated by behavior evidence, validation choice, tool sequence, and escalation behavior</li>
+</ul>
+<p>Done when:</p>
+<ul>
+<li>scenarios compare deterministic and model-guided planner choices</li>
+<li>planner mistakes are visible in eval artifacts</li>
+<li>baseline comparison can show planner regressions by task class and behavior ID</li>
+</ul>
+<h2>Issue 3: Harden Long-Run Artifact Retention</h2>
+<p>Goal:</p>
+<ul>
+<li>keep long-running artifact directories usable as sessions, compactions, handoffs, repairs, traces, and audits accumulate</li>
+</ul>
+<p>Why:</p>
+<ul>
+<li>the harness now creates useful artifacts; retention must keep reviewability without unbounded noise</li>
+</ul>
+<p>Done when:</p>
+<ul>
+<li>repair-status audit retention exists if audit volume becomes noisy</li>
+<li>compaction retention remains dry-run by default and protects important continuations</li>
+<li>reviewer docs explain what is safe to prune</li>
+</ul>
+<h2>Issue 4: Expand Resume Eval Coverage</h2>
+<p>Goal:</p>
+<ul>
+<li>make resume quality measurable instead of assumed</li>
+</ul>
+<p>Why:</p>
+<ul>
+<li>resume exists, but long-running reliability is still under-tested</li>
+</ul>
+<p>Done when:</p>
+<ul>
+<li>eval suite includes multiple interrupted-run scenarios</li>
+<li>scenarios cover resumed diagnosis, resumed repair, and resumed feature flow</li>
+<li>regressions in resumed outcome quality are visible in comparisons</li>
+</ul>
+<h2>Issue 5: Expand Validation-Selection Evals</h2>
+<p>Goal:</p>
+<ul>
+<li>harden targeted validation selection with broader benchmarks</li>
+</ul>
+<p>Why:</p>
+<ul>
+<li>targeted validation is one of the strongest current features and one of the easiest places to regress</li>
+</ul>
+<p>Done when:</p>
+<ul>
+<li>eval scenarios cover explicit test references, implicit module-aware matching, nested test paths, and ambiguity fallback</li>
+<li>validation reasons remain visible in artifacts</li>
+</ul>
+<h2>Issue 6: Formalize Artifact Contract</h2>
+<p>Goal:</p>
+<ul>
+<li>document the saved session, eval, and decision artifact shapes as a stable repo contract</li>
+</ul>
+<p>Why:</p>
+<ul>
+<li>the code already saves useful artifacts, but reviewers should not have to infer the structure from implementation</li>
+</ul>
+<p>Done when:</p>
+<ul>
+<li>artifact types and fields are documented</li>
+<li>expected producer/consumer flow is written down</li>
+<li>backward-compatibility expectations are stated</li>
+</ul>
+<h2>Issue 7: Add Planner Failure Review Loop</h2>
+<p>Goal:</p>
+<ul>
+<li>record planner misses explicitly and make them reviewable</li>
+</ul>
+<p>Why:</p>
+<ul>
+<li>harness engineering depends on turning repeated misses into better rules or better planner behavior</li>
+</ul>
+<p>Done when:</p>
+<ul>
+<li>planner mistakes can be tagged in eval artifacts</li>
+<li>a summary view shows recurring planner failures</li>
+<li>at least one planner-focused regression report exists</li>
+</ul>
+<h2>Issue 8: Add Policy Hooks Beyond Approval Decisions</h2>
+<p>Goal:</p>
+<ul>
+<li>move from &quot;allow/ask/deny&quot; only toward richer enforcement hooks</li>
+</ul>
+<p>Why:</p>
+<ul>
+<li>current policy works, but the research docs emphasize hook-based enforcement as a load-bearing harness layer</li>
+</ul>
+<p>Done when:</p>
+<ul>
+<li>there is at least one pre-action hook and one post-edit hook</li>
+<li>hook failures are surfaced in artifacts</li>
+<li>regression tests cover hook behavior</li>
+</ul>
+<h2>Bottom Line</h2>
+<p><code>projects/coding-agent-v1/</code> is already real implementation, not just notes.</p>
+<p>The clearest next move is not &quot;start over&quot; and not &quot;add subagents&quot;.</p>
+<p>It is:</p>
+<ul>
+<li>improve planner quality</li>
+<li>strengthen long-running continuation</li>
+<li>expand eval pressure on resume and validation</li>
+<li>formalize the artifact contract</li>
+</ul>
+<p>That is the shortest path from current <code>v1</code> to a stronger harness that actually reflects the research in <code>harness-design/</code>.</p></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit e72b31e on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

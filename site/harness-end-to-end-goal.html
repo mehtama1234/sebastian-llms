@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>End-To-End Goal: Build A Behavior-Aware Coding Agent Harness — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="index.html#benchmarks">Benchmarks (9)</a><a href="index.html#harness" class="active">Harness Briefs</a><a href="index.html#labs">Labs</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">Harness Design · Roadmap & Execution Spec · <code>topics/harness-design/end-to-end-goal.md</code></p>
+          <h1>End-To-End Goal: Build A Behavior-Aware Coding Agent Harness</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#harness">All Harness Briefs</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><figure class="s2s-plate"><table class="s2s-titleblock" aria-label="End-To-End Goal: Build A Behavior-Aware Coding Agent Harness plate"><tr><th>DWG</th><td>SLLM-HD02-2.5D</td><th>SUBJECT</th><td>End-To-End Goal: Build A Behavior-Aware Coding A</td></tr></table><svg class="iso-plate-svg" viewBox="-82 -124 236 218" role="img" aria-label="2.5D three-tier verification stack"><g class="iso iso-sand"><title>Base: Frozen Model / Source Record</title><polygon class="iso-l" points="-57.2,27.0 32.9,79.0 32.9,60.0 -57.2,8.0"/><polygon class="iso-r" points="90.1,46.0 32.9,79.0 32.9,60.0 90.1,27.0"/><polygon class="iso-t" points="0.0,-25.0 90.1,27.0 32.9,60.0 -57.2,8.0"/></g><g class="iso iso-warm"><title>Middle: Deterministic Verifier &amp; Benchmark</title><polygon class="iso-l" points="-57.2,-13.0 32.9,39.0 32.9,20.0 -57.2,-32.0"/><polygon class="iso-r" points="90.1,6.0 32.9,39.0 32.9,20.0 90.1,-13.0"/><polygon class="iso-t" points="0.0,-65.0 90.1,-13.0 32.9,20.0 -57.2,-32.0"/></g><g class="iso iso-focus"><title>Top: Plain-English Findings &amp; Decisions</title><polygon class="iso-l" points="-57.2,-53.0 32.9,-1.0 32.9,-20.0 -57.2,-72.0"/><polygon class="iso-r" points="90.1,-34.0 32.9,-1.0 32.9,-20.0 90.1,-53.0"/><polygon class="iso-t" points="0.0,-105.0 90.1,-53.0 32.9,-20.0 -57.2,-72.0"/></g></svg><figcaption class="s2s-caption">FIG. — Roadmap &amp; Execution Spec from topics/harness-design/end-to-end-goal.md: source paper (cream) → 5-Rung Why-Ladder &amp; harness gate (latte) → plain-English synthesis (rust).</figcaption></figure><article class="wp-chapter"><h2>One-Sentence Goal</h2>
+<p>Build <code>projects/coding-agent-v1</code> into a small but serious coding-agent harness that can take a real repo-change request, identify the behavior being changed, plan against the right source surfaces, execute a bounded code edit, preserve useful working state, resume after interruption, learn from repeated failure patterns through reviewable repair records, and prove the result through repeatable evals.</p>
+<h2>Meaty End-To-End Implementation Goal</h2>
+<p>Build a local coding-agent harness that proves a full engineering loop, not just a single agent response.</p>
+<p>The flagship goal is:</p>
+<pre><code>Given a real change request against coding-agent-v1, the harness can plan the work by affected behavior, execute or block safely, preserve the useful state of the run, resume from that state, convert meaningful failures into reviewable repair memory, and prove through evals and baseline comparison that the harness behavior improved without regressions.</code></pre>
+<p>In simple words, we are building the operating system around a coding agent:</p>
+<ul>
+<li>the behavior map that tells the agent what part of itself a task touches</li>
+<li>the planner contract that says why these files, tests, and actions are relevant</li>
+<li>the working memory that separates Belief, Progress, and Experience</li>
+<li>the compact context that lets a long run continue without replaying every log line</li>
+<li>the handoff artifact that lets a blocked run be resumed by a later run</li>
+<li>the procedural repair memory that turns repeated failures into reusable lessons</li>
+<li>the eval harness that checks behavior, tool sequence, escalation, traces, and regressions</li>
+</ul>
+<p>The end-to-end demo should answer one hard reviewer question:</p>
+<pre><code>Can this harness make a coding agent&#x27;s work inspectable, restartable, repairable, and measurable?</code></pre>
+<p>The expected proof path is:</p>
+<ol>
+<li>Start with a task such as <code>improve validation selection for rename or resume tasks</code>.</li>
+<li>Produce a <code>TaskPlan</code> with planner strategy, task flow, affected behavior IDs, implementation surfaces, validation command, and rationale.</li>
+<li>Persist a session with request, events, result, touched files, and BPE memory.</li>
+<li>Save a compact continuation artifact with the state needed to resume.</li>
+<li>Force or simulate a blocked run that writes a handoff artifact.</li>
+<li>Resume from the handoff and show the previous BPE state was carried forward.</li>
+<li>Create a candidate procedural repair record from the failure boundary.</li>
+<li>Recall that repair record in a later similar run as Experience.</li>
+<li>Run the core eval pack and trace-oriented smoke eval pack.</li>
+<li>Compare candidate results against a named baseline and report regressions, expectation regressions, and task-class deltas.</li>
+</ol>
+<p>This is done only when a reviewer can inspect the saved artifacts and see the entire chain:</p>
+<pre><code>request -&gt; behavior plan -&gt; execution state -&gt; compact context -&gt; handoff -&gt; resume -&gt; repair memory -&gt; eval traces -&gt; baseline comparison</code></pre>
+<p>That is the project. Not a generic chatbot. Not a one-off demo. A reviewable harness for improving coding agents.</p>
+<h2>Plain-English Version</h2>
+<p>We are not trying to build a giant autonomous software engineer.</p>
+<p>We are building the harness around a coding agent.</p>
+<p>The harness should make the agent more reliable by answering five practical questions during every run:</p>
+<ol>
+<li>What behavior is this task trying to change?</li>
+<li>Where does that behavior live in the code?</li>
+<li>What does the agent currently believe, what has it already done, and what prior experience should it reuse?</li>
+<li>If the run fails or gets interrupted, what exact artifact lets another run continue?</li>
+<li>Did the latest harness change actually improve eval results, or did it regress something?</li>
+</ol>
+<p>That is the end-to-end point: a coding-agent harness that is inspectable, resumable, measurable, and safe enough to improve incrementally.</p>
+<h2>Why This Is The Right Goal</h2>
+<p>The reviewed harness-design papers point to the same implementation lesson:</p>
+<ul>
+<li><code>Harness Handbook</code>: agents need a behavior-to-code map, because requested behavior rarely maps cleanly to one filename or keyword.</li>
+<li><code>Living-Harness</code>: failed episodes should become persistent procedural repair knowledge, not just one-off logs.</li>
+<li><code>EvoHarness-RL</code>: long-running agents need structured runtime memory, especially Belief, Progress, and Experience.</li>
+</ul>
+<p>For this project, the practical translation is:</p>
+<ul>
+<li>behavior must be locatable</li>
+<li>planning must cite behavior evidence</li>
+<li>working memory must be structured</li>
+<li>handoff/resume must be first-class</li>
+<li>failures must create reusable repair records</li>
+<li>evals must measure these behaviors directly</li>
+</ul>
+<h2>Flagship Demo</h2>
+<p>The main demo should be a harness-improvement task against <code>coding-agent-v1</code> itself.</p>
+<p>Example task:</p>
+<pre><code>Improve validation selection so rename tasks choose the right targeted test even when the old symbol is not mentioned in the test file.</code></pre>
+<p>The completed demo should show this full loop:</p>
+<ol>
+<li>The behavior index identifies <code>validation_selection</code> as the affected behavior.</li>
+<li>The planner maps the request to the relevant implementation surfaces, such as planner, agent loop, eval harness, and tests.</li>
+<li>The harness executes a bounded edit against the repo.</li>
+<li>The session records Belief, Progress, and Experience.</li>
+<li>The selected validation command has an explicit reason.</li>
+<li>If the run fails, a handoff artifact captures the blocker and next step.</li>
+<li>A resumed run can continue from that handoff without replaying the whole history.</li>
+<li>A procedural repair record captures the failure pattern and recommended recovery.</li>
+<li>An eval scenario proves the behavior.</li>
+<li>A baseline comparison shows whether this was an improvement or a regression.</li>
+</ol>
+<p>If that demo works, the harness thesis is proven in one concrete loop.</p>
+<h2>End-To-End Implementation Target</h2>
+<p>The implementation target is a complete local proof loop, not a slide deck or a passive design document.</p>
+<p>Given a real request like:</p>
+<pre><code>Improve validation selection for coding-agent-v1.</code></pre>
+<p>the harness should produce the following chain of evidence:</p>
+<ol>
+<li>A <code>TaskPlan</code> that names the planner strategy, task flow, affected behavior IDs, implementation surfaces, validation command, and rationale.</li>
+<li>A persisted session record that stores the request, plan, events, validation result, touched files, and BPE working memory.</li>
+<li>A compact continuation artifact that preserves the useful state needed to resume without replaying raw logs.</li>
+<li>A handoff artifact when the run is blocked by permission, approval, or validation failure.</li>
+<li>A resumed session that carries forward the prior Belief, Progress, and Experience state.</li>
+<li>A procedural repair record when a failure pattern is important enough to reuse.</li>
+<li>A later run that recalls the repair record into Experience instead of rediscovering the same lesson from scratch.</li>
+<li>Eval results and trace artifacts that expose behavior IDs, BPE presence, compact-context use, repair IDs, tool sequence, and escalation behavior.</li>
+<li>A baseline comparison artifact that shows regressions, expectation regressions, task-class deltas, and behavior-level impact.</li>
+<li>A reviewer package that lets another engineer inspect all of this from files and commands.</li>
+</ol>
+<p>That is the practical implementation definition of &quot;coding agent stuff&quot; for this project: build the machinery that makes an agent run explainable, restartable, debuggable, and measurable.</p>
+<h2>What The System Must Teach</h2>
+<p>This project should teach the difference between a simple tool-calling loop and a real coding-agent harness.</p>
+<p>Specifically, it should teach:</p>
+<ol>
+<li>How to turn a vague coding request into a behavior-level plan.</li>
+<li>How to map behavior to implementation files and tests.</li>
+<li>How to preserve long-running context without keeping endless raw logs.</li>
+<li>How to make interruption and continuation explicit instead of accidental.</li>
+<li>How to convert failures into procedural memory without allowing unsafe self-modification.</li>
+<li>How to use evals as pressure on harness behavior, not just final code correctness.</li>
+<li>How to inspect whether an agent made a good decision after the run is over.</li>
+</ol>
+<h2>Required Capabilities</h2>
+<h3>1. Behavior Index</h3>
+<p>The harness needs a behavior-centered map of itself.</p>
+<p>Initial behavior IDs:</p>
+<ul>
+<li><code>task_classification</code></li>
+<li><code>task_planning</code></li>
+<li><code>validation_selection</code></li>
+<li><code>permission_decisions</code></li>
+<li><code>tool_execution</code></li>
+<li><code>session_persistence</code></li>
+<li><code>handoff_and_resume</code></li>
+<li><code>eval_execution</code></li>
+<li><code>eval_comparison</code></li>
+<li><code>baseline_promotion</code></li>
+<li><code>failure_memory</code></li>
+</ul>
+<p>Each behavior entry should include:</p>
+<ul>
+<li>behavior id</li>
+<li>short description</li>
+<li>relevant source files</li>
+<li>relevant functions/classes</li>
+<li>related state</li>
+<li>related tests</li>
+<li>verification status</li>
+</ul>
+<p>Acceptance test:</p>
+<ul>
+<li>Given a task about validation selection, the harness returns <code>validation_selection</code> and points to the relevant implementation and tests.</li>
+</ul>
+<h3>2. Behavior-Guided Planning</h3>
+<p>The planner must use the behavior index when building a task plan.</p>
+<p>The task plan should include:</p>
+<ul>
+<li>task flow</li>
+<li>planner strategy</li>
+<li>affected behavior IDs</li>
+<li>implementation surfaces</li>
+<li>validation command</li>
+<li>rationale</li>
+</ul>
+<p>Acceptance test:</p>
+<ul>
+<li>A resume-related request points to <code>handoff_and_resume</code> and <code>session_persistence</code>.</li>
+<li>A validation-related request points to <code>validation_selection</code>.</li>
+<li>A failure-memory request points to <code>failure_memory</code>.</li>
+</ul>
+<h3>3. BPE Working Memory</h3>
+<p>Working memory must be split into:</p>
+<ul>
+<li>Belief: facts the harness currently believes about the repo, task, files, failures, and assumptions.</li>
+<li>Progress: what has been done, what changed, what validation ran, what remains, and what is blocked.</li>
+<li>Experience: prior similar sessions, recalled repair records, known failure patterns, and successful recovery recipes.</li>
+</ul>
+<p>Acceptance test:</p>
+<ul>
+<li>Every persisted session record contains non-empty BPE fields for a meaningful run.</li>
+<li>A reviewer can understand the run without reading raw terminal logs.</li>
+</ul>
+<h3>4. Handoff And Resume</h3>
+<p>Incomplete or blocked runs must create a handoff artifact.</p>
+<p>The handoff artifact should include:</p>
+<ul>
+<li>original request</li>
+<li>task flow</li>
+<li>affected behavior IDs</li>
+<li>Belief state</li>
+<li>Progress state</li>
+<li>Experience state</li>
+<li>touched files</li>
+<li>validation state</li>
+<li>blocker</li>
+<li>next recommended action</li>
+</ul>
+<p>Acceptance test:</p>
+<ul>
+<li>A run that hits a permission boundary, approval boundary, or validation failure writes a handoff.</li>
+<li>A later run can resume from that handoff and carry forward the useful BPE state.</li>
+</ul>
+<h3>5. Context Compaction</h3>
+<p>The harness must compact long session history into BPE-shaped continuation state.</p>
+<p>Compaction should preserve:</p>
+<ul>
+<li>active goal</li>
+<li>affected behavior IDs</li>
+<li>current plan</li>
+<li>important evidence</li>
+<li>touched files</li>
+<li>latest validation status</li>
+<li>unresolved blocker</li>
+<li>next step</li>
+<li>relevant prior experience</li>
+</ul>
+<p>Compaction should discard:</p>
+<ul>
+<li>redundant command output</li>
+<li>stale intermediate observations</li>
+<li>repeated log noise</li>
+<li>raw details already captured in artifacts</li>
+</ul>
+<p>Acceptance test:</p>
+<ul>
+<li>A resumed run can use compacted BPE state instead of full raw history and still select the right next action.</li>
+</ul>
+<h3>6. Procedural Repair Memory</h3>
+<p>The harness must turn repeated or important failures into structured repair records.</p>
+<p>A repair record should include:</p>
+<ul>
+<li>repair id</li>
+<li>source session id</li>
+<li>task class</li>
+<li>trigger condition</li>
+<li>failure pattern</li>
+<li>recommended recovery</li>
+<li>source evidence</li>
+<li>validation evidence</li>
+<li>affected behavior IDs</li>
+<li>support count</li>
+<li>status</li>
+</ul>
+<p>Allowed statuses:</p>
+<ul>
+<li><code>candidate</code></li>
+<li><code>accepted</code></li>
+<li><code>rejected</code></li>
+<li><code>retired</code></li>
+</ul>
+<p>This phase should keep repairs reviewable and bounded. The harness can recommend or recall a repair, but it should not freely rewrite its own rules without a human or policy gate.</p>
+<p>Acceptance test:</p>
+<ul>
+<li>A validation-selection failure creates a candidate repair record.</li>
+<li>A later similar task recalls that repair record and includes it in Experience.</li>
+</ul>
+<h3>7. Eval Pressure</h3>
+<p>The eval system must measure the new harness behaviors directly.</p>
+<p>Required eval categories:</p>
+<ul>
+<li>behavior localization</li>
+<li>planner behavior selection</li>
+<li>validation selection</li>
+<li>BPE memory persistence</li>
+<li>handoff fidelity</li>
+<li>resume from handoff</li>
+<li>procedural repair creation</li>
+<li>procedural repair reuse</li>
+<li>regression comparison by task class and behavior id</li>
+</ul>
+<p>Each eval result should expose:</p>
+<ul>
+<li>pass/fail</li>
+<li>reason</li>
+<li>task class</li>
+<li>affected behavior IDs</li>
+<li>repair record IDs, if any</li>
+<li>whether BPE memory was present</li>
+<li>failure mode</li>
+<li>baseline comparison result</li>
+</ul>
+<p>Acceptance test:</p>
+<ul>
+<li>Eval output lets us answer: did this harness change improve or regress <code>validation_selection</code>, <code>handoff_and_resume</code>, or <code>failure_memory</code>?</li>
+</ul>
+<h2>Implementation Milestones</h2>
+<h3>Milestone 1: Behavior-Aware Planning</h3>
+<p>Deliver:</p>
+<ul>
+<li>behavior index module</li>
+<li>behavior IDs on task plans</li>
+<li>implementation surfaces on task plans</li>
+<li>planner tests for behavior selection</li>
+</ul>
+<p>Done when:</p>
+<ul>
+<li>plans are no longer just task-class guesses; they cite behavior evidence.</li>
+</ul>
+<h3>Milestone 2: BPE Session State</h3>
+<p>Deliver:</p>
+<ul>
+<li>BPE fields in working memory</li>
+<li>persisted BPE session artifacts</li>
+<li>review summaries that show BPE state</li>
+</ul>
+<p>Done when:</p>
+<ul>
+<li>a run can be inspected through Belief, Progress, and Experience instead of raw logs.</li>
+</ul>
+<h3>Milestone 3: Handoff And Resume</h3>
+<p>Deliver:</p>
+<ul>
+<li>handoff artifact model</li>
+<li>save-handoff on blocked/incomplete runs</li>
+<li>resume-from-handoff command</li>
+<li>tests for permission, approval, and validation-failure handoffs</li>
+</ul>
+<p>Done when:</p>
+<ul>
+<li>a new process can continue from a prior blocked run with useful state intact.</li>
+</ul>
+<h3>Milestone 4: Procedural Repair Memory</h3>
+<p>Deliver:</p>
+<ul>
+<li>repair record model</li>
+<li>repair creation from failures</li>
+<li>repair retrieval by task class and behavior id</li>
+<li>CLI review commands</li>
+</ul>
+<p>Done when:</p>
+<ul>
+<li>recurring failures become reviewable candidate repairs and are recalled in later runs.</li>
+</ul>
+<h3>Milestone 5: Eval And Baseline Proof</h3>
+<p>Deliver:</p>
+<ul>
+<li>behavior IDs in eval results</li>
+<li>repair IDs in eval results</li>
+<li>BPE presence in eval results</li>
+<li>trace artifacts with harness state</li>
+<li>baseline comparison by task class and behavior id</li>
+</ul>
+<p>Done when:</p>
+<ul>
+<li>the harness can prove the flagship demo improved the targeted behavior without silently regressing another core behavior.</li>
+</ul>
+<h3>Milestone 6: Reviewer Package</h3>
+<p>Deliver:</p>
+<ul>
+<li>documented artifact contracts</li>
+<li>example commands</li>
+<li>example session artifacts</li>
+<li>example eval summary</li>
+<li>final milestone note explaining what was built and what remains</li>
+</ul>
+<p>Done when:</p>
+<ul>
+<li>another engineer can review the harness from docs, commands, artifacts, and tests without needing a verbal explanation.</li>
+</ul>
+<h2>Definition Of Done</h2>
+<p>This goal is done when <code>coding-agent-v1</code> can run the flagship demo end to end and produce reviewable evidence for:</p>
+<ul>
+<li>behavior localization</li>
+<li>behavior-guided planning</li>
+<li>BPE working memory</li>
+<li>bounded execution</li>
+<li>targeted validation</li>
+<li>handoff and resume</li>
+<li>procedural repair capture</li>
+<li>procedural repair recall</li>
+<li>eval proof</li>
+<li>baseline comparison</li>
+</ul>
+<p>The bar is not &quot;the agent edited a file.&quot;</p>
+<p>The bar is &quot;the harness can explain, persist, resume, learn from, and evaluate the coding-agent run.&quot;</p>
+<p>For completion, the evidence must include:</p>
+<ul>
+<li>passing focused harness tests</li>
+<li>a saved demo session bundle</li>
+<li>at least one compact resume path</li>
+<li>at least one handoff and handoff-resume path</li>
+<li>at least one procedural repair record and a recall path</li>
+<li>at least one eval pack run with trace artifacts</li>
+<li>at least one baseline comparison showing whether the candidate regressed</li>
+<li>docs that point to the exact commands and artifacts a reviewer should inspect</li>
+</ul>
+<h2>Reviewer Package</h2>
+<p>The current reviewer package for proving this goal lives in:</p>
+<ul>
+<li><code>projects/coding-agent-v1/docs/artifact-contract.md</code></li>
+<li><code>projects/coding-agent-v1/docs/flagship-demo-runbook.md</code></li>
+<li><code>projects/coding-agent-v1/docs/flagship-demo-evidence-20260809.md</code></li>
+<li><code>projects/coding-agent-v1/docs/milestone-summary.md</code></li>
+</ul>
+<p>Use the artifact contract to inspect saved session, compaction, handoff, repair, eval, trace, baseline, and decision artifacts.</p>
+<p>Use the flagship runbook to execute the end-to-end proof path.</p>
+<h2>Non-Goals For This Phase</h2>
+<p>This phase does not include:</p>
+<ul>
+<li>autonomous self-editing without review</li>
+<li>reinforcement learning</li>
+<li>multi-agent orchestration</li>
+<li>cloud deployment</li>
+<li>arbitrary large-repo support</li>
+<li>production-grade sandboxing beyond the current local harness boundary</li>
+</ul>
+<p>Those can come later. This phase builds the substrate that would make those future steps credible.</p>
+<h2>Short Version</h2>
+<p>Build <code>coding-agent-v1</code> into a behavior-aware, resumable, measurable coding-agent harness. It should know what behavior a task affects, where that behavior lives in code, what state must survive across sessions, what failures should become reusable repair knowledge, and whether each harness change improves or regresses eval performance.</p></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit e72b31e on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

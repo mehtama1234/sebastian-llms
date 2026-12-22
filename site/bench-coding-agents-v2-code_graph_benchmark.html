@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>Sovereign Agent OS v5 — Cross-Repo Semantic Code Graph Benchmark — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="index.html#benchmarks" class="active">Benchmarks (9)</a><a href="index.html#harness">Harness Briefs</a><a href="index.html#labs">Labs</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">Measured Benchmark Report · <code>topics/coding-agents/v2/results/code_graph_benchmark.md</code></p>
+          <h1>Sovereign Agent OS v5 — Cross-Repo Semantic Code Graph Benchmark</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#benchmarks">All 13 Benchmark Reports</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><figure class="s2s-plate"><table class="s2s-titleblock" aria-label="Sovereign Agent OS v5 — Cross-Repo Semantic Code Graph Benchmark plate"><tr><th>DWG</th><td>SLLM-BM03-2.5D</td><th>SUBJECT</th><td>Sovereign Agent OS v5 — Cross-Repo Semantic Code</td></tr></table><svg class="iso-plate-svg" viewBox="-82 -124 236 218" role="img" aria-label="2.5D three-tier verification stack"><g class="iso iso-sand"><title>Base: Frozen Model / Source Record</title><polygon class="iso-l" points="-57.2,27.0 32.9,79.0 32.9,60.0 -57.2,8.0"/><polygon class="iso-r" points="90.1,46.0 32.9,79.0 32.9,60.0 90.1,27.0"/><polygon class="iso-t" points="0.0,-25.0 90.1,27.0 32.9,60.0 -57.2,8.0"/></g><g class="iso iso-focus"><title>Middle: Deterministic Verifier &amp; Benchmark</title><polygon class="iso-l" points="-57.2,-13.0 32.9,39.0 32.9,20.0 -57.2,-32.0"/><polygon class="iso-r" points="90.1,6.0 32.9,39.0 32.9,20.0 90.1,-13.0"/><polygon class="iso-t" points="0.0,-65.0 90.1,-13.0 32.9,20.0 -57.2,-32.0"/></g><g class="iso iso-warm"><title>Top: Plain-English Findings &amp; Decisions</title><polygon class="iso-l" points="-57.2,-53.0 32.9,-1.0 32.9,-20.0 -57.2,-72.0"/><polygon class="iso-r" points="90.1,-34.0 32.9,-1.0 32.9,-20.0 90.1,-53.0"/><polygon class="iso-t" points="0.0,-105.0 90.1,-53.0 32.9,-20.0 -57.2,-72.0"/></g></svg><figcaption class="s2s-caption">FIG. — Measured benchmark finding from topics/coding-agents/v2/results/code_graph_benchmark.md (Rust tier highlights the deterministic verifier &amp; ablation check).</figcaption></figure><article class="wp-chapter"><ul>
+<li><strong>Schema Version:</strong> <code>code_graph_benchmark.v1</code></li>
+<li><strong>Primary Seed:</strong> <code>42</code> | <strong>Refutation Seed:</strong> <code>1337</code> | <strong>Refutation Distinct:</strong> <code>True</code></li>
+<li><strong>Index SHA-256:</strong> <code>723dc40c180f03d49faceafb2db243703136dfd36b2400694a89fcc91abd4d68</code></li>
+<li><strong>Report SHA-256:</strong> <code>c9dc890cd82b02d6e9ebe28b163ea792588328456cbbc64ac6bed5fcceb11ea7</code></li>
+<li><strong>Repos Indexed:</strong> <code>core-lib, api-gateway, worker-rs</code> (51 files, 120 nodes, 140 edges)</li>
+<li><strong>Languages:</strong> <code>python, go, typescript, rust</code></li>
+<li><strong>Zero Prefix Bloat Verified:</strong> <code>True</code> (<code>delta_prefix_tokens=0</code>)</li>
+<li><strong>Zero SQLite WAL Sidecars:</strong> <code>True</code></li>
+</ul>
+<h2>Strategy Comparison (Primary Run, <code>seed=42</code>)</h2>
+<div class="table-wrap"><table><thead><tr><th>Strategy</th><th>Symbol Recall</th><th>Cross-Repo Test Precision</th><th>Cross-Repo Test Recall</th><th>Cross-Repo Test F1</th><th>Mean Context Tokens</th><th>Harness Tax Ratio</th><th>Token Reduction vs Full Dump</th></tr></thead><tbody><tr><td><strong>Full-Repo-Dump</strong></td><td>1.0000</td><td>0.7500</td><td>1.0000</td><td>0.8542</td><td>10237.00</td><td>12.3263</td><td>0.00%</td></tr><tr><td><strong>Naive-Grep</strong></td><td>1.0000</td><td>0.5000</td><td>0.2708</td><td>0.3500</td><td>7853.75</td><td>9.4567</td><td>23.28%</td></tr><tr><td><strong>CodeGraph-Budgeted-Slice</strong></td><td>1.0000</td><td>1.0000</td><td>0.9375</td><td>0.9643</td><td>1172.00</td><td>1.4112</td><td>88.55%</td></tr></tbody></table></div>
+<h2>Key Headline Deltas</h2>
+<ul>
+<li><strong>Context Token Reduction vs Full-Repo-Dump:</strong> <code>88.55%</code></li>
+<li><strong>Context Token Reduction vs Naive-Grep:</strong> <code>85.08%</code></li>
+<li><strong>Harness Tax Reduction vs Full-Repo-Dump:</strong> <code>88.55%</code></li>
+<li><strong>Harness Tax Reduction vs Naive-Grep:</strong> <code>85.08%</code></li>
+<li><strong>Cross-Repo Test Discovery Precision:</strong> <code>1.0000</code> (vs Naive-Grep <code>0.5000</code>, Full-Repo-Dump <code>0.7500</code>)</li>
+</ul>
+<h2>Per-Query Breakdown</h2>
+<div class="table-wrap"><table><thead><tr><th>Query</th><th>Target Symbol</th><th>Repos Touched</th><th>Full-Dump Tokens</th><th>Naive-Grep Tokens</th><th>CodeGraph Tokens</th><th>CodeGraph Symbol Recall</th><th>CodeGraph Test Precision</th></tr></thead><tbody><tr><td><code>q1_compute_risk_score</code></td><td><code>compute_risk_score</code></td><td><code>api-gateway, core-lib, worker-rs</code></td><td>10237</td><td>8554</td><td>1180</td><td>1.0000</td><td>1.0000</td></tr><tr><td><code>q2_risk_quote</code></td><td><code>RiskQuote</code></td><td><code>api-gateway, core-lib, worker-rs</code></td><td>10237</td><td>8459</td><td>1193</td><td>1.0000</td><td>1.0000</td></tr><tr><td><code>q3_validate_exposure</code></td><td><code>validate_exposure</code></td><td><code>api-gateway, core-lib, worker-rs</code></td><td>10237</td><td>7136</td><td>1140</td><td>1.0000</td><td>1.0000</td></tr><tr><td><code>q4_format_audit_receipt</code></td><td><code>format_audit_receipt</code></td><td><code>api-gateway, core-lib, worker-rs</code></td><td>10237</td><td>7266</td><td>1175</td><td>1.0000</td><td>1.0000</td></tr></tbody></table></div>
+<h2>Refutation Check (<code>seed=1337</code>)</h2>
+<ul>
+<li><strong>Primary Report Digest:</strong> <code>3a0bbc486cfbfac716295db7af58e49b6de8df9312e46515c03c6019d49cdb71</code></li>
+<li><strong>Refutation Report Digest:</strong> <code>14c4cf18b73de5c1508479b39ca87dd7f86b51334bad4cb15c36e6f7c9116d8b</code></li>
+<li><strong>Primary Index Digest:</strong> <code>723dc40c180f03d49faceafb2db243703136dfd36b2400694a89fcc91abd4d68</code></li>
+<li><strong>Refutation Index Digest:</strong> <code>0cd112654c0be8a438e56e20c265edf243e9f57f75cacf0dcece20e536d052f5</code></li>
+<li><strong>Distinct Outputs Confirmed:</strong> <code>True</code></li>
+</ul></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit e72b31e on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

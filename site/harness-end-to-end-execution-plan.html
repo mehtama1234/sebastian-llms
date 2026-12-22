@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>End-To-End Execution Plan — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="index.html#benchmarks">Benchmarks (9)</a><a href="index.html#harness" class="active">Harness Briefs</a><a href="index.html#labs">Labs</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">Harness Design · Roadmap & Execution Spec · <code>topics/harness-design/end-to-end-execution-plan.md</code></p>
+          <h1>End-To-End Execution Plan</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#harness">All Harness Briefs</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><figure class="s2s-plate"><table class="s2s-titleblock" aria-label="End-To-End Execution Plan plate"><tr><th>DWG</th><td>SLLM-HD01-2.5D</td><th>SUBJECT</th><td>End-To-End Execution Plan</td></tr></table><svg class="iso-plate-svg" viewBox="-82 -124 236 218" role="img" aria-label="2.5D three-tier verification stack"><g class="iso iso-sand"><title>Base: Frozen Model / Source Record</title><polygon class="iso-l" points="-57.2,27.0 32.9,79.0 32.9,60.0 -57.2,8.0"/><polygon class="iso-r" points="90.1,46.0 32.9,79.0 32.9,60.0 90.1,27.0"/><polygon class="iso-t" points="0.0,-25.0 90.1,27.0 32.9,60.0 -57.2,8.0"/></g><g class="iso iso-warm"><title>Middle: Deterministic Verifier &amp; Benchmark</title><polygon class="iso-l" points="-57.2,-13.0 32.9,39.0 32.9,20.0 -57.2,-32.0"/><polygon class="iso-r" points="90.1,6.0 32.9,39.0 32.9,20.0 90.1,-13.0"/><polygon class="iso-t" points="0.0,-65.0 90.1,-13.0 32.9,20.0 -57.2,-32.0"/></g><g class="iso iso-focus"><title>Top: Plain-English Findings &amp; Decisions</title><polygon class="iso-l" points="-57.2,-53.0 32.9,-1.0 32.9,-20.0 -57.2,-72.0"/><polygon class="iso-r" points="90.1,-34.0 32.9,-1.0 32.9,-20.0 90.1,-53.0"/><polygon class="iso-t" points="0.0,-105.0 90.1,-53.0 32.9,-20.0 -57.2,-72.0"/></g></svg><figcaption class="s2s-caption">FIG. — Roadmap &amp; Execution Spec from topics/harness-design/end-to-end-execution-plan.md: source paper (cream) → 5-Rung Why-Ladder &amp; harness gate (latte) → plain-English synthesis (rust).</figcaption></figure><article class="wp-chapter"><p>This file converts <code>harness-design/end-to-end-goal.md</code> into a practical build sequence for <code>projects/coding-agent-v1/</code>.</p>
+<p>It assumes the current state is:</p>
+<ul>
+<li>core loop exists</li>
+<li>safety exists</li>
+<li>session persistence exists</li>
+<li>eval harness exists</li>
+<li>behavior-indexed planning exists</li>
+<li>BPE working memory exists</li>
+<li>handoff and resume artifacts exist</li>
+<li>compact continuation artifacts exist</li>
+<li>procedural repair records exist</li>
+<li>trace artifacts and baseline comparisons exist</li>
+<li><code>model_guided</code> planning is implemented as an opt-in subprocess-backed planner</li>
+<li>a Codex-backed planner-quality gate has passed with parity against the deterministic baseline</li>
+</ul>
+<h2>Implementation Strategy</h2>
+<p>Do not restart the project.</p>
+<p>Do not jump to subagents.</p>
+<p>Do not spend the next phase on random feature additions.</p>
+<p>Instead, finish the missing load-bearing layers in this order:</p>
+<ol>
+<li>keep the deterministic planner as the baseline contract</li>
+<li>keep <code>model_guided</code> opt-in until harder evals show it improves planning quality</li>
+<li>expand eval pressure around planner quality, resume quality, and validation selection</li>
+<li>harden artifact retention and review surfaces</li>
+</ol>
+<p>That sequence keeps the work aligned with the harness-design material and with the current codebase.</p>
+<h2>Current Flagship Proof State</h2>
+<p>The project has already reached the first serious harness endpoint:</p>
+<ul>
+<li>behavior-aware task plans include planner strategy, behavior IDs, implementation surfaces, validation command, and rationale</li>
+<li>sessions persist BPE working memory, events, validation results, touched files, and final reports</li>
+<li>compact continuation artifacts preserve useful state with compaction trigger metadata</li>
+<li>approval-boundary failures write handoff artifacts and candidate procedural repair records</li>
+<li>later runs can resume from compact context or handoff artifacts</li>
+<li>eval summaries and trace artifacts expose planner strategy, BPE memory, compact-context use, repair IDs, tool sequence, escalation behavior, and compaction trigger</li>
+<li>baseline comparison reports regressions and expectation regressions</li>
+</ul>
+<p>Current reviewer evidence:</p>
+<ul>
+<li>artifact bundle: <code>projects/coding-agent-v1/.coding-agent-v1/demo-sessions-20260809-173926/</code></li>
+<li>core eval: <code>20/20</code></li>
+<li>trace-oriented smoke eval: <code>5/5</code></li>
+<li>baseline comparison: <code>0</code> regressions and <code>0</code> expectation regressions</li>
+<li><code>resume-002</code>: <code>tool_sequence_ok=ok</code></li>
+</ul>
+<p>So the next implementation target is not &quot;build handoff&quot; or &quot;build compaction&quot; from scratch. The next target is to add model-backed planning safely behind the existing deterministic contract and prove that it improves planner quality without breaking the artifact and eval guarantees.</p>
+<p>Implementation gate:</p>
+<ul>
+<li><code>projects/coding-agent-v1/docs/model-guided-planner-gate.md</code></li>
+</ul>
+<h2>Phase 1: Planner Separation</h2>
+<h2>Objective</h2>
+<p>Separate the planner from the rest of the loop so that <code>coding-agent-v1</code> has a stable planning layer rather than one large embedded heuristic path.</p>
+<h2>Why This Comes First</h2>
+<p>Right now the harness already plans, but the planning logic is tightly tied to the current implementation. If we add long-running behavior and stronger evals before cleaning this boundary, later improvements will be harder to make and harder to test.</p>
+<h2>Deliverables</h2>
+<ul>
+<li>planner interface or planner service boundary</li>
+<li>preserved rule-based planner backend</li>
+<li>stable task-plan output contract</li>
+<li>stable validation-selection interface</li>
+<li>planner rationale surfaced as structured output</li>
+</ul>
+<h2>Concrete Tasks</h2>
+<ol>
+<li>Extract a planner boundary from <code>agent_loop.py</code>.</li>
+<li>Split planning into explicit steps:</li>
+</ol>
+<ul>
+<li>task classification</li>
+<li>strategy selection</li>
+<li>validation selection</li>
+<li>rationale assembly</li>
+</ul>
+<ol>
+<li>Preserve the current scored heuristic behavior as the default backend.</li>
+<li>Move planner-specific evidence and reasons into structured planner outputs rather than implicit loop logic.</li>
+<li>Add tests that assert parity with the current planner behavior on core task classes.</li>
+</ol>
+<h2>Files Likely Touched</h2>
+<ul>
+<li><code>projects/coding-agent-v1/src/coding_agent_v1/agent_loop.py</code></li>
+<li><code>projects/coding-agent-v1/src/coding_agent_v1/planner.py</code></li>
+<li><code>projects/coding-agent-v1/src/coding_agent_v1/models.py</code></li>
+<li><code>projects/coding-agent-v1/tests/test_agent_loop.py</code></li>
+</ul>
+<h2>Exit Criteria</h2>
+<ul>
+<li>agent loop no longer owns detailed planner rules directly</li>
+<li>current planner behavior still passes existing tests</li>
+<li>planner output is explicit enough to swap backends later</li>
+</ul>
+<h2>Phase 2: Long-Run Handoff And Resume</h2>
+<h2>Objective</h2>
+<p>Upgrade the current resume behavior into a real continuation layer for interrupted work.</p>
+<h2>Why This Comes Second</h2>
+<p>The harness papers make long-running continuity a core differentiator. The current system resumes, but it does not yet have a strong handoff artifact or a clean fresh-session continuation path.</p>
+<h2>Deliverables</h2>
+<ul>
+<li>handoff artifact format</li>
+<li>save-handoff behavior on interruption or incomplete completion</li>
+<li>resume-from-handoff behavior</li>
+<li>richer resume summary in session artifacts</li>
+</ul>
+<h2>Concrete Tasks</h2>
+<ol>
+<li>Define a handoff artifact schema.</li>
+<li>Generate handoff artifacts from incomplete or interrupted sessions.</li>
+<li>Include:</li>
+</ol>
+<ul>
+<li>original request</li>
+<li>selected task flow</li>
+<li>current task plan</li>
+<li>key inspected files</li>
+<li>changed files</li>
+<li>validation state</li>
+<li>blocker or failure summary</li>
+<li>next recommended step</li>
+</ul>
+<ol>
+<li>Add a load path so a new session can resume directly from the handoff artifact.</li>
+<li>Add tests for:</li>
+</ol>
+<ul>
+<li>interrupted diagnose flow</li>
+<li>interrupted fix flow</li>
+<li>interrupted feature flow</li>
+</ul>
+<h2>Files Likely Touched</h2>
+<ul>
+<li><code>projects/coding-agent-v1/src/coding_agent_v1/session_store.py</code></li>
+<li><code>projects/coding-agent-v1/src/coding_agent_v1/models.py</code></li>
+<li><code>projects/coding-agent-v1/src/coding_agent_v1/agent_loop.py</code></li>
+<li><code>projects/coding-agent-v1/tests/test_session_store.py</code></li>
+<li><code>projects/coding-agent-v1/tests/test_agent_loop.py</code></li>
+</ul>
+<h2>Exit Criteria</h2>
+<ul>
+<li>incomplete runs emit handoff artifacts</li>
+<li>resumed runs can load handoff state directly</li>
+<li>resume no longer depends only on raw prior session replay</li>
+</ul>
+<h2>Phase 3: Context Compaction</h2>
+<h2>Objective</h2>
+<p>Add a compaction layer so the harness can reduce growing session state into a smaller working summary while preserving continuation quality.</p>
+<h2>Why This Comes Third</h2>
+<p>Handoff alone helps recovery, but compaction is what turns short resume into actual long-running harness support.</p>
+<h2>Deliverables</h2>
+<ul>
+<li>compaction policy</li>
+<li>compact working summary artifact or stored summary field</li>
+<li>rules for what must be preserved during compaction</li>
+<li>tests that prove resume quality survives compaction</li>
+</ul>
+<h2>Concrete Tasks</h2>
+<ol>
+<li>Define compaction triggers.</li>
+<li>Decide what summary fields are mandatory:</li>
+</ol>
+<ul>
+<li>current goal</li>
+<li>task flow</li>
+<li>current plan</li>
+<li>strongest evidence</li>
+<li>changed files</li>
+<li>latest validation state</li>
+<li>blocker</li>
+<li>next step</li>
+</ul>
+<ol>
+<li>Implement compaction from session events into a smaller persisted summary.</li>
+<li>Make resumed runs prefer the compact summary plus handoff artifact over full raw history.</li>
+<li>Add tests for compaction-preserved continuation.</li>
+</ol>
+<h2>Files Likely Touched</h2>
+<ul>
+<li><code>projects/coding-agent-v1/src/coding_agent_v1/session_store.py</code></li>
+<li><code>projects/coding-agent-v1/src/coding_agent_v1/agent_loop.py</code></li>
+<li><code>projects/coding-agent-v1/src/coding_agent_v1/models.py</code></li>
+<li><code>projects/coding-agent-v1/tests/test_session_store.py</code></li>
+<li><code>projects/coding-agent-v1/tests/test_agent_loop.py</code></li>
+</ul>
+<h2>Exit Criteria</h2>
+<ul>
+<li>compaction reduces session state to a smaller continuation surface</li>
+<li>resumed behavior remains correct after compaction</li>
+</ul>
+<h2>Phase 4: Resume And Validation Eval Expansion</h2>
+<h2>Objective</h2>
+<p>Put pressure on the two most important remaining weak spots: long-run continuation and validation selection.</p>
+<h2>Why This Comes Fourth</h2>
+<p>After planner separation and long-run support land, the next job is to prove they work under regression pressure.</p>
+<h2>Deliverables</h2>
+<ul>
+<li>more resume scenarios</li>
+<li>more validation-selection scenarios</li>
+<li>clearer task-class and failure-mode reporting</li>
+<li>saved evidence for planner and validation misses</li>
+</ul>
+<h2>Concrete Tasks</h2>
+<ol>
+<li>Add resume eval scenarios for:</li>
+</ol>
+<ul>
+<li>diagnose then resume</li>
+<li>repair then resume</li>
+<li>feature then resume</li>
+</ul>
+<ol>
+<li>Add validation-selection scenarios for:</li>
+</ol>
+<ul>
+<li>direct test-file references</li>
+<li>module-aware rename fallback</li>
+<li>nested test paths</li>
+<li>ambiguity fallback to broader validation</li>
+</ul>
+<ol>
+<li>Extend result summaries to make planner misses and validation misses visible.</li>
+<li>Add comparison views by task class and failure mode where needed.</li>
+</ol>
+<h2>Files Likely Touched</h2>
+<ul>
+<li><code>projects/coding-agent-v1/src/coding_agent_v1/eval_harness.py</code></li>
+<li><code>projects/coding-agent-v1/src/coding_agent_v1/eval_catalog.py</code></li>
+<li><code>projects/coding-agent-v1/tests/test_eval_harness.py</code></li>
+<li><code>projects/coding-agent-v1/tests/test_cli.py</code></li>
+<li><code>evals/coding-agent-v1/</code></li>
+</ul>
+<h2>Exit Criteria</h2>
+<ul>
+<li>resume quality is benchmarked, not assumed</li>
+<li>validation-selection behavior is covered across common and tricky cases</li>
+<li>regressions in these areas are easy to spot</li>
+</ul>
+<h2>Phase 5: Artifact Contract And Review Surface</h2>
+<h2>Objective</h2>
+<p>Make the harness reviewable without forcing a reviewer to reverse-engineer behavior from implementation details.</p>
+<h2>Why This Comes Fifth</h2>
+<p>Once the main functionality is in place, the final step is to make it legible and inspectable.</p>
+<h2>Deliverables</h2>
+<ul>
+<li>artifact contract doc</li>
+<li>handoff artifact doc</li>
+<li>review command examples</li>
+<li>examples of how to inspect session, eval, comparison, and baseline artifacts</li>
+</ul>
+<h2>Concrete Tasks</h2>
+<ol>
+<li>Document the artifact types and fields.</li>
+<li>Document how artifacts relate to each other.</li>
+<li>Add README examples for:</li>
+</ol>
+<ul>
+<li>running a session</li>
+<li>resuming from handoff</li>
+<li>running evals</li>
+<li>comparing against a baseline</li>
+</ul>
+<ol>
+<li>Add a reviewer-oriented summary doc describing what to inspect first.</li>
+</ol>
+<h2>Files Likely Touched</h2>
+<ul>
+<li><code>projects/coding-agent-v1/README.md</code></li>
+<li><code>harness-design/</code></li>
+<li><code>projects/</code> docs as needed</li>
+</ul>
+<h2>Exit Criteria</h2>
+<ul>
+<li>artifact model is documented</li>
+<li>reviewer entry path is clear</li>
+<li>the repo tells a coherent story without code spelunking</li>
+</ul>
+<h2>Phase 6: Hardening Pass</h2>
+<h2>Objective</h2>
+<p>Run one final stabilization pass across tests, docs, and artifacts before calling the phase complete.</p>
+<h2>Deliverables</h2>
+<ul>
+<li>green targeted tests</li>
+<li>green full <code>coding-agent-v1</code> suite</li>
+<li>updated docs consistent with implementation</li>
+<li>clean milestone summary</li>
+</ul>
+<h2>Concrete Tasks</h2>
+<ol>
+<li>Run targeted tests after each phase.</li>
+<li>Run full <code>projects/coding-agent-v1/tests</code> suite before final signoff.</li>
+<li>Update roadmap docs if implementation reality changed.</li>
+<li>Write a short milestone summary of what the harness can now do end to end.</li>
+</ol>
+<h2>Exit Criteria</h2>
+<ul>
+<li>tests pass</li>
+<li>docs match behavior</li>
+<li>milestone can be reviewed cleanly</li>
+</ul>
+<h2>Recommended Working Order Inside The Code</h2>
+<p>If executing this directly in the repo, the best order is:</p>
+<ol>
+<li>keep <code>deterministic_heuristic</code> as the baseline planner strategy</li>
+<li>keep <code>model_guided</code> behind the existing <code>TaskPlan</code> contract</li>
+<li>add harder planner-quality eval scenarios before enabling model-guided planning by default</li>
+<li>expand resume and validation stress scenarios</li>
+<li>harden long-run artifact retention where artifact volume becomes noisy</li>
+<li>regenerate reviewer evidence after each behavior-significant change</li>
+<li>run focused tests, then the full <code>coding-agent-v1</code> suite before launch</li>
+</ol>
+<h2>What We Should Not Do In Parallel</h2>
+<p>Avoid mixing these together in one giant change:</p>
+<ul>
+<li>model-guided planner implementation</li>
+<li>planner-quality eval expansion</li>
+<li>eval expansion</li>
+<li>retention-policy changes</li>
+<li>docs rewrite</li>
+</ul>
+<p>Those should land as separate milestone slices so failures are attributable.</p>
+<h2>Best Milestone Names</h2>
+<p>If we want a clean git story, the next milestone stack should look like:</p>
+<ol>
+<li><code>model-guided-planner-gate</code></li>
+<li><code>planner-quality-eval-expansion</code></li>
+<li><code>long-run-retention-hardening</code></li>
+<li><code>validation-and-resume-stress-pack</code></li>
+<li><code>repo-launch-review-bundle</code></li>
+</ol>
+<h2>Final Definition Of Success</h2>
+<p>This execution plan succeeds when <code>coding-agent-v1</code> can:</p>
+<ul>
+<li>plan through a stable planner layer</li>
+<li>persist rich session state</li>
+<li>recover through explicit handoff artifacts</li>
+<li>continue through compacted summaries</li>
+<li>choose validation intentionally</li>
+<li>prove its quality through repeatable evals</li>
+<li>expose enough artifacts and docs for a reviewer to inspect it end to end</li>
+</ul>
+<p>At that point, the harness-design track has been implemented to a serious first endpoint, and later work like subagents or self-improving harness loops can build on a stable base.</p></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit e72b31e on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

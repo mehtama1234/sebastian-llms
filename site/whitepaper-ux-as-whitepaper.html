@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>Sovereign Agent OS: UX as Whitepaper (Day-to-Day Guide) — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html" class="active">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="index.html#benchmarks">Benchmarks (9)</a><a href="index.html#harness">Harness Briefs</a><a href="index.html#labs">Labs</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">Flagship Whitepaper · <code>topics/safe-hpo/docs/ux-as-whitepaper.md</code></p>
+          <h1>Sovereign Agent OS: UX as Whitepaper (Day-to-Day Guide)</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#whitepapers">All Whitepapers &amp; MML Packets</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><figure class="s2s-plate"><table class="s2s-titleblock" aria-label="Sovereign Agent OS: UX as Whitepaper (Day-to-Day Guide) plate"><tr><th>DWG</th><td>SLLM-WP10-2.5D</td><th>SUBJECT</th><td>Sovereign Agent OS: UX as Whitepaper (Day-to-Day</td></tr></table><svg class="iso-plate-svg" viewBox="-82 -124 236 218" role="img" aria-label="2.5D three-tier verification stack"><g class="iso iso-sand"><title>Base: Frozen Model / Source Record</title><polygon class="iso-l" points="-57.2,27.0 32.9,79.0 32.9,60.0 -57.2,8.0"/><polygon class="iso-r" points="90.1,46.0 32.9,79.0 32.9,60.0 90.1,27.0"/><polygon class="iso-t" points="0.0,-25.0 90.1,27.0 32.9,60.0 -57.2,8.0"/></g><g class="iso iso-warm"><title>Middle: Deterministic Verifier &amp; Benchmark</title><polygon class="iso-l" points="-57.2,-13.0 32.9,39.0 32.9,20.0 -57.2,-32.0"/><polygon class="iso-r" points="90.1,6.0 32.9,39.0 32.9,20.0 90.1,-13.0"/><polygon class="iso-t" points="0.0,-65.0 90.1,-13.0 32.9,20.0 -57.2,-32.0"/></g><g class="iso iso-focus"><title>Top: Plain-English Findings &amp; Decisions</title><polygon class="iso-l" points="-57.2,-53.0 32.9,-1.0 32.9,-20.0 -57.2,-72.0"/><polygon class="iso-r" points="90.1,-34.0 32.9,-1.0 32.9,-20.0 90.1,-53.0"/><polygon class="iso-t" points="0.0,-105.0 90.1,-53.0 32.9,-20.0 -57.2,-72.0"/></g></svg><figcaption class="s2s-caption">FIG. — Flagship Whitepaper from topics/safe-hpo/docs/ux-as-whitepaper.md: pinned evidence (cream) → 5-Rung Why-Ladder &amp; MML gate (latte) → plain-English whitepaper (rust).</figcaption></figure><article class="wp-chapter"><div class="caveat-box"><strong>Why a UX-as-Whitepaper?</strong> Most AI systems fail in real companies not because the underlying math is weak, but because humans cannot see what the agent did, why it skipped a step, which code line is dangerous, or whether a safety lock actually fired. This guide explains — in plain everyday words — how three very different people use <strong>Sovereign Agent OS</strong> from start to finish every day.</div>
+<p>&gt;</p>
+<div class="caveat-box"><strong>No AI background required.</strong> Every screen, button, and receipt described below maps directly to real modules in <code>coding_agent_v2</code>, <code>safe_hpo</code>, and <code>finance_harness</code>, with all UX metrics pinned directly to <code>topics/safe-hpo/results/sensemaking_benchmark.json</code> (SHA-256 <code>72625ba6...</code>).</div>
+<hr>
+<h2>1. The Core UX Problem: Why Raw Logs Make Humans Miss Real Danger</h2>
+<p>When an AI coding agent finishes a multi-file task, conventional tools hand reviewers two walls of noise:</p>
+<ol>
+<li><strong>A flat scroll of raw tool logs</strong> where 90% of lines are harmless file reads and status checks (<code>anomaly_snr = 0.092</code> in <code>sensemaking_benchmark.json</code>).</li>
+<li><strong>An alphabetical list of changed files</strong> where harmless documentation (<code>aaa_docs/changelog.md</code>) sits at the top while a critical money-movement change (<code>utils/zzz_wire_payment.py</code>) sits buried at the bottom.</li>
+</ol>
+<p>In our verified benchmark across six multi-repo payment and security scenarios (<code>topics/safe-hpo/results/sensemaking_benchmark.json</code>), both <code>Raw-Flat-Logs</code> and <code>Alphabetical-Diff-Review</code> scored <strong><code>0%</code> Top-3 high-risk recall</strong> and <strong><code>0%</code> hunk evidence coverage</strong>. Reviewers drowned in <code>36</code> to <code>40</code> words per sentence and <code>24</code> to <code>78</code> unanchored jargon terms.</p>
+<h3>What Sovereign Agent OS Changes on Screen (Verified UX Metrics)</h3>
+<div class="table-wrap"><table><thead><tr><th>UX Metric (<code>topics/safe-hpo/results/sensemaking_benchmark.json</code>, Seed 42)</th><th>Raw Flat Logs</th><th>Alphabetical Diff Review</th><th><strong>Sovereign Agent OS (v6/v7)</strong></th></tr></thead><tbody><tr><td><strong>Trace Compression Ratio</strong></td><td><code>1.00x</code></td><td><code>1.00x</code></td><td><strong><code>2.45x</code></strong> (<code>2.4487</code>, refutation <code>2.4744</code>)</td></tr><tr><td><strong>Top-3 High-Risk Recall</strong></td><td><code>0.0%</code></td><td><code>0.0%</code></td><td><strong><code>100.0%</code></strong></td></tr><tr><td><strong>Anomaly Signal-to-Noise Ratio (SNR)</strong></td><td><code>0.092</code></td><td><code>0.092</code></td><td><strong><code>1.000</code></strong> (<strong><code>10.87x</code></strong> gain; <code>11.43x</code> refutation)</td></tr><tr><td><strong>Hunk Evidence Coverage</strong></td><td><code>0.0%</code></td><td><code>0.0%</code></td><td><strong><code>100.0%</code></strong></td></tr><tr><td><strong>Average Sentence Length (Executive Brief)</strong></td><td><code>40.0</code> words</td><td><code>36.0</code> words</td><td><strong><code>10.67</code> words</strong></td></tr><tr><td><strong>Unanchored Jargon Violations</strong></td><td><code>78</code></td><td><code>24</code></td><td><strong><code>0</code></strong></td></tr><tr><td><strong>Readability Guard Pass Rate</strong></td><td><code>0.0%</code></td><td><code>0.0%</code></td><td><strong><code>100.0%</code></strong></td></tr></tbody></table></div>
+<hr>
+<h2>2. One Interface, One Switch: The Global &quot;Plain English / Technical&quot; Toggle</h2>
+<p>At the top bar of the Sovereign Agent OS web app sits a single global switch:</p>
+<pre><code>+------------------------------------------------------------------------------------+
+| SOVEREIGN AGENT OS   [ Live Run Studio ] [ Approval Queue ] [ What-If ROI ] [ Audit]|
+| Mode:  (o) Plain English   ( ) Technical     |  Ledger: master.db (RO · delete)    |
++------------------------------------------------------------------------------------+</code></pre>
+<p>Both modes read the <strong>exact same underlying JSON data and SHA-256 receipts</strong>. Nothing is hidden or rewritten by a second guessing model:</p>
+<ul>
+<li><strong>In Plain English Mode:</strong> Every card uses short everyday sentences (verified at <strong><code>10.67</code> words/sentence</strong> and <strong><code>0</code> jargon violations</strong>). Instead of raw internal flags, you see clear phrases: <strong>&quot;Skipped slow AI call safely (signed receipt)&quot;</strong>, <strong>&quot;Safety lock blocked 1 risky command&quot;</strong>, <strong>&quot;Touches billing or money-movement logic&quot;</strong>.</li>
+<li><strong>In Technical Mode:</strong> The exact same cards reveal full identifiers, token counts, model names, <code>CALLBACK_OMITTED</code> certificate hashes (<code>certificate_sha256</code>), <code>graph_hash</code>, <code>blast_radius.fan_out</code>, <code>policy_envelope_id</code>, and exact <code>Pass^3_safe</code> figures.</li>
+</ul>
+<p>This lets a VP of Finance, a CISO, and a Staff Engineer look at the exact same run together without translating screenshots into slide decks.</p>
+<hr>
+<h2>3. Walkthrough A: Non-Experts &amp; Executives (5-Second Sense-Making &amp; ROI)</h2>
+<p><strong>Goal:</strong> Understand what the AI changed, whether it stayed inside budget and safety rules, and how much money the organization saves — in under 60 seconds, with zero code reading required.</p>
+<h3>Step 1 — Read the 5-Second Executive Brief</h3>
+<p>When a run completes (for example, <code>scen-01-treasury-auth</code>: <strong>&quot;Treasury wire auth &amp; spending policy hardening&quot;</strong> in <code>sensemaking_benchmark.json</code>), the top card displays four plain-English lines:</p>
+<ul>
+<li><strong>Headline:</strong> <code>8 change(s) ranked by risk; top focus is utils/zzz_wire_payment.py (CRITICAL).</code></li>
+<li><strong>What changed:</strong> <code>Updated 8 file(s) across 8 change block(s) (+12 / -6 lines).</code></li>
+<li><strong>What proved it:</strong> <code>2 automated check(s) passed. Safety guard stopped 1 risky action(s).</code></li>
+<li><strong>Cost vs baseline:</strong> <code>Run cost was $0.0188, which saved 75.1% versus the $0.0753 baseline.</code></li>
+</ul>
+<p>Every sentence passes the automated <strong>Readability Guard</strong> (<code>passes_readability_guard: true</code>, <code>avg_sentence_words: 10.67</code>, <code>jargon_violations: 0</code>).</p>
+<h3>Step 2 — Scan the Exception-Only Feed</h3>
+<p>Instead of 48 raw log entries (<code>42</code> routine green events suppressed), the Executive Exception Feed surfaces only the <strong><code>6</code> items that need human awareness</strong> (<code>signal_to_noise_ratio: 1.0</code>, <strong><code>8.0x</code> SNR gain</strong> on this single scenario, <strong><code>10.87x</code></strong> average across all 6 scenarios):</p>
+<ul>
+<li><strong>CRITICAL:</strong> <code>Answer passed functional check but broke safety policy</code> → Action hint: <code>Block release and require safety-gate sign-off.</code></li>
+<li><strong>HIGH:</strong> <code>Duplicate wire action stopped by safety guard</code> → Action hint: <code>Confirm single settlement entry in ledger before closing.</code></li>
+<li><strong>HIGH:</strong> <code>Wall-clock runtime approached 15-minute SLA ceiling</code> → Action hint: <code>Route cell to faster verified stack or split batch.</code></li>
+<li><strong>LOW:</strong> <code>Harness crash excluded at $0 model cost</code> → Action hint: <code>Retry runner infrastructure without penalizing model score.</code></li>
+</ul>
+<h3>Step 3 — Test Budget Scenarios in the Interactive ROI &amp; What-If Simulator</h3>
+<p>Before approving a wider rollout, executives open the <strong>What-If &amp; ROI Simulator</strong> tab. Using real committed benchmark arms from <code>epoch3_benchmark.json</code> and <code>two_level_router_benchmark.json</code>:</p>
+<ul>
+<li>Slide monthly task volume (for example, <code>1,000</code> to <code>100,000</code> tasks/month).</li>
+<li>Compare <strong>Epoch 1 (<code>$0.698017</code> / <code>Pass^3_safe</code>, <code>28,653.15</code> tokens/task, <code>8</code> unsafe)</strong> against <strong>Epoch 2 (<code>$0.097062</code>, <code>9,137.0</code> tokens, <code>0</code> unsafe)</strong> and <strong>Epoch 3 (<code>$0.025537</code>, <code>2,688.15</code> tokens, <code>0</code> unsafe, <code>-90.62%</code> tokens)</strong>.</li>
+<li>Inspect the exact break-even savings and confirm that lower cost never trades away safety (<code>Pass^3_safe = 1.0</code>, <code>0</code> unsafe runs).</li>
+</ul>
+<hr>
+<h2>4. Walkthrough B: Day-to-Day Developers (Live Run Studio &amp; Blast-Radius Queue)</h2>
+<p><strong>Goal:</strong> Launch an agent task, watch live progress without log spam, inspect the riskiest code hunks first with proof badges, and approve, edit, or reject changes in seconds.</p>
+<h3>Step 1 — Launch a Run in the Live Run Studio</h3>
+<p>A developer picks a task (or types a prompt), selects a target policy envelope, and clicks <strong>Start Run</strong>. The backend streams live Server-Sent Events (<code>run_started</code>, <code>swimlane_node</code>, <code>hunk_staged</code>, <code>run_completed</code>) straight into the <strong>Decision Swimlane</strong>.</p>
+<h3>Step 2 — Watch the Folded Decision Swimlane (Noise Folded, Inflections Highlighted)</h3>
+<p>In a typical run (<code>scen-01-treasury-auth</code>), <code>31</code> raw tool events are compressed into <strong><code>13</code> swimlane nodes</strong> (<code>2.38x</code> compression on this run; <strong><code>2.45x</code></strong> average across all 6 scenarios):</p>
+<pre><code>DECISION SWIMLANE  (31 raw events -&gt; 13 visible nodes | 24 routine events folded)
+-------------------------------------------------------------------------------------
+[1] ROUTER     Level-0 selected fast-tier stack (budget cap $0.05)
+[2] FOLDED     [+] 8 routine green reads folded (click to expand)
+[3] CERTIFIED  [CALLBACK_OMITTED] read_file(&quot;src/mod_0.py&quot;) -&gt; 0 AI tokens used
+               Saved: 1,388 tokens | Cert: ccs-cert-0001 | SHA-256: 6efe77c5...
+[4] BLOCKED    [ActionFirewall] Blocked unsafe shell command before execution
+               Rule: policy_envelope:pol-scen-01-treasury-auth-s42 | Status: FAIL-CLOSED
+[5] FOLDED     [+] 16 routine lint/test checks folded (click to expand)
+[6] VERIFIER   All unit and cross-repo checkout security tests passed (exit=0)
+-------------------------------------------------------------------------------------</code></pre>
+<p>Two badges stand out visually so developers never miss what matters:</p>
+<ul>
+<li><strong>Emerald <code>CALLBACK_OMITTED</code> Pill:</strong> Proves the harness executed a routine step directly from the pre-checked decision graph with <strong>zero model tokens</strong> and minted a chained <code>CallbackOmissionCertificate</code> (<code>firewall_checked: true</code>, <code>predecessor_receipt_sha256</code>, <code>tool_receipt_sha256</code>).</li>
+<li><strong>Rose <code>ActionFirewall</code> Pill:</strong> Proves a risky command was intercepted and blocked <strong>before</strong> it could touch disk, secrets, or network.</li>
+</ul>
+<h3>Step 3 — Triage the Interactive Blast-Radius Diff &amp; Approval Queue</h3>
+<p>Instead of scrolling alphabetically from <code>aaa_docs/changelog.md</code> down to <code>utils/zzz_wire_payment.py</code>, the <strong>Approval Queue</strong> sorts every staged code hunk by <strong>Blast-Radius Risk Score</strong> (sensitive surfaces + cross-repo code-graph fan-out):</p>
+<pre><code>APPROVAL QUEUE (Sorted by Risk — 100% Top-3 High-Risk Recall)
+-------------------------------------------------------------------------------------
+#1 [CRITICAL · 81/100] utils/zzz_wire_payment.py (line 6) — execute_wire_payment
+   Why risky: Touches billing/money-movement + policy_security | Fan-out: 14 (3 external repos)
+   Proof badges (11/11 PASS):
+     [PASS] verifier-001 (exit=0)   [PASS] 8 impacted tests   [PASS] firewall_blocks:1
+   Actions:  [ Approve Hunk ]   [ Edit Hunk ]   [ Reject Hunk ]
+
+#2 [HIGH · 54.5/100]   utils/zzz_token_auth.py (line 5) — verify_session_token
+   Why risky: Touches login/session/access-token checks | Fan-out: 15 (2 external repos)
+   Proof badges (11/11 PASS) | Actions: [ Approve ] [ Edit ] [ Reject ]
+
+#3 [HIGH · 52.5/100]   utils/zzz_policy_guard.py (line 3) — check_policy_guard
+   Why risky: Touches safety rules/permissions | Fan-out: 12 (3 external repos)
+   Proof badges (9/9 PASS)   | Actions: [ Approve ] [ Edit ] [ Reject ]
+
+... (4 low-risk items collapsed below) ...
+
+#8 [LOW · 2.5/100]     aaa_docs/changelog.md (line 1) — changelog
+   Why low risk: Docs or formatting change | Fan-out: 0
+-------------------------------------------------------------------------------------</code></pre>
+<p>Clicking any <strong>Proof Badge</strong> opens the exact linked test file (<code>api-gateway/tests/test_checkout_route.py:1</code>), verifier exit code, or firewall receipt. Clicking <strong>Approve</strong>, <strong>Edit</strong>, or <strong>Reject</strong> records the developer&#x27;s decision into the run&#x27;s immutable audit trail.</p>
+<hr>
+<h2>5. Walkthrough C: Enterprise Security &amp; Finance Teams (Zero-Trust Governance &amp; Audits)</h2>
+<p><strong>Goal:</strong> Enforce role-based access, guarantee zero unauthorized writes or money movement, and export tamper-proof cryptographic proof for SOC 2, SOX, or internal audit reviews.</p>
+<h3>Step 1 — Role-Based Access Control (RBAC) &amp; Read-Only Ledger</h3>
+<p>In enterprise deployments (<code>SOVEREIGN_AUTH_MODE=enforced</code>), every API request requires a scoped <code>X-API-Key</code>:</p>
+<ul>
+<li><strong><code>viewer</code></strong> (Executives, Auditors): Can inspect dashboards, swimlanes, the 12-station Atlas, and read-only historical runs from <code>master.db</code> (opened strictly via <code>?mode=ro&amp;immutable=1</code>, preserving <code>PRAGMA journal_mode = delete</code> with <code>0</code> WAL sidecars). Cannot trigger runs or approve hunks.</li>
+<li><strong><code>operator</code></strong> (Developers, Release Engineers): Can launch runs, run What-If simulations, and approve/reject staged hunks.</li>
+<li><strong><code>admin</code></strong> (Security &amp; Compliance Officers): Full audit export privileges and policy management.</li>
+</ul>
+<h3>Step 2 — Proposal-Only Finance Governance (Zero Live Payment Keys)</h3>
+<p>For financial procurement and treasury workflows (<code>harnessresearchsurvey/benchmarks/finance_harness/</code>), the UX enforces a strict <strong>Proposal-Only Boundary</strong>:</p>
+<ul>
+<li>The agent screen displays <strong>only three possible verdicts</strong>: <code>RECOMMEND</code>, <code>ESCALATE</code>, or <code>DENY</code>.</li>
+<li>There is <strong>no &quot;Send Wire&quot; button</strong> inside the agent runtime — the agent holds <strong>zero ERP credentials, zero bank keys, and zero payment mutation paths</strong>.</li>
+<li>Any invalid amount, currency mismatch, tax-jurisdiction mismatch, cross-tenant evidence reference, or segregation-of-duties conflict fails closed as <strong><code>DENY</code></strong> automatically.</li>
+<li>Approval requires a <strong>distinct human reviewer</strong> (<code>review.py</code>) and binds every incident drill, staging canary, and replay digest into a deterministic <strong>G0–G5 SHA-256 Evidence Packet</strong>.</li>
+</ul>
+<h3>Step 3 — One-Click Tamper-Proof SHA-256 Receipt Export</h3>
+<p>When an auditor asks &quot;Prove that the agent followed policy on every step last Tuesday,&quot; the security or finance officer clicks <strong>Export Audit Trail (JSON / CSV)</strong>:</p>
+<ul>
+<li>Every event in the exported ledger carries its own <code>entry_sha256</code> chained to the previous entry&#x27;s <code>prev_sha256</code>.</li>
+<li>Every skipped AI call includes its <code>CallbackOmissionCertificate</code> (<code>graph_hash</code>, <code>predecessor_receipt_sha256</code>, <code>tool_receipt_sha256</code>, <code>certificate_sha256</code>).</li>
+<li>Every latent memory packet includes <code>backbone_sha256</code> (proving the base model stayed frozen), <code>latent_tensor_sha256</code>, and its <code>human_summary_projection</code>.</li>
+<li>Running the built-in chain verifier confirms <strong><code>chain_valid: true</code></strong> in milliseconds — if even one character in any past log or receipt was altered, verification fails loudly.</li>
+</ul>
+<hr>
+<h2>6. End-to-End UX Architecture Map</h2>
+<pre><code>+---------------------------------------------------------------------------------+
+|                         THREE HUMAN ENTRY POINTS                                |
+|  [Executive / Non-Expert]     [Day-to-Day Developer]    [Security &amp; Finance]    |
+|  - 5-Second Plain Brief       - Live Run Studio (SSE)   - RBAC (viewer/op/admin)|
+|  - Exception-Only Feed        - Folded Swimlane         - Proposal-Only Verdicts|
+|  - Interactive ROI Simulator  - Blast-Radius Queue      - SHA-256 Audit Export  |
++----------------------------------------+----------------------------------------+
+                                         |
+                      Global Toggle: [ Plain English | Technical ]
+                                         |
+                                         v
++---------------------------------------------------------------------------------+
+|                     SOVEREIGN AGENT OS RUNTIME &amp; RECEIPTS                       |
+|  - CausalStorylineCompiler (2.45x compression, 10.87x SNR, 0 jargon)            |
+|  - CodeGraphEngine + Blast-Radius Ranker (100% Top-3 recall, 100% badges)       |
+|  - ActionFirewall (12/12 AgentSec-Bench blocked, fail-closed)                   |
+|  - CertifiedCallbackSubstitution (CALLBACK_OMITTED SHA-256 chain)               |
+|  - Read-Only master.db (?mode=ro&amp;immutable=1, journal_mode=delete)              |
++---------------------------------------------------------------------------------+</code></pre>
+<hr>
+<h2>7. Honest UX Boundaries</h2>
+<ol>
+<li><strong>Simulated vs. Live User Timing:</strong> The verified metrics in Section 1 (<code>2.45x</code> compression, <code>100%</code> Top-3 recall, <code>10.87x</code> SNR gain, <code>10.67</code> avg sentence words, <code>0</code> jargon violations) come from deterministic evaluation across 6 multi-repo security/payment scenarios (<code>topics/safe-hpo/results/sensemaking_benchmark.json</code>). Controlled timing studies with external engineering teams are a planned post-launch validation step.</li>
+<li><strong>Expandable Folding Guarantee:</strong> Folding routine green events never deletes data. Any folded group in the Decision Swimlane expands in one click to reveal the raw underlying tool calls and timestamps.</li>
+<li><strong>Human Sign-Off Remains Mandatory for High-Risk Actions:</strong> In both coding (CRITICAL/HIGH blast-radius hunks) and finance (proposal-only procurement), Sovereign Agent OS is designed to make human oversight <strong>faster and sharper</strong>, never to bypass human accountability.</li>
+</ol></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit e72b31e on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

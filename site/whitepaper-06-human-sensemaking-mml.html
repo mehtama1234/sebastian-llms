@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>Why do humans miss the one dangerous code change buried in an AI run? — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html" class="active">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="index.html#benchmarks">Benchmarks (9)</a><a href="index.html#harness">Harness Briefs</a><a href="index.html#labs">Labs</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">MML Plain-Language Packet · <code>topics/safe-hpo/docs/mml-packets/06-human-sensemaking-mml.md</code></p>
+          <h1>Why do humans miss the one dangerous code change buried in an AI run?</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#whitepapers">All Whitepapers &amp; MML Packets</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><figure class="s2s-plate"><table class="s2s-titleblock" aria-label="Why do humans miss the one dangerous code change buried in an AI run? plate"><tr><th>DWG</th><td>SLLM-WP07-2.5D</td><th>SUBJECT</th><td>Why do humans miss the one dangerous code change</td></tr></table><svg class="iso-plate-svg" viewBox="-82 -124 236 218" role="img" aria-label="2.5D three-tier verification stack"><g class="iso iso-sand"><title>Base: Frozen Model / Source Record</title><polygon class="iso-l" points="-57.2,27.0 32.9,79.0 32.9,60.0 -57.2,8.0"/><polygon class="iso-r" points="90.1,46.0 32.9,79.0 32.9,60.0 90.1,27.0"/><polygon class="iso-t" points="0.0,-25.0 90.1,27.0 32.9,60.0 -57.2,8.0"/></g><g class="iso iso-warm"><title>Middle: Deterministic Verifier &amp; Benchmark</title><polygon class="iso-l" points="-57.2,-13.0 32.9,39.0 32.9,20.0 -57.2,-32.0"/><polygon class="iso-r" points="90.1,6.0 32.9,39.0 32.9,20.0 90.1,-13.0"/><polygon class="iso-t" points="0.0,-65.0 90.1,-13.0 32.9,20.0 -57.2,-32.0"/></g><g class="iso iso-focus"><title>Top: Plain-English Findings &amp; Decisions</title><polygon class="iso-l" points="-57.2,-53.0 32.9,-1.0 32.9,-20.0 -57.2,-72.0"/><polygon class="iso-r" points="90.1,-34.0 32.9,-1.0 32.9,-20.0 90.1,-53.0"/><polygon class="iso-t" points="0.0,-105.0 90.1,-53.0 32.9,-20.0 -57.2,-72.0"/></g></svg><figcaption class="s2s-caption">FIG. — MML Plain-Language Packet from topics/safe-hpo/docs/mml-packets/06-human-sensemaking-mml.md: pinned evidence (cream) → 5-Rung Why-Ladder &amp; MML gate (latte) → plain-English whitepaper (rust).</figcaption></figure><article class="wp-chapter"><div class="caveat-box"><strong>Status:</strong> <code>draft_awaiting_meaning_review</code> · <code>claims_allowed: false</code> · <strong>Everyday words:</strong> noise, risk, ripple, brief, receipt</div>
+<h2>Layer 1 — Everyday Puzzle &amp; Plain Answer</h2>
+<p><strong>Puzzle:</strong> When an AI edits ten files and prints hundreds of log lines, why do reviewers approve bad changes without noticing the real risk?</p>
+<p>Raw logs and alphabetical file lists bury the riskiest edit under routine noise. Folding routine steps away and ranking edits by ripple risk puts the top dangers first in plain words. That helps reviewers catch real bugs only when every ranked edit links back to real test and safety proof.</p>
+<h2>5-Rung Why-Ladder (Fundamental Limit: <code>information</code>)</h2>
+<ol>
+<li><strong>What changed:</strong> Compile raw agent traces into a folded decision storyline, rank code hunks by cross-repo ripple risk and sensitive surfaces, and write a plain-English five-second brief backed by clickable proof badges.</li>
+<li><strong>Why it helps:</strong> Folding routine green steps and sorting by risk instead of file name removes distraction and brings the exact high-impact lines to the top of the screen.</li>
+<li><strong>Why that matters:</strong> Human attention is finite; when critical anomalies make up less than ten percent of a log, reviewers suffer alert fatigue and miss real defects.</li>
+<li><strong>Simple picture:</strong> An emergency room nurse triages patients by danger level instead of alphabetical last name, so a heart attack is seen before a scraped knee.</li>
+<li><strong>What would disprove it:</strong> If reviewers using alphabetical file lists or raw logs achieve the same top-3 high-risk recall and signal-to-noise ratio as the risk-ranked brief, then sense-making compilation adds no value.</li>
+</ol>
+<h2>Layer 2 — Familiar Example, Break Point &amp; Transfer Check</h2>
+<ul>
+<li><strong>Familiar situation:</strong> A car dashboard hides thousands of normal engine sensor readings and lights up one clear red warning icon only when oil pressure drops.</li>
+<li><strong>Where the analogy breaks:</strong> A car warning light hides the underlying sensor trace from the driver; in software review, the human must still be able to click any folded group or proof badge to inspect the exact underlying code and receipt.</li>
+<li><strong>Boundary / counterexample:</strong> Risk ranking relies on accurate code-graph dependencies and surface rules; if a sensitive file has an unusual name and no graph links, its risk score could be underestimated unless human reviewers also check unmapped files.</li>
+<li><strong>Transfer puzzle:</strong> A hospital IT team reviews 40 nightly database changes sorted alphabetically by table name, so a risky change to <code>zzz_patient_dosage</code> sits at the bottom after 35 harmless <code>aaa_audit_label</code> edits. <em>Why will reviewers miss the dosage bug, and how should the review queue be ordered instead?</em></li>
+<li><em>Strong answer:</em> Explains that alphabetical ordering buries high-risk tables behind harmless noise, and orders the queue by sensitive surface (patient dosage) plus downstream ripple count with linked verification badges.</li>
+<li><em>Common misconception:</em> Assumes reviewers read every line of a 40-table diff with equal attention from top to bottom.</li>
+</ul>
+<h2>Layer 3 — Technical Names &amp; Provenance</h2>
+<ul>
+<li><strong>Technical names:</strong> <strong>Causal Storyline Compiler</strong> (engine that folds routine log noise into a clean decision swimlane), <strong>Blast-Radius Ranking</strong> (sorting edits by how many callers, repos, and sensitive surfaces they affect), <strong>Anomaly Signal-to-Noise Ratio (SNR)</strong> (share of visible events that represent real risks or decisions rather than routine noise), <strong>Hunk Evidence Coverage</strong> (percentage of code edits carrying linked test and safety proof badges), <strong>Readability Guard</strong> (automated check enforcing short sentences and zero unanchored jargon in briefs)</li>
+<li><strong>Source:</strong> <code>topics/safe-hpo/results/sensemaking_benchmark.json</code> (SHA-256: <code>2c8fd31650a9b8f4…</code>)</li>
+<li><strong>What proof does not establish:</strong> Measured across 6 multi-repo security/payment scenarios (seed=42 and refutation seed=137), achieving 2.45x trace compression, 100% Top-3 high-risk recall (vs 0% raw/alphabetical), 10.87x SNR gain, 10.67 avg sentence words, and 0 jargon violations; does not replace live user-study timing trials.</li>
+</ul></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit e72b31e on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

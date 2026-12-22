@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>DeepSeek V4 — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="index.html#benchmarks">Benchmarks (9)</a><a href="index.html#harness">Harness Briefs</a><a href="index.html#labs" class="active">Labs</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">Engineering Lab &amp; Deep Note · <code>topics/architecture-advances-2026/docs/deepseek-v4.md</code></p>
+          <h1>DeepSeek V4</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#labs">All Labs &amp; Notes</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><figure class="s2s-plate"><table class="s2s-titleblock" aria-label="DeepSeek V4 plate"><tr><th>DWG</th><td>SLLM-LB12-2.5D</td><th>SUBJECT</th><td>DeepSeek V4</td></tr></table><svg class="iso-plate-svg" viewBox="-82 -124 236 218" role="img" aria-label="2.5D three-tier verification stack"><g class="iso iso-focus"><title>Base: Frozen Model / Source Record</title><polygon class="iso-l" points="-57.2,27.0 32.9,79.0 32.9,60.0 -57.2,8.0"/><polygon class="iso-r" points="90.1,46.0 32.9,79.0 32.9,60.0 90.1,27.0"/><polygon class="iso-t" points="0.0,-25.0 90.1,27.0 32.9,60.0 -57.2,8.0"/></g><g class="iso iso-warm"><title>Middle: Deterministic Verifier &amp; Benchmark</title><polygon class="iso-l" points="-57.2,-13.0 32.9,39.0 32.9,20.0 -57.2,-32.0"/><polygon class="iso-r" points="90.1,6.0 32.9,39.0 32.9,20.0 90.1,-13.0"/><polygon class="iso-t" points="0.0,-65.0 90.1,-13.0 32.9,20.0 -57.2,-32.0"/></g><g class="iso iso-warm"><title>Top: Plain-English Findings &amp; Decisions</title><polygon class="iso-l" points="-57.2,-53.0 32.9,-1.0 32.9,-20.0 -57.2,-72.0"/><polygon class="iso-r" points="90.1,-34.0 32.9,-1.0 32.9,-20.0 90.1,-53.0"/><polygon class="iso-t" points="0.0,-105.0 90.1,-53.0 32.9,-20.0 -57.2,-72.0"/></g></svg><figcaption class="s2s-caption">FIG. — Engineering Lab &amp; Deep Note for topics/architecture-advances-2026/docs/deepseek-v4.md (Base: reproducible code &amp; tests · Middle: deterministic harness · Top: findings).</figcaption></figure><article class="wp-chapter"><h2>What the paper says</h2>
+<p>The two highlighted DeepSeek V4 ideas are:</p>
+<ol>
+<li><code>mHC</code> for the residual pathway</li>
+<li><code>CSA/HCA</code> for long-context attention compression</li>
+</ol>
+<p>The paper explicitly treats these as separate changes:</p>
+<ul>
+<li><code>mHC</code> changes how information moves through residual streams</li>
+<li><code>CSA/HCA</code> changes how long-context attention is stored and accessed</li>
+</ul>
+<h2>mHC</h2>
+<p>Regular transformers have one residual stream.</p>
+<p>Hyper-connections widen that into multiple interacting residual streams.</p>
+<p>mHC keeps that idea but constrains the mixing so it behaves more stably.</p>
+<p>The paper&#x27;s interpretation:</p>
+<ul>
+<li>HC gives richer residual mixing</li>
+<li>mHC adds constraints so it scales more safely in larger/deeper models</li>
+</ul>
+<h2>CSA/HCA</h2>
+<p>The paper describes this as a more aggressive long-context design than MLA.</p>
+<p>High-level structure:</p>
+<ul>
+<li>sparse selection over compressed history blocks (<code>CSA</code>)</li>
+<li>dense attention over more heavily compressed blocks (<code>HCA</code>)</li>
+<li>uncompressed recent tokens through a sliding-window branch</li>
+</ul>
+<p>This is a hybrid historical-memory design rather than one uniform attention rule.</p>
+<h2>Implementation position</h2>
+<p>Do not attempt full DeepSeek V4 reproduction as the first pass.</p>
+<p>Break it into two separate workstreams:</p>
+<ol>
+<li><code>mHC prototype</code></li>
+</ol>
+<ul>
+<li>widened residual streams</li>
+<li>constrained mixing matrices</li>
+<li>compare against normal residual stream</li>
+</ul>
+<ol>
+<li><code>history-compression prototype</code></li>
+</ol>
+<ul>
+<li>recent uncompressed window</li>
+<li>compressed old-history memory</li>
+<li>sparse retrieval over old blocks</li>
+</ul>
+<h2>Why this decomposition matters</h2>
+<p>If we implement mHC and CSA/HCA together from day one, we will not know which part helps or hurts.</p>
+<h2>Questions to answer</h2>
+<ul>
+<li>Does multi-stream residual mixing help small models, or only larger ones?</li>
+<li>Can a simple compressed-history memory recover enough long-context retrieval quality?</li>
+<li>Where is the quality cliff as compression increases?</li>
+<li>Is the added systems complexity justified for our use cases?</li>
+</ul></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit e72b31e on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

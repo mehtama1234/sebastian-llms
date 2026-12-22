@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>Building a Coding Agent From Scratch Course Summary — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="index.html#benchmarks">Benchmarks (9)</a><a href="index.html#harness">Harness Briefs</a><a href="index.html#labs" class="active">Labs</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">Engineering Lab &amp; Deep Note · <code>topics/coding-agents/notes/building-a-coding-agent-from-scratch-course-summary.md</code></p>
+          <h1>Building a Coding Agent From Scratch Course Summary</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#labs">All Labs &amp; Notes</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><figure class="s2s-plate"><table class="s2s-titleblock" aria-label="Building a Coding Agent From Scratch Course Summary plate"><tr><th>DWG</th><td>SLLM-LB16-2.5D</td><th>SUBJECT</th><td>Building a Coding Agent From Scratch Course Summ</td></tr></table><svg class="iso-plate-svg" viewBox="-82 -124 236 218" role="img" aria-label="2.5D three-tier verification stack"><g class="iso iso-focus"><title>Base: Frozen Model / Source Record</title><polygon class="iso-l" points="-57.2,27.0 32.9,79.0 32.9,60.0 -57.2,8.0"/><polygon class="iso-r" points="90.1,46.0 32.9,79.0 32.9,60.0 90.1,27.0"/><polygon class="iso-t" points="0.0,-25.0 90.1,27.0 32.9,60.0 -57.2,8.0"/></g><g class="iso iso-warm"><title>Middle: Deterministic Verifier &amp; Benchmark</title><polygon class="iso-l" points="-57.2,-13.0 32.9,39.0 32.9,20.0 -57.2,-32.0"/><polygon class="iso-r" points="90.1,6.0 32.9,39.0 32.9,20.0 90.1,-13.0"/><polygon class="iso-t" points="0.0,-65.0 90.1,-13.0 32.9,20.0 -57.2,-32.0"/></g><g class="iso iso-warm"><title>Top: Plain-English Findings &amp; Decisions</title><polygon class="iso-l" points="-57.2,-53.0 32.9,-1.0 32.9,-20.0 -57.2,-72.0"/><polygon class="iso-r" points="90.1,-34.0 32.9,-1.0 32.9,-20.0 90.1,-53.0"/><polygon class="iso-t" points="0.0,-105.0 90.1,-53.0 32.9,-20.0 -57.2,-72.0"/></g></svg><figcaption class="s2s-caption">FIG. — Engineering Lab &amp; Deep Note for topics/coding-agents/notes/building-a-coding-agent-from-scratch-course-summary.md (Base: reproducible code &amp; tests · Middle: deterministic harness · Top: findings).</figcaption></figure><article class="wp-chapter"><p>Source repo: <code>https://github.com/decodingai-magazine/building-a-coding-agent-from-scratch-course</code></p>
+<p>Reviewed branch: <code>main</code></p>
+<p>Reviewed <code>HEAD</code>: <code>adf83be4200380e0771a7b8621b38b31e5e5e492</code></p>
+<p>Review date: August 9, 2026</p>
+<h2>What This Repo Is Saying</h2>
+<p>The repo makes a very direct claim: the agent itself is small, and the harness around it is where most of the value lives.</p>
+<p>That is closely aligned with <code>CodingAgents.pdf</code>.</p>
+<p>The implementation splits into two layers:</p>
+<ul>
+<li>a small model-driven loop</li>
+<li>a much larger harness containing tools, permissions, memory, runtime, sandboxing, skills, evals, and subagents</li>
+</ul>
+<h2>Why This Matters For Our Folder</h2>
+<p>This gives us the practical counterpart to the PDF theory.</p>
+<ul>
+<li><code>CodingAgents.pdf</code> gives us the conceptual architecture</li>
+<li>this course repo gives us an implementation reference</li>
+</ul>
+<p>Together, they form a better starting base for launching our own coding-agent projects.</p>
+<h2>Practical Implementation Shape</h2>
+<p>The codebase is organized in a clean way around major harness concerns:</p>
+<ul>
+<li><code>src/decode/agent/</code>: loop and core dependencies</li>
+<li><code>src/decode/tools/</code>: file, bash, web, orchestration, approval, tasks, LSP, skills</li>
+<li><code>src/decode/permissions/</code>: permission modes and rules</li>
+<li><code>src/decode/context/</code>: transcript/session compaction</li>
+<li><code>src/decode/memory/</code>: working memory support</li>
+<li><code>src/decode/runtime/</code>: durable and replayable execution path</li>
+<li><code>src/decode/sandbox/</code>: execution isolation</li>
+<li><code>src/decode/skills/</code>: progressive-disclosure instructions</li>
+<li><code>src/decode/agents/</code>: agent catalog and persona selection</li>
+<li><code>src/decode/services/lsp/</code>: editor-style code intelligence</li>
+<li><code>evals/</code>: benchmark and regression system</li>
+</ul>
+<h2>What It Is Proposing</h2>
+<p>This repo does propose a real implementation, not just ideas.</p>
+<p>The implementation path is staged in milestones:</p>
+<ol>
+<li>a vanilla coding agent loop</li>
+<li>a permission system plus agent catalog</li>
+<li>a skills system for progressive disclosure</li>
+<li>later additions such as compaction, runtime durability, sandboxing, evals, and subagents</li>
+</ol>
+<p>The ADRs make those milestone decisions explicit, which is useful because we can follow their reasoning instead of guessing why the structure exists.</p>
+<h2>Best Takeaways</h2>
+<ul>
+<li>Keep the core loop small.</li>
+<li>Treat permissions as architecture, not as a bolt-on.</li>
+<li>Separate agent personas from tool definitions.</li>
+<li>Use skills to avoid bloating the always-on prompt.</li>
+<li>Treat context compaction and memory as core runtime features.</li>
+<li>Build evals into the harness instead of adding them at the end.</li>
+</ul>
+<h2>Differences From The PDF</h2>
+<p><code>CodingAgents.pdf</code> is mostly architecture explanation.</p>
+<p>This repo is an opinionated implementation of that architecture using:</p>
+<ul>
+<li>Python</li>
+<li>Pydantic AI</li>
+<li>a TUI</li>
+<li>explicit permission modes</li>
+<li>sandbox backends</li>
+<li>a benchmark and regression harness</li>
+</ul>
+<p>So the repo is narrower than the PDF, but much more actionable.</p>
+<h2>How We Should Use It</h2>
+<p>We should treat this repo as a reference implementation, not as something to copy blindly.</p>
+<p>The most reusable ideas are:</p>
+<ul>
+<li>folder/module boundaries</li>
+<li>milestone sequencing</li>
+<li>ADR-style decision records</li>
+<li>eval-first thinking</li>
+<li>keeping the harness modular</li>
+</ul>
+<h2>Recommended Follow-On Work</h2>
+<ol>
+<li>Use this repo to create our own implementation roadmap.</li>
+<li>Map its modules back to the six components from <code>CodingAgents.pdf</code>.</li>
+<li>Decide which parts are minimum viable for our own v1.</li>
+<li>Keep sandboxing, runtime durability, and evals as later phases unless we need them immediately.</li>
+</ol></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit e72b31e on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

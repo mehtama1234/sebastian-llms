@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>Harness Design Implementation Roadmap — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="index.html#benchmarks">Benchmarks (9)</a><a href="index.html#harness" class="active">Harness Briefs</a><a href="index.html#labs">Labs</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">Harness Design · Roadmap & Execution Spec · <code>topics/harness-design/implementation-roadmap.md</code></p>
+          <h1>Harness Design Implementation Roadmap</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#harness">All Harness Briefs</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><figure class="s2s-plate"><table class="s2s-titleblock" aria-label="Harness Design Implementation Roadmap plate"><tr><th>DWG</th><td>SLLM-HD12-2.5D</td><th>SUBJECT</th><td>Harness Design Implementation Roadmap</td></tr></table><svg class="iso-plate-svg" viewBox="-82 -124 236 218" role="img" aria-label="2.5D three-tier verification stack"><g class="iso iso-sand"><title>Base: Frozen Model / Source Record</title><polygon class="iso-l" points="-57.2,27.0 32.9,79.0 32.9,60.0 -57.2,8.0"/><polygon class="iso-r" points="90.1,46.0 32.9,79.0 32.9,60.0 90.1,27.0"/><polygon class="iso-t" points="0.0,-25.0 90.1,27.0 32.9,60.0 -57.2,8.0"/></g><g class="iso iso-warm"><title>Middle: Deterministic Verifier &amp; Benchmark</title><polygon class="iso-l" points="-57.2,-13.0 32.9,39.0 32.9,20.0 -57.2,-32.0"/><polygon class="iso-r" points="90.1,6.0 32.9,39.0 32.9,20.0 90.1,-13.0"/><polygon class="iso-t" points="0.0,-65.0 90.1,-13.0 32.9,20.0 -57.2,-32.0"/></g><g class="iso iso-focus"><title>Top: Plain-English Findings &amp; Decisions</title><polygon class="iso-l" points="-57.2,-53.0 32.9,-1.0 32.9,-20.0 -57.2,-72.0"/><polygon class="iso-r" points="90.1,-34.0 32.9,-1.0 32.9,-20.0 90.1,-53.0"/><polygon class="iso-t" points="0.0,-105.0 90.1,-53.0 32.9,-20.0 -57.2,-72.0"/></g></svg><figcaption class="s2s-caption">FIG. — Roadmap &amp; Execution Spec from topics/harness-design/implementation-roadmap.md: source paper (cream) → 5-Rung Why-Ladder &amp; harness gate (latte) → plain-English synthesis (rust).</figcaption></figure><article class="wp-chapter"><p>This file turns the research in <code>harness-design/</code> into a concrete build plan for a git-tracked coding-agent project.</p>
+<p>Primary inputs:</p>
+<ul>
+<li><code>harness-design/AgrenHarnessEngineering.pdf</code></li>
+<li><code>harness-design/HarnessDesign.pdf</code></li>
+<li><code>harness-design/LilyBlog.pdf</code></li>
+</ul>
+<p>Related repo context:</p>
+<ul>
+<li><code>projects/coding-agent-from-scratch-implementation-map.md</code></li>
+<li><code>projects/coding-agent-harness-checklist.md</code></li>
+<li><code>projects/coding-agent-git-launch-plan.md</code></li>
+<li><code>projects/coding-agent-v1/</code></li>
+</ul>
+<h2>One-Sentence Goal</h2>
+<p>Build a coding-agent harness that can take a small real repository task from request to verified patch, recover across long-running sessions, and measure itself on a repeatable eval suite.</p>
+<h2>What The Harness Docs Are Really Telling Us</h2>
+<p>In simple words:</p>
+<ol>
+<li>The model is not the product; the harness is the product.</li>
+<li>Durable files, plans, logs, and evals matter more than long prompts.</li>
+<li>The agent should be forced to validate its work before claiming success.</li>
+<li>Long-running work needs resumption, compaction, and explicit handoff artifacts.</li>
+<li>Repeated failures should become harness rules, hooks, or eval scenarios.</li>
+</ol>
+<h2>End-To-End Project Target</h2>
+<p>The right meaty target is not &quot;chat with code&quot; and not &quot;one nice demo&quot;.</p>
+<p>The target is:</p>
+<p><code>coding-agent-harness-v0</code> that can:</p>
+<ul>
+<li>inspect a repo</li>
+<li>classify a task</li>
+<li>write a plan</li>
+<li>choose safe tools</li>
+<li>make a bounded code change</li>
+<li>run the right validation command</li>
+<li>save artifacts and reasoning</li>
+<li>resume after interruption</li>
+<li>score itself on benchmark tasks</li>
+</ul>
+<p>That target is large enough to teach the real system shape, but still small enough to build in stages.</p>
+<h2>What This Project Should Teach</h2>
+<p>If we build this properly, it teaches:</p>
+<ul>
+<li>how agent loops actually work in practice</li>
+<li>why filesystem state beats keeping everything in prompt context</li>
+<li>how permissions and hooks turn guidance into enforcement</li>
+<li>how evals change agent work from demoing to engineering</li>
+<li>how long-running agents need session state, handoffs, and recovery</li>
+<li>how to evolve a harness based on real failure evidence</li>
+</ul>
+<h2>Recommended Repo Structure</h2>
+<p>Use one visible implementation lane instead of scattering ideas:</p>
+<pre><code>projects/
+  coding-agent-v1/
+    src/coding_agent_v1/
+      agent_loop.py
+      planner.py
+      tools.py
+      permissions.py
+      memory.py
+      session_store.py
+      validation.py
+      eval_harness.py
+      artifacts.py
+    tests/
+    evals/
+    artifacts/
+    README.md
+
+harness-design/
+  AgrenHarnessEngineering.pdf
+  HarnessDesign.pdf
+  LilyBlog.pdf
+  implementation-roadmap.md
+
+projects/
+  coding-agent-current-status.md
+  coding-agent-from-scratch-implementation-map.md
+  coding-agent-git-launch-plan.md</code></pre>
+<p>Notes:</p>
+<ul>
+<li>Keep the main code in one implementation folder.</li>
+<li>Keep eval cases and artifacts close to the harness, not buried elsewhere.</li>
+<li>Keep research docs separate from the executable system.</li>
+</ul>
+<h2>Build Phases</h2>
+<h2>Phase 0: Lock The System Contract</h2>
+<p>Before adding features, define what the harness owns.</p>
+<p>Deliverables:</p>
+<ul>
+<li>task types: <code>fix</code>, <code>feature</code>, <code>rename</code>, <code>diagnose</code>, <code>resume</code></li>
+<li>planner output schema</li>
+<li>artifact directory layout</li>
+<li>validation command selection rules</li>
+<li>success and failure result schema</li>
+</ul>
+<p>Why this matters:</p>
+<ul>
+<li>Without a system contract, the harness becomes a pile of heuristics.</li>
+</ul>
+<h2>Phase 1: Minimum Working Loop</h2>
+<p>Build the smallest loop that feels like a real coding agent.</p>
+<p>Required behaviors:</p>
+<ul>
+<li>read repo context</li>
+<li>inspect relevant files</li>
+<li>classify task type</li>
+<li>generate a short plan</li>
+<li>choose one bounded action</li>
+<li>execute the action</li>
+<li>run validation</li>
+<li>report pass or failure</li>
+</ul>
+<p>Implementation surfaces:</p>
+<ul>
+<li><code>agent_loop.py</code></li>
+<li><code>planner.py</code></li>
+<li><code>tools.py</code></li>
+<li><code>validation.py</code></li>
+</ul>
+<p>Success bar:</p>
+<ul>
+<li>can complete simple single-file and small multi-file tasks with a saved plan and explicit validation result</li>
+</ul>
+<h2>Phase 2: Safety And Enforcement</h2>
+<p>Move from &quot;suggested behavior&quot; to &quot;enforced behavior&quot;.</p>
+<p>Required behaviors:</p>
+<ul>
+<li>reject destructive commands</li>
+<li>bound command duration and output size</li>
+<li>restrict writes to workspace scope</li>
+<li>require validation before final success</li>
+<li>save tool events and failure reasons</li>
+</ul>
+<p>Implementation surfaces:</p>
+<ul>
+<li><code>permissions.py</code></li>
+<li><code>tools.py</code></li>
+<li><code>artifacts.py</code></li>
+</ul>
+<p>Success bar:</p>
+<ul>
+<li>invalid or risky actions fail safely and loudly</li>
+</ul>
+<h2>Phase 3: Durable Memory And Resumption</h2>
+<p>This is where the harness starts to feel real instead of toy.</p>
+<p>Required behaviors:</p>
+<ul>
+<li>save plan, action history, validation results, and outcome summary</li>
+<li>support interrupted runs</li>
+<li>reload session state</li>
+<li>continue from prior plan and artifacts</li>
+</ul>
+<p>Implementation surfaces:</p>
+<ul>
+<li><code>memory.py</code></li>
+<li><code>session_store.py</code></li>
+<li><code>artifacts.py</code></li>
+</ul>
+<p>Success bar:</p>
+<ul>
+<li>interrupted work can resume without redoing the entire diagnosis</li>
+</ul>
+<h2>Phase 4: Eval Harness</h2>
+<p>This is the phase that makes the project reviewable.</p>
+<p>Required behaviors:</p>
+<ul>
+<li>fixed benchmark task definitions</li>
+<li>repeatable repo setup per task</li>
+<li>pass/fail scoring</li>
+<li>saved run artifacts</li>
+<li>regression comparison against previous baseline</li>
+</ul>
+<p>Implementation surfaces:</p>
+<ul>
+<li><code>eval_harness.py</code></li>
+<li><code>evals/</code></li>
+<li>test coverage for eval flows</li>
+</ul>
+<p>Success bar:</p>
+<ul>
+<li>we can run a suite and show what improved, what regressed, and why</li>
+</ul>
+<h2>Phase 5: Long-Running Workflow Support</h2>
+<p>This phase implements the strongest lesson from the harness-design papers.</p>
+<p>Required behaviors:</p>
+<ul>
+<li>context compaction or summary artifacts</li>
+<li>explicit handoff file for continuation</li>
+<li>fresh-session continuation</li>
+<li>retained evidence without replaying full logs</li>
+</ul>
+<p>Implementation surfaces:</p>
+<ul>
+<li><code>memory.py</code></li>
+<li><code>session_store.py</code></li>
+<li><code>agent_loop.py</code></li>
+</ul>
+<p>Success bar:</p>
+<ul>
+<li>the harness can span more than one working session cleanly</li>
+</ul>
+<h2>Phase 6: Delegation And Parallelism</h2>
+<p>Only do this after the single-agent loop is stable.</p>
+<p>Required behaviors:</p>
+<ul>
+<li>bounded subagent tasks</li>
+<li>isolated output artifacts</li>
+<li>clear parent-child merge rules</li>
+<li>no overlapping writes without coordination</li>
+</ul>
+<p>Implementation surfaces:</p>
+<ul>
+<li>subagent orchestration modules</li>
+<li>artifact merge logic</li>
+<li>delegation tests</li>
+</ul>
+<p>Success bar:</p>
+<ul>
+<li>parallelism reduces time or improves search, instead of creating chaos</li>
+</ul>
+<h2>First Git-Trackable Milestone</h2>
+<p>The first strong repo milestone should be:</p>
+<p><code>coding-agent-harness-v0</code></p>
+<p>It should prove:</p>
+<ul>
+<li>the harness can complete real small tasks</li>
+<li>every run writes artifacts</li>
+<li>validation is mandatory</li>
+<li>the task loop is testable</li>
+<li>the eval suite is repeatable</li>
+</ul>
+<p>This is better than jumping straight to subagents or autonomous long-horizon work.</p>
+<h2>Definition Of Done For V0</h2>
+<p>V0 is done when all of these are true:</p>
+<ul>
+<li>task classification exists and is tested</li>
+<li>planner writes a structured plan with reasons</li>
+<li>code-edit and shell tools are bounded</li>
+<li>validation command selection is deterministic enough to test</li>
+<li>run artifacts include plan, actions, validation, and summary</li>
+<li>resume flow exists for interrupted tasks</li>
+<li>eval suite covers at least 5 meaningful task scenarios</li>
+<li>regression comparison exists for eval runs</li>
+</ul>
+<h2>First 10 Issues To Open</h2>
+<p>These should become actual git issues or tracked tasks.</p>
+<ol>
+<li>Define the task model and planner output schema.</li>
+<li>Implement repo inspection and workspace summary generation.</li>
+<li>Build a bounded shell tool wrapper with output clipping and time limits.</li>
+<li>Implement file-edit actions with artifact logging.</li>
+<li>Add validation command selection for <code>fix</code>, <code>rename</code>, and <code>feature</code> flows.</li>
+<li>Add permission rules for destructive command blocking and workspace path checks.</li>
+<li>Implement session artifact storage for plans, tool calls, validation, and outcome summaries.</li>
+<li>Add interrupted-run resumption from saved session state.</li>
+<li>Build the first eval pack with at least 5 scenarios and saved artifact output.</li>
+<li>Add regression comparison so new harness changes are judged against a baseline.</li>
+</ol>
+<h2>Starter Eval Portfolio</h2>
+<p>The first eval pack should include a small but varied set of tasks:</p>
+<ol>
+<li>Single-file bug fix with one obvious failing test.</li>
+<li>Cross-file rename where the target test does not mention the old symbol directly.</li>
+<li>Small feature addition with one new behavior and one regression check.</li>
+<li>Diagnose-only task where the harness should inspect and explain without editing.</li>
+<li>Resume task where the first run is interrupted and the second run finishes from artifacts.</li>
+</ol>
+<p>Why these five:</p>
+<ul>
+<li>they test planning</li>
+<li>they test validation choice</li>
+<li>they test artifact quality</li>
+<li>they test recovery</li>
+<li>they cover more than one happy path</li>
+</ul>
+<h2>What Not To Build First</h2>
+<p>Avoid spending early cycles on:</p>
+<ul>
+<li>fancy prompt experiments without evals</li>
+<li>many-agent orchestration before single-agent stability</li>
+<li>benchmark chasing without artifact review</li>
+<li>custom memory abstractions before plain file-based state works</li>
+<li>broad tool catalogs before a small reliable tool set is stable</li>
+</ul>
+<h2>Review Standard For Future Harness Changes</h2>
+<p>Every harness change should answer four questions:</p>
+<ol>
+<li>What repeated failure or missing capability does this address?</li>
+<li>Which harness component is being changed?</li>
+<li>How will we test that the change helped?</li>
+<li>What regression risk does it introduce?</li>
+</ol>
+<p>If a change cannot answer those questions, it is probably not a good next step.</p>
+<h2>Best Big-Picture Sequence</h2>
+<p>The cleanest story for this repo is:</p>
+<ol>
+<li>harness research review</li>
+<li>implementation map</li>
+<li>working single-agent loop</li>
+<li>enforced validation and safety</li>
+<li>durable artifacts and resume</li>
+<li>eval discipline</li>
+<li>long-running support</li>
+<li>subagents only after the core loop is reliable</li>
+</ol>
+<h2>Bottom Line</h2>
+<p>The main lesson from the harness-design material is not &quot;use a smarter model.&quot;</p>
+<p>It is:</p>
+<p>build a system where the agent can plan, act, validate, remember, recover, and be measured.</p>
+<p>That is the implementation standard this repo should aim for.</p></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit e72b31e on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

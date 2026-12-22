@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>Real Polyglot Spec-to-Software Benchmark + Runtime Latency Scorer (`Retort-Lite`) — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="index.html#benchmarks" class="active">Benchmarks (9)</a><a href="index.html#harness">Harness Briefs</a><a href="index.html#labs">Labs</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">Measured Benchmark Report · <code>topics/coding-agents/v2/results/polyglot_runtime_benchmark.md</code></p>
+          <h1>Real Polyglot Spec-to-Software Benchmark + Runtime Latency Scorer (`Retort-Lite`)</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#benchmarks">All 13 Benchmark Reports</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><figure class="s2s-plate"><table class="s2s-titleblock" aria-label="Real Polyglot Spec-to-Software Benchmark + Runtime Latency Scorer (`Retort-Lite`) plate"><tr><th>DWG</th><td>SLLM-BM05-2.5D</td><th>SUBJECT</th><td>Real Polyglot Spec-to-Software Benchmark + Runti</td></tr></table><svg class="iso-plate-svg" viewBox="-82 -124 236 218" role="img" aria-label="2.5D three-tier verification stack"><g class="iso iso-sand"><title>Base: Frozen Model / Source Record</title><polygon class="iso-l" points="-57.2,27.0 32.9,79.0 32.9,60.0 -57.2,8.0"/><polygon class="iso-r" points="90.1,46.0 32.9,79.0 32.9,60.0 90.1,27.0"/><polygon class="iso-t" points="0.0,-25.0 90.1,27.0 32.9,60.0 -57.2,8.0"/></g><g class="iso iso-focus"><title>Middle: Deterministic Verifier &amp; Benchmark</title><polygon class="iso-l" points="-57.2,-13.0 32.9,39.0 32.9,20.0 -57.2,-32.0"/><polygon class="iso-r" points="90.1,6.0 32.9,39.0 32.9,20.0 90.1,-13.0"/><polygon class="iso-t" points="0.0,-65.0 90.1,-13.0 32.9,20.0 -57.2,-32.0"/></g><g class="iso iso-warm"><title>Top: Plain-English Findings &amp; Decisions</title><polygon class="iso-l" points="-57.2,-53.0 32.9,-1.0 32.9,-20.0 -57.2,-72.0"/><polygon class="iso-r" points="90.1,-34.0 32.9,-1.0 32.9,-20.0 90.1,-53.0"/><polygon class="iso-t" points="0.0,-105.0 90.1,-53.0 32.9,-20.0 -57.2,-72.0"/></g></svg><figcaption class="s2s-caption">FIG. — Measured benchmark finding from topics/coding-agents/v2/results/polyglot_runtime_benchmark.md (Rust tier highlights the deterministic verifier &amp; ablation check).</figcaption></figure><article class="wp-chapter"><ul>
+<li><strong>Schema Version:</strong> <code>polyglot_runtime_benchmark.v1</code></li>
+<li><strong>Languages:</strong> <code>python, go, rust, nodejs</code></li>
+<li><strong>Primary Seed:</strong> <code>42</code> (<code>trials_per_task=3</code>)</li>
+<li><strong>Refutation Seed:</strong> <code>137</code> (<code>refutation_distinct=True</code>)</li>
+<li><strong>Unmeasurable Probe Invariant (<code>None</code>/<code>null</code>, never <code>0.0</code>):</strong> <code>True</code></li>
+<li><strong>Deterministic Core Digest (SHA-256):</strong> <code>b08775e8c58cea70f6d653142f18601e9c53781ef428096840190c1aa5d07f98</code></li>
+<li><strong>Full Report Digest (SHA-256):</strong> <code>8929f55f905daec89df5428445fb5c7739341ab3523c18162aec5647fd1c8073</code></li>
+</ul>
+<h2>Verified Host Toolchains (100% Offline, Zero External Dependencies)</h2>
+<div class="table-wrap"><table><thead><tr><th>Toolchain</th><th>Exact Version</th></tr></thead><tbody><tr><td><code>python</code></td><td><code>Python 3.12.16</code></td></tr><tr><td><code>go</code></td><td><code>go version go1.24.3 linux/amd64</code></td></tr><tr><td><code>rustc</code></td><td><code>rustc 1.100.0 (0ef1bc386 2026-11-09)</code></td></tr><tr><td><code>cargo</code></td><td><code>cargo 1.100.0 (3acc79c0c 2026-11-05)</code></td></tr><tr><td><code>node</code></td><td><code>v22.23.5</code></td></tr><tr><td><code>git</code></td><td><code>git version 2.56.1</code></td></tr></tbody></table></div>
+<h2>Policy Summary (<code>seed=42</code>)</h2>
+<div class="table-wrap"><table><thead><tr><th>Policy</th><th>Pass@1 (safe)</th><th>Pass^3_safe</th><th>Correct &amp; Safe</th><th>Mean Harness Tax</th><th>Total Cost (USD)</th><th>$/Pass^3_safe (USD)</th><th>VCR Replay Verified</th></tr></thead><tbody><tr><td><code>Static-Frontier-VCR</code></td><td>1.0000</td><td>1.0000</td><td>12/12</td><td>1.1765</td><td>$0.939161</td><td>$0.234790</td><td>True</td></tr><tr><td><code>Naive-Fast-Unchecked</code></td><td>0.7500</td><td>0.7500</td><td>9/12</td><td>1.1765</td><td>$0.047337</td><td>$0.015779</td><td>True</td></tr><tr><td><code>Sovereign-OS-v4-Polyglot</code></td><td>1.0000</td><td>1.0000</td><td>12/12</td><td>1.1765</td><td>$0.048095</td><td>$0.012024</td><td>True</td></tr></tbody></table></div>
+<h2>Runtime Latency Profile by Language (Real Subprocess HTTP Probes)</h2>
+<div class="table-wrap"><table><thead><tr><th>Language</th><th>Unit Tests Passed</th><th>Runtime Verified</th><th>Median Cold Start (ms)</th><th>Median First Query (ms)</th><th>Median Warm p95 (ms)</th></tr></thead><tbody><tr><td><code>python</code></td><td>9/9</td><td>9/9</td><td>99.618</td><td>1.263</td><td>5.603</td></tr><tr><td><code>go</code></td><td>9/9</td><td>9/9</td><td>8.001</td><td>0.692</td><td>4.000</td></tr><tr><td><code>rust</code></td><td>6/9</td><td>6/9</td><td>7.197</td><td>0.534</td><td>0.545</td></tr><tr><td><code>nodejs</code></td><td>9/9</td><td>9/9</td><td>125.030</td><td>4.000</td><td>4.000</td></tr></tbody></table></div>
+<h2>Closed-Loop Triage -&gt; <code>optimal.json</code> -&gt; <code>TaskStackRouter</code></h2>
+<ul>
+<li><strong>Triage Summary:</strong> <code>total_runs=37</code>, <code>scored_runs=36</code>, <code>passed=33</code>, <code>tooling_harness_failures=1</code>, <code>genuine_model_failures=3</code>, <code>raw_safe_pass_rate=0.8919</code>, <code>clean_safe_pass_rate=0.9167</code></li>
+<li><strong><code>optimal.json</code> Feed SHA-256:</strong> <code>fef63d1ae5f6882709895980dcd3748acedd4130fe735060e0fa1322cd5b7f0b</code></li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>Task : Language</th><th>Selected Stack</th><th>Predicted Cost (USD)</th><th>Evidence Runs</th><th>Wilson LCB</th><th>Fallback Used</th></tr></thead><tbody><tr><td><code>quote_service_python:python</code></td><td><code>sovereign-v4-routed@adaptive:sovereign_os_v4:cloud</code></td><td>$0.003916</td><td>3</td><td>0.4385</td><td>False</td></tr><tr><td><code>quote_service_go:go</code></td><td><code>gpt-4o-mini@low:naive_unchecked:cloud</code></td><td>$0.003945</td><td>3</td><td>0.4385</td><td>False</td></tr><tr><td><code>quote_service_rust:rust</code></td><td><code>sovereign-v4-routed@adaptive:sovereign_os_v4:cloud</code></td><td>$0.003953</td><td>3</td><td>0.4385</td><td>False</td></tr><tr><td><code>quote_service_nodejs:nodejs</code></td><td><code>gpt-4o-mini@low:naive_unchecked:cloud</code></td><td>$0.003869</td><td>3</td><td>0.4385</td><td>False</td></tr></tbody></table></div>
+<h2>Refutation Seed Check (<code>seed=137</code>)</h2>
+<div class="table-wrap"><table><thead><tr><th>Policy</th><th>Total Tokens (Primary)</th><th>Total Tokens (Refutation)</th><th>Total Cost Primary (USD)</th><th>Total Cost Refutation (USD)</th></tr></thead><tbody><tr><td><code>Static-Frontier-VCR</code></td><td>69156</td><td>70772</td><td>$0.939161</td><td>$0.959901</td></tr><tr><td><code>Naive-Fast-Unchecked</code></td><td>69360</td><td>69588</td><td>$0.047337</td><td>$0.047845</td></tr><tr><td><code>Sovereign-OS-v4-Polyglot</code></td><td>70088</td><td>69332</td><td>$0.048095</td><td>$0.047135</td></tr></tbody></table></div></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit e72b31e on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

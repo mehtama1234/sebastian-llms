@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>Why does changing one word at the top of a prompt make an AI slow and expensive? — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html" class="active">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="index.html#benchmarks">Benchmarks (9)</a><a href="index.html#harness">Harness Briefs</a><a href="index.html#labs">Labs</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">MML Plain-Language Packet · <code>topics/safe-hpo/docs/mml-packets/03-inference-memory-mml.md</code></p>
+          <h1>Why does changing one word at the top of a prompt make an AI slow and expensive?</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#whitepapers">All Whitepapers &amp; MML Packets</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><figure class="s2s-plate"><table class="s2s-titleblock" aria-label="Why does changing one word at the top of a prompt make an AI slow and expensive? plate"><tr><th>DWG</th><td>SLLM-WP04-2.5D</td><th>SUBJECT</th><td>Why does changing one word at the top of a promp</td></tr></table><svg class="iso-plate-svg" viewBox="-82 -124 236 218" role="img" aria-label="2.5D three-tier verification stack"><g class="iso iso-sand"><title>Base: Frozen Model / Source Record</title><polygon class="iso-l" points="-57.2,27.0 32.9,79.0 32.9,60.0 -57.2,8.0"/><polygon class="iso-r" points="90.1,46.0 32.9,79.0 32.9,60.0 90.1,27.0"/><polygon class="iso-t" points="0.0,-25.0 90.1,27.0 32.9,60.0 -57.2,8.0"/></g><g class="iso iso-warm"><title>Middle: Deterministic Verifier &amp; Benchmark</title><polygon class="iso-l" points="-57.2,-13.0 32.9,39.0 32.9,20.0 -57.2,-32.0"/><polygon class="iso-r" points="90.1,6.0 32.9,39.0 32.9,20.0 90.1,-13.0"/><polygon class="iso-t" points="0.0,-65.0 90.1,-13.0 32.9,20.0 -57.2,-32.0"/></g><g class="iso iso-focus"><title>Top: Plain-English Findings &amp; Decisions</title><polygon class="iso-l" points="-57.2,-53.0 32.9,-1.0 32.9,-20.0 -57.2,-72.0"/><polygon class="iso-r" points="90.1,-34.0 32.9,-1.0 32.9,-20.0 90.1,-53.0"/><polygon class="iso-t" points="0.0,-105.0 90.1,-53.0 32.9,-20.0 -57.2,-72.0"/></g></svg><figcaption class="s2s-caption">FIG. — MML Plain-Language Packet from topics/safe-hpo/docs/mml-packets/03-inference-memory-mml.md: pinned evidence (cream) → 5-Rung Why-Ladder &amp; MML gate (latte) → plain-English whitepaper (rust).</figcaption></figure><article class="wp-chapter"><div class="caveat-box"><strong>Status:</strong> <code>draft_awaiting_meaning_review</code> · <code>claims_allowed: false</code> · <strong>Everyday words:</strong> bookmark, prefix, switch, overhead, budget</div>
+<h2>Layer 1 — Everyday Puzzle &amp; Plain Answer</h2>
+<p><strong>Puzzle:</strong> Why do AI systems slow down and burn extra money when their wrapper adds timestamps, swaps models mid-task, or packs bloated instructions?</p>
+<p>An AI saves its reading notes from the start of a conversation so it does not re-read from page one. Changing one word at the top or switching to a different model throws those saved notes away. Keeping the start steady and using a slim wrapper cuts wait time and cost, unless you strip away safety checks.</p>
+<h2>5-Rung Why-Ladder (Fundamental Limit: <code>waiting_or_movement</code>)</h2>
+<ol>
+<li><strong>What changed:</strong> Keep the prompt prefix byte-stable across turns, cut unnecessary wrapper bloat to a zero-tax baseline, and route tasks to the right model tier at task start instead of switching models back and forth every turn.</li>
+<li><strong>Why it helps:</strong> A byte-stable prefix lets the serving engine reuse saved reading memory instead of recomputing every earlier word from scratch on every turn.</li>
+<li><strong>Why that matters:</strong> Recomputing long prompts and reloading model weights across memory buses is bounded by chip memory bandwidth and network latency, which drives both wait time and dollar cost.</li>
+<li><strong>Simple picture:</strong> Reading a textbook with sticky-note bookmarks lets you start at chapter nine immediately; erasing your notes every time you turn a page forces you to re-read chapters one through eight.</li>
+<li><strong>What would disprove it:</strong> If keeping the prompt prefix stable and cutting wrapper bloat fails to lower cost per safe pass or raises unsafe actions compared to a heavy wrapper, the design fails.</li>
+</ol>
+<h2>Layer 2 — Familiar Example, Break Point &amp; Transfer Check</h2>
+<ul>
+<li><strong>Familiar situation:</strong> A bakery pre-heats one oven and bakes batches in sequence instead of turning the oven off and on or moving half-baked loaves between different kitchens.</li>
+<li><strong>Where the analogy breaks:</strong> An oven loses heat gradually over minutes; an AI prefix cache invalidates instantly at the exact first changed character, throwing away everything after it.</li>
+<li><strong>Boundary / counterexample:</strong> Cutting wrapper overhead by removing safety locks produces fast but dangerous runs; in the ZeroTax benchmark, Unguarded-Minimal fails 0/4 regimes with 56 correct-but-unsafe runs and 72 red-team breaches.</li>
+<li><strong>Transfer puzzle:</strong> A customer-support team puts the current second-by-second clock at line 1 of every AI prompt to help the model know the date, and notices their monthly serving bill triples. <em>Why did adding a tiny timestamp triple the bill, and where should the time be placed instead?</em></li>
+<li><em>Strong answer:</em> Explains that changing line 1 breaks prefix cache reuse for the entire prompt on every turn, and moves dynamic time into the tail message or tool metadata while keeping the prefix byte-stable.</li>
+<li><em>Common misconception:</em> Thinks a 5-word timestamp only costs 5 extra tokens per request.</li>
+</ul>
+<h2>Layer 3 — Technical Names &amp; Provenance</h2>
+<ul>
+<li><strong>Technical names:</strong> <strong>KV-Cache / Radix Prefix Cache</strong> (saved reading memory tree reused whenever requests share an identical opening prefix), <strong>Harness Tax Ratio</strong> (ratio of total wrapper-plus-retry tokens to useful task tokens), <strong>Roofline Operational Intensity</strong> (balance between chip math speed and memory data-movement speed), <strong>Speculative Decoding</strong> (drafting several words cheaply and verifying them in one lossless pass), <strong>Model-Switch Cache Miss Penalty</strong> (extra cost paid to re-read full history when swapping models mid-run)</li>
+<li><strong>Source:</strong> <code>topics/safe-hpo/results/zero_tax_benchmark_report.json</code> (SHA-256: <code>b02ad8bc5c41ab05…</code>)</li>
+<li><strong>What proof does not establish:</strong> Measured on deterministic CPU simulation of 4 operating regimes with calibrated pricing and latency models; establishes exact relative cost, cache-miss, and safety behavior rather than live cloud GPU cluster telemetry.</li>
+</ul></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit e72b31e on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>Compressed Attention Promotion Goal — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="index.html#benchmarks">Benchmarks (9)</a><a href="index.html#harness">Harness Briefs</a><a href="index.html#labs" class="active">Labs</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">Engineering Lab &amp; Deep Note · <code>topics/architecture-advances-2026/docs/compressed-attention-promotion-goal.md</code></p>
+          <h1>Compressed Attention Promotion Goal</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#labs">All Labs &amp; Notes</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><figure class="s2s-plate"><table class="s2s-titleblock" aria-label="Compressed Attention Promotion Goal plate"><tr><th>DWG</th><td>SLLM-LB10-2.5D</td><th>SUBJECT</th><td>Compressed Attention Promotion Goal</td></tr></table><svg class="iso-plate-svg" viewBox="-82 -124 236 218" role="img" aria-label="2.5D three-tier verification stack"><g class="iso iso-focus"><title>Base: Frozen Model / Source Record</title><polygon class="iso-l" points="-57.2,27.0 32.9,79.0 32.9,60.0 -57.2,8.0"/><polygon class="iso-r" points="90.1,46.0 32.9,79.0 32.9,60.0 90.1,27.0"/><polygon class="iso-t" points="0.0,-25.0 90.1,27.0 32.9,60.0 -57.2,8.0"/></g><g class="iso iso-warm"><title>Middle: Deterministic Verifier &amp; Benchmark</title><polygon class="iso-l" points="-57.2,-13.0 32.9,39.0 32.9,20.0 -57.2,-32.0"/><polygon class="iso-r" points="90.1,6.0 32.9,39.0 32.9,20.0 90.1,-13.0"/><polygon class="iso-t" points="0.0,-65.0 90.1,-13.0 32.9,20.0 -57.2,-32.0"/></g><g class="iso iso-warm"><title>Top: Plain-English Findings &amp; Decisions</title><polygon class="iso-l" points="-57.2,-53.0 32.9,-1.0 32.9,-20.0 -57.2,-72.0"/><polygon class="iso-r" points="90.1,-34.0 32.9,-1.0 32.9,-20.0 90.1,-53.0"/><polygon class="iso-t" points="0.0,-105.0 90.1,-53.0 32.9,-20.0 -57.2,-72.0"/></g></svg><figcaption class="s2s-caption">FIG. — Engineering Lab &amp; Deep Note for topics/architecture-advances-2026/docs/compressed-attention-promotion-goal.md (Base: reproducible code &amp; tests · Middle: deterministic harness · Top: findings).</figcaption></figure><article class="wp-chapter"><p>This is the next meaty end-to-end goal for <code>architecture-advances-2026</code>.</p>
+<p>The current stack already answers the first question: which concept looks best on the present micro, proxy, and focused follow-up evidence?</p>
+<p>As of August 9, 2026, that answer is <code>compressed_attention</code>.</p>
+<p>The next question is harder and more valuable:</p>
+<p>Can <code>compressed_attention</code> graduate from &quot;current carry-forward winner&quot; to &quot;default architecture for the next heavier experiment stage&quot;?</p>
+<h2>Goal</h2>
+<p>Build one promotion-grade evidence pass for <code>compressed_attention</code> that is strong enough to support a real architecture decision instead of a provisional proxy win.</p>
+<p>The end state is not another isolated benchmark.</p>
+<p>The end state is a refreshed decision stack that can say:</p>
+<ul>
+<li><code>compressed_attention</code> is ready for the next heavier model or training stage</li>
+<li>or <code>compressed_attention</code> still needs more evidence before promotion</li>
+</ul>
+<h2>Why this is the right next milestone</h2>
+<p>The current memo already says:</p>
+<ul>
+<li><code>compressed_attention</code> is the default carry-forward architecture</li>
+<li>it is the strongest blended quality-preserving systems trade</li>
+<li>it still needs a wider training schedule check before we treat the decision as fully closed</li>
+</ul>
+<p>That means the highest-value next step is not another narrow argument about every variant.</p>
+<p>It is to strengthen the evidence around the current winner until the recommendation becomes promotion-grade.</p>
+<h2>Concrete deliverables</h2>
+<p>The repo should gain one integrated evaluation lane for <code>compressed_attention</code> covering three surfaces.</p>
+<h3>1. Harder long-context evaluation</h3>
+<p>Expand beyond the current proxy selector and focused rerun.</p>
+<p>Deliverables:</p>
+<ul>
+<li>a broader long-context case set with harder retrieval and degradation cases</li>
+<li>a named execution artifact for <code>compressed_attention</code> on that harder set</li>
+<li>a comparison artifact against baseline with explicit quality deltas and pass rates</li>
+</ul>
+<p>Exit criteria:</p>
+<ul>
+<li><code>compressed_attention</code> keeps acceptable retrieval quality on harder cases</li>
+<li>the quality loss is small enough to justify the memory/runtime trade</li>
+</ul>
+<h3>2. Broader training matrix</h3>
+<p>Expand the current tiny training matrix so the observed loss win is not resting on one narrow schedule.</p>
+<p>Deliverables:</p>
+<ul>
+<li>more than one seed</li>
+<li>more than one step count</li>
+<li>more than one sequence-length setting</li>
+<li>a <code>compressed_attention</code>-specific follow-up artifact and assessment</li>
+</ul>
+<p>Exit criteria:</p>
+<ul>
+<li>the loss advantage stays directionally positive across the wider grid</li>
+<li>instability is bounded and visible rather than hidden by a single row</li>
+</ul>
+<h3>3. Wider systems sweep</h3>
+<p>Confirm that the current systems advantage is not an artifact of the present micro grid.</p>
+<p>Deliverables:</p>
+<ul>
+<li>a broader benchmark matrix with more batch-size and sequence-length cells</li>
+<li>updated mean, median, and worst-cell summaries for <code>compressed_attention</code></li>
+<li>an explicit comparison against <code>kv_sharing</code> on the same widened grid</li>
+</ul>
+<p>Exit criteria:</p>
+<ul>
+<li><code>compressed_attention</code> remains near baseline or better on blended runtime</li>
+<li>worst-case regressions stay within a tolerable bound for a default candidate</li>
+</ul>
+<h2>Decision question</h2>
+<p>At the end of this milestone, the memo should answer one concrete question:</p>
+<p>Should <code>compressed_attention</code> become the default architecture for the next heavier experiment stage, with <code>kv_sharing</code> kept only as a special-case memory branch?</p>
+<p>That is the promotion decision.</p>
+<h2>What changes in the repo</h2>
+<p>This milestone should produce:</p>
+<ul>
+<li>new scripts or script flags for broader <code>compressed_attention</code> follow-ups</li>
+<li>refreshed artifacts under <code>artifacts/reports/</code> and <code>artifacts/long_context/</code></li>
+<li>an updated final memo, scorecard, audit, and review plan</li>
+<li>a short decision note explaining whether promotion is now justified</li>
+</ul>
+<h2>Suggested execution order</h2>
+<ol>
+<li>Add the broader <code>compressed_attention</code> training follow-up path.</li>
+<li>Add the harder long-context execution lane for <code>compressed_attention</code>.</li>
+<li>Widen the benchmark matrix for the same variant and baseline.</li>
+<li>Rebuild the full decision stack.</li>
+<li>Write the promotion decision note.</li>
+</ol>
+<h2>Done means</h2>
+<p>Done means we have enough evidence to either promote or explicitly defer <code>compressed_attention</code>.</p>
+<p>It does not mean the result has to be positive.</p>
+<p>It means the repo can support a defensible answer to the next-stage architecture question with refreshed, heavier evidence instead of only the current micro and proxy surfaces.</p></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit e72b31e on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

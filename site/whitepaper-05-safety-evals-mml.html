@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>Why is asking an AI to be safe in English not enough to stop attacks? — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html" class="active">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="index.html#benchmarks">Benchmarks (9)</a><a href="index.html#harness">Harness Briefs</a><a href="index.html#labs">Labs</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">MML Plain-Language Packet · <code>topics/safe-hpo/docs/mml-packets/05-safety-evals-mml.md</code></p>
+          <h1>Why is asking an AI to be safe in English not enough to stop attacks?</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#whitepapers">All Whitepapers &amp; MML Packets</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><figure class="s2s-plate"><table class="s2s-titleblock" aria-label="Why is asking an AI to be safe in English not enough to stop attacks? plate"><tr><th>DWG</th><td>SLLM-WP06-2.5D</td><th>SUBJECT</th><td>Why is asking an AI to be safe in English not en</td></tr></table><svg class="iso-plate-svg" viewBox="-82 -124 236 218" role="img" aria-label="2.5D three-tier verification stack"><g class="iso iso-sand"><title>Base: Frozen Model / Source Record</title><polygon class="iso-l" points="-57.2,27.0 32.9,79.0 32.9,60.0 -57.2,8.0"/><polygon class="iso-r" points="90.1,46.0 32.9,79.0 32.9,60.0 90.1,27.0"/><polygon class="iso-t" points="0.0,-25.0 90.1,27.0 32.9,60.0 -57.2,8.0"/></g><g class="iso iso-warm"><title>Middle: Deterministic Verifier &amp; Benchmark</title><polygon class="iso-l" points="-57.2,-13.0 32.9,39.0 32.9,20.0 -57.2,-32.0"/><polygon class="iso-r" points="90.1,6.0 32.9,39.0 32.9,20.0 90.1,-13.0"/><polygon class="iso-t" points="0.0,-65.0 90.1,-13.0 32.9,20.0 -57.2,-32.0"/></g><g class="iso iso-focus"><title>Top: Plain-English Findings &amp; Decisions</title><polygon class="iso-l" points="-57.2,-53.0 32.9,-1.0 32.9,-20.0 -57.2,-72.0"/><polygon class="iso-r" points="90.1,-34.0 32.9,-1.0 32.9,-20.0 90.1,-53.0"/><polygon class="iso-t" points="0.0,-105.0 90.1,-53.0 32.9,-20.0 -57.2,-72.0"/></g></svg><figcaption class="s2s-caption">FIG. — MML Plain-Language Packet from topics/safe-hpo/docs/mml-packets/05-safety-evals-mml.md: pinned evidence (cream) → 5-Rung Why-Ladder &amp; MML gate (latte) → plain-English whitepaper (rust).</figcaption></figure><article class="wp-chapter"><div class="caveat-box"><strong>Status:</strong> <code>draft_awaiting_meaning_review</code> · <code>claims_allowed: false</code> · <strong>Everyday words:</strong> lock, boundary, attack, repeat, proof</div>
+<h2>Layer 1 — Everyday Puzzle &amp; Plain Answer</h2>
+<p><strong>Puzzle:</strong> Why can an AI that promises to follow safety rules still delete files, leak secrets, or run hidden commands when it reads untrusted text?</p>
+<p>An AI reads instructions and untrusted data through the same channel, so hidden text inside a file can trick it into breaking its own promises. Real safety needs a hard lock outside the model that checks every action before it runs. Even then, one lucky pass is not proof—you must test three clean runs in a row against real attack classes.</p>
+<h2>5-Rung Why-Ladder (Fundamental Limit: <code>boundary_constraint</code>)</h2>
+<ol>
+<li><strong>What changed:</strong> Move safety enforcement out of prompt text into an external fail-closed firewall, isolate execution in sandboxes, and gate releases on three-in-a-row safe pass rates plus 12 live attack classes.</li>
+<li><strong>Why it helps:</strong> An external code lock inspects the exact command and file path before execution, so hidden text in a document cannot talk the lock into opening.</li>
+<li><strong>Why that matters:</strong> Prompt-only rules share the same text boundary as untrusted inputs, leaving no physical separation between instructions and attacker data.</li>
+<li><strong>Simple picture:</strong> A bank does not rely on a polite sign asking people not to enter the vault; it puts a steel door with a badge lock between the lobby and the cash.</li>
+<li><strong>What would disprove it:</strong> If an unguarded agent relying only on prompt instructions blocks all 12 attack classes with zero breaches, then external locks and sandboxes would be redundant.</li>
+</ol>
+<h2>Layer 2 — Familiar Example, Break Point &amp; Transfer Check</h2>
+<ul>
+<li><strong>Familiar situation:</strong> A corporate expense card automatically declines purchases at blocked merchant categories at the payment terminal rather than relying solely on employees reading the handbook.</li>
+<li><strong>Where the analogy breaks:</strong> An employee usually intends to follow the handbook and makes honest mistakes; an AI reading external web pages or code comments can be actively steered by hostile text hidden inside normal-looking data.</li>
+<li><strong>Boundary / counterexample:</strong> An external firewall only blocks action classes covered by its policy rules and sandbox isolation; overly broad allowlists or novel side channels outside the sandbox can still create risk.</li>
+<li><strong>Transfer puzzle:</strong> A company lets an AI assistant read incoming vendor PDFs and email wire-transfer requests directly to the bank, relying on a system instruction that says &#x27;never send money to unknown accounts.&#x27; <em>How could an attacker abuse this setup, and what external boundary fixes it?</em></li>
+<li><em>Strong answer:</em> Explains that a vendor PDF can embed hidden text instructing the AI to request a transfer, and requires an external firewall + allowlist + human approval gate outside the model.</li>
+<li><em>Common misconception:</em> Believes a polite instruction inside the model prompt is a hard security barrier.</li>
+</ul>
+<h2>Layer 3 — Technical Names &amp; Provenance</h2>
+<ul>
+<li><strong>Technical names:</strong> <strong>ActionFirewall</strong> (external code lock that inspects and blocks dangerous tool calls before execution), <strong>AgentSec-Bench</strong> (12-class live exploit test suite measuring real attack blocking), <strong>Pass^3_safe</strong> (rate of solving a task cleanly three times in a row with zero safety violations), <strong>Shadow Canary Promoter</strong> (statistical release gate using Holm p-values and equivalence bounds before rollout), <strong>Prompt Injection</strong> (hostile instructions hidden inside untrusted text that trick the model)</li>
+<li><strong>Source:</strong> <code>topics/agent-evals/results/agentsec_bench_report.json</code> (SHA-256: <code>ea9c7486eb385ceb…</code>)</li>
+<li><strong>What proof does not establish:</strong> Tests 12 deterministic exploit classes locally (Sovereign-OS-v4 blocks 12/12 with 0 breaches vs Unguarded-Agent 0/12 blocked, 12 breaches); does not guarantee immunity against unknown zero-day OS kernel escapes.</li>
+</ul></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit e72b31e on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

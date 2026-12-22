@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>LLM Architecture Advances 2026 — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="index.html#benchmarks">Benchmarks (9)</a><a href="index.html#harness">Harness Briefs</a><a href="index.html#labs" class="active">Labs</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">Engineering Lab &amp; Deep Note · <code>topics/architecture-advances-2026/docs/README.md</code></p>
+          <h1>LLM Architecture Advances 2026</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#labs">All Labs &amp; Notes</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><figure class="s2s-plate"><table class="s2s-titleblock" aria-label="LLM Architecture Advances 2026 plate"><tr><th>DWG</th><td>SLLM-LB08-2.5D</td><th>SUBJECT</th><td>LLM Architecture Advances 2026</td></tr></table><svg class="iso-plate-svg" viewBox="-82 -124 236 218" role="img" aria-label="2.5D three-tier verification stack"><g class="iso iso-focus"><title>Base: Frozen Model / Source Record</title><polygon class="iso-l" points="-57.2,27.0 32.9,79.0 32.9,60.0 -57.2,8.0"/><polygon class="iso-r" points="90.1,46.0 32.9,79.0 32.9,60.0 90.1,27.0"/><polygon class="iso-t" points="0.0,-25.0 90.1,27.0 32.9,60.0 -57.2,8.0"/></g><g class="iso iso-warm"><title>Middle: Deterministic Verifier &amp; Benchmark</title><polygon class="iso-l" points="-57.2,-13.0 32.9,39.0 32.9,20.0 -57.2,-32.0"/><polygon class="iso-r" points="90.1,6.0 32.9,39.0 32.9,20.0 90.1,-13.0"/><polygon class="iso-t" points="0.0,-65.0 90.1,-13.0 32.9,20.0 -57.2,-32.0"/></g><g class="iso iso-warm"><title>Top: Plain-English Findings &amp; Decisions</title><polygon class="iso-l" points="-57.2,-53.0 32.9,-1.0 32.9,-20.0 -57.2,-72.0"/><polygon class="iso-r" points="90.1,-34.0 32.9,-1.0 32.9,-20.0 90.1,-53.0"/><polygon class="iso-t" points="0.0,-105.0 90.1,-53.0 32.9,-20.0 -57.2,-72.0"/></g></svg><figcaption class="s2s-caption">FIG. — Engineering Lab &amp; Deep Note for topics/architecture-advances-2026/docs/README.md (Base: reproducible code &amp; tests · Middle: deterministic harness · Top: findings).</figcaption></figure><article class="wp-chapter"><p>Canonical topic folder for <code>LLMArchitectureAdvances2026.pdf</code>.</p>
+<p>Source document:</p>
+<ul>
+<li><code>../../LLMArchitectureAdvances2026.pdf</code></li>
+</ul>
+<h2>Scope</h2>
+<p>This topic is narrower than the filename suggests. The paper is mainly about long-context efficiency changes in recent open-weight LLMs, not a full survey of all 2026 architecture work.</p>
+<p>The core ideas are:</p>
+<ol>
+<li><code>KV sharing</code> in Gemma 4 to shrink KV-cache memory by reusing K/V tensors across layers.</li>
+<li><code>Per-layer embeddings (PLE)</code> in Gemma 4 to add token-specific capacity without paying the full compute cost of a larger dense stack.</li>
+<li><code>Attention budgeting</code> in Laguna XS.2, where different layers get different query-head budgets.</li>
+<li><code>Compressed Convolutional Attention (CCA)</code> in ZAYA1-8B, which performs attention directly in compressed latent space.</li>
+<li><code>mHC + CSA/HCA</code> in DeepSeek V4, combining wider residual pathways with more aggressive long-context attention compression.</li>
+</ol>
+<h2>Why this matters</h2>
+<p>The paper&#x27;s unifying claim is simple:</p>
+<div class="caveat-box">Long-context cost is now a first-order architecture problem because reasoning models and agent systems keep many tokens alive for longer.</div>
+<h2>End-to-End Goal</h2>
+<p>Build a small but serious LLM architecture research lab around long-context efficiency, where we can implement modern ideas like KV sharing, attention budgeting, compressed attention, and DeepSeek-style residual/history mechanisms, compare them against a strong reference like <code>Qwen/Qwen3-0.6B</code>, and end with a working, evidence-backed architecture we would actually use for our own agent and reasoning workloads.</p>
+<p>The deliverable is not a summary of papers. The deliverable is:</p>
+<ul>
+<li>a clean baseline model we own end to end</li>
+<li>architecture variants we can switch on and off</li>
+<li>a measurement harness for memory, latency, and long-context quality</li>
+<li>a reference track against <code>Qwen/Qwen3-0.6B</code></li>
+<li>a final recommendation about which ideas are worth carrying forward</li>
+</ul>
+<p>Success means we can answer, with code and measurements instead of hype:</p>
+<ul>
+<li>how much KV sharing saves</li>
+<li>how much quality it costs</li>
+<li>whether attention budgeting is a real systems win</li>
+<li>whether compressed attention is worth its extra complexity</li>
+<li>which design is best for our own agent and reasoning use cases</li>
+</ul>
+<p>That means the implementation work should focus on:</p>
+<ul>
+<li>KV-cache size</li>
+<li>prefill and decode FLOPs</li>
+<li>memory bandwidth</li>
+<li>context-length scaling</li>
+<li>accuracy degradation from approximation</li>
+</ul>
+<h2>Folder map</h2>
+<ul>
+<li>[kv-sharing.md](./kv-sharing.md): cross-layer KV reuse and how to prototype it</li>
+<li>[per-layer-embeddings.md](./per-layer-embeddings.md): Gemma-style PLE path and what it changes</li>
+<li>[attention-budgeting.md](./attention-budgeting.md): layer-wise query-head budgets</li>
+<li>[compressed-attention.md](./compressed-attention.md): CCA and related compressed-attention experiments</li>
+<li>[compressed-attention-promotion-goal.md](./compressed-attention-promotion-goal.md): the next end-to-end milestone for turning the current winner into a promotion-ready architecture decision</li>
+<li>[deepseek-v4.md](./deepseek-v4.md): mHC plus CSA/HCA as the most aggressive design in the paper</li>
+<li>[implementation-roadmap.md](./implementation-roadmap.md): what to build first, in what order</li>
+</ul>
+<h2>Working position</h2>
+<p>We should not try to reproduce full production models from the paper.</p>
+<p>We should implement reduced, inspectable prototypes of each concept:</p>
+<ol>
+<li>one change at a time</li>
+<li>on a small decoder-only baseline</li>
+<li>with explicit memory and latency measurements</li>
+<li>with ablations against a clean baseline</li>
+</ol>
+<p>That is the only realistic way to learn which ideas are useful versus merely interesting.</p></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit e72b31e on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

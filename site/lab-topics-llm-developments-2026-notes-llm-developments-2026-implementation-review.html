@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>LLM Developments 2026 Implementation Review — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="index.html#benchmarks">Benchmarks (9)</a><a href="index.html#harness">Harness Briefs</a><a href="index.html#labs" class="active">Labs</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">Engineering Lab &amp; Deep Note · <code>topics/llm-developments-2026/notes/llm-developments-2026-implementation-review.md</code></p>
+          <h1>LLM Developments 2026 Implementation Review</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#labs">All Labs &amp; Notes</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><figure class="s2s-plate"><table class="s2s-titleblock" aria-label="LLM Developments 2026 Implementation Review plate"><tr><th>DWG</th><td>SLLM-LB18-2.5D</td><th>SUBJECT</th><td>LLM Developments 2026 Implementation Review</td></tr></table><svg class="iso-plate-svg" viewBox="-82 -124 236 218" role="img" aria-label="2.5D three-tier verification stack"><g class="iso iso-focus"><title>Base: Frozen Model / Source Record</title><polygon class="iso-l" points="-57.2,27.0 32.9,79.0 32.9,60.0 -57.2,8.0"/><polygon class="iso-r" points="90.1,46.0 32.9,79.0 32.9,60.0 90.1,27.0"/><polygon class="iso-t" points="0.0,-25.0 90.1,27.0 32.9,60.0 -57.2,8.0"/></g><g class="iso iso-warm"><title>Middle: Deterministic Verifier &amp; Benchmark</title><polygon class="iso-l" points="-57.2,-13.0 32.9,39.0 32.9,20.0 -57.2,-32.0"/><polygon class="iso-r" points="90.1,6.0 32.9,39.0 32.9,20.0 90.1,-13.0"/><polygon class="iso-t" points="0.0,-65.0 90.1,-13.0 32.9,20.0 -57.2,-32.0"/></g><g class="iso iso-warm"><title>Top: Plain-English Findings &amp; Decisions</title><polygon class="iso-l" points="-57.2,-53.0 32.9,-1.0 32.9,-20.0 -57.2,-72.0"/><polygon class="iso-r" points="90.1,-34.0 32.9,-1.0 32.9,-20.0 90.1,-53.0"/><polygon class="iso-t" points="0.0,-105.0 90.1,-53.0 32.9,-20.0 -57.2,-72.0"/></g></svg><figcaption class="s2s-caption">FIG. — Engineering Lab &amp; Deep Note for topics/llm-developments-2026/notes/llm-developments-2026-implementation-review.md (Base: reproducible code &amp; tests · Middle: deterministic harness · Top: findings).</figcaption></figure><article class="wp-chapter"><p>Source:</p>
+<ul>
+<li><code>../LLMDevelopments.pdf</code></li>
+</ul>
+<h2>Purpose</h2>
+<p>This note treats <code>LLMDevelopments.pdf</code> as an implementation triage document, not a general reading summary.</p>
+<p>The question is:</p>
+<p>which papers from this list should turn into production-scale experiments, writeups, or code in this repo?</p>
+<h2>Working rule</h2>
+<p>Only promote papers that help us build one of these four things:</p>
+<ul>
+<li>better agent harnesses</li>
+<li>better coding-agent workflows</li>
+<li>better long-context and retrieval systems</li>
+<li>better test-time reasoning control and evaluation</li>
+</ul>
+<p>Papers that mainly require frontier-scale model training are lower priority for this repo unless they unlock a cheap reduced prototype.</p>
+<h2>Highest-priority implementation lanes</h2>
+<h3>1. Agent harness and retrieval systems</h3>
+<h4>Implement now</h4>
+<p><code>Is Grep All You Need? How Agent Harnesses Reshape Agentic Search</code></p>
+<ul>
+<li>Why it matters:</li>
+</ul>
+<p>lexical search versus vector search is a direct production decision for repo agents and long-session memory systems.</p>
+<ul>
+<li>What to build:</li>
+</ul>
+<p>a retrieval adapter that supports lexical, vector, and hybrid search plus inline-result and file-pointer delivery.</p>
+<ul>
+<li>Cheapest experiment:</li>
+</ul>
+<p>replay a fixed benchmark over long repo sessions and compare cost, latency, tokens inserted, and task success.</p>
+<p><code>Natural-Language Agent Harnesses</code></p>
+<ul>
+<li>Why it matters:</li>
+</ul>
+<p>the harness itself can become a product surface instead of a pile of ad hoc wrappers.</p>
+<ul>
+<li>What to build:</li>
+</ul>
+<p>an explicit harness schema for tools, memory, context assembly, and execution policy that can be serialized and compared between runs.</p>
+<p><code>Meta-Harness: End-to-End Optimization of Model Harnesses</code></p>
+<ul>
+<li>Why it matters:</li>
+</ul>
+<p>model quality is increasingly constrained by harness quality.</p>
+<ul>
+<li>What to build:</li>
+</ul>
+<p>a harness configuration space plus an evaluator that can sweep retrieval mode, tool-result formatting, planning depth, validation policy, and retry policy.</p>
+<p><code>Agentic Harness Engineering: Observability-Driven Automatic Evolution of Coding-Agent Harnesses</code></p>
+<ul>
+<li>Why it matters:</li>
+</ul>
+<p>it points toward a closed-loop harness improvement system instead of manual tuning.</p>
+<ul>
+<li>What to build:</li>
+</ul>
+<p>failure clustering over traces, then automated harness-rule proposals.</p>
+<h4>Prototype later</h4>
+<p><code>AI for Auto-Research: Roadmap &amp; User Guide</code></p>
+<ul>
+<li>Useful for deeper research-agent workflow design, but secondary until the core harness is measurable.</li>
+</ul>
+<p><code>A Methodology for Selecting and Composing Runtime Architecture Patterns for Production LLM Agents</code></p>
+<ul>
+<li>Useful as a decision framework after we have multiple harness variants worth comparing.</li>
+</ul>
+<h3>2. Coding-agent workflow design</h3>
+<h4>Implement now</h4>
+<p><code>Evaluating AGENTS.md: Are Repository-Level Context Files Helpful for Coding Agents?</code></p>
+<ul>
+<li>Why it matters:</li>
+</ul>
+<p>directly relevant to this repo and to any future path changes or repo reorganization.</p>
+<ul>
+<li>What to build:</li>
+</ul>
+<p>hierarchical repo guidance files with targeted loading rules instead of one giant root instruction file.</p>
+<p><code>LongCLI-Bench: A Preliminary Benchmark and Study for Long-Horizon Agentic Programming in Command-Line Interfaces</code></p>
+<ul>
+<li>Why it matters:</li>
+</ul>
+<p>terminal agents are the most relevant practical surface for this repo.</p>
+<ul>
+<li>What to build:</li>
+</ul>
+<p>a local long-horizon CLI scenario pack with multi-step repair, rename, refactor, and diagnose-only tasks.</p>
+<p><code>AutoHarness: Improving LLM Agents by Automatically Synthesizing a Code Harness</code></p>
+<ul>
+<li>Why it matters:</li>
+</ul>
+<p>suggests systematic harness construction instead of hand-assembled prompts.</p>
+<ul>
+<li>What to build:</li>
+</ul>
+<p>task-specific harness presets chosen by task class.</p>
+<p><code>Coding Agents Are Effective Long-Context Processors</code></p>
+<ul>
+<li>Why it matters:</li>
+</ul>
+<p>supports treating repo agents as long-context retrieval-and-compression systems, not just code generators.</p>
+<ul>
+<li>What to build:</li>
+</ul>
+<p>context-budget accounting and context-compaction policies.</p>
+<p><code>Effective Strategies for Asynchronous Software Engineering Agents</code></p>
+<ul>
+<li>Why it matters:</li>
+</ul>
+<p>long-running tasks need resumability, queueing, and artifact-based handoff.</p>
+<ul>
+<li>What to build:</li>
+</ul>
+<p>a background-job model for tasks that do not need a live conversational loop.</p>
+<h4>Prototype later</h4>
+<p><code>Code as Agent Harness</code></p>
+<ul>
+<li>Useful if we choose to formalize harness assembly as code-first config, but not the first bottleneck.</li>
+</ul>
+<h3>3. Reasoning and test-time control</h3>
+<h4>Implement now</h4>
+<p><code>Test-Time Scaling Makes Overtraining Compute-Optimal</code></p>
+<ul>
+<li>Why it matters:</li>
+</ul>
+<p>it forces us to measure training versus inference tradeoffs instead of assuming one-shot generation is ideal.</p>
+<ul>
+<li>What to build:</li>
+</ul>
+<p>a test-time scaling harness with multiple candidate attempts, verifier scoring, selection policy, and stop-on-confidence policy.</p>
+<p><code>Learning to Self-Verify Makes Language Models Better Reasoners</code></p>
+<ul>
+<li>Why it matters:</li>
+</ul>
+<p>verification loops are one of the cheapest ways to improve task reliability without retraining.</p>
+<ul>
+<li>What to build:</li>
+</ul>
+<p>a verifier stage for answer consistency, tool-result grounding, test-result grounding, and patch-risk checks.</p>
+<p><code>PaCoRe: Learning to Scale Test-Time Compute with Parallel Coordinated Reasoning</code></p>
+<ul>
+<li>Why it matters:</li>
+</ul>
+<p>parallel attempts matter for hard tasks where one trajectory is brittle.</p>
+<ul>
+<li>What to build:</li>
+</ul>
+<p>a coordinator that compares multiple candidate plans or patches before execution.</p>
+<p><code>Share More, Search Less: Collaborative Parallel Thinking for Efficient Test-Time Scaling</code></p>
+<ul>
+<li>Why it matters:</li>
+</ul>
+<p>it suggests information sharing across parallel attempts instead of redundant exploration.</p>
+<ul>
+<li>What to build:</li>
+</ul>
+<p>shared scratchpad state across candidate planning branches.</p>
+<h4>Prototype later</h4>
+<p><code>Does Your Reasoning Model Implicitly Know When to Stop Thinking?</code></p>
+<ul>
+<li>Useful after basic verifier and candidate-selection loops already exist.</li>
+</ul>
+<p><code>Single-Agent LLMs Outperform Multi-Agent Systems on Multi-Hop Reasoning Under Equal Thinking Token Budgets</code></p>
+<ul>
+<li>Useful as a guardrail against premature multi-agent complexity.</li>
+</ul>
+<h3>4. Long-context and inference systems</h3>
+<h4>Implement now</h4>
+<p><code>LookaheadKV: Fast and Accurate KV Cache Eviction by Glimpsing into the Future without Generation</code></p>
+<ul>
+<li>Why it matters:</li>
+</ul>
+<p>cache policy becomes important once agent sessions and long documents grow.</p>
+<ul>
+<li>What to build:</li>
+</ul>
+<p>a reduced cache-eviction simulator over long traces.</p>
+<p><code>IndexCache: Accelerating Sparse Attention via Cross-Layer Index Reuse</code></p>
+<ul>
+<li>Why it matters:</li>
+</ul>
+<p>it suggests a systems-oriented way to lower sparse-attention overhead.</p>
+<ul>
+<li>What to build:</li>
+</ul>
+<p>a toy sparse-retrieval or sparse-attention index-reuse prototype in the architecture sandbox.</p>
+<p><code>FlashAttention-4</code></p>
+<ul>
+<li>Why it matters:</li>
+</ul>
+<p>this is mainly a systems benchmark and deployment dependency question.</p>
+<ul>
+<li>What to build:</li>
+</ul>
+<p>a compatibility and benchmark memo for the serving stack we actually use, not a fresh kernel implementation.</p>
+<p><code>DeepSeek-V4</code></p>
+<ul>
+<li>Why it matters:</li>
+</ul>
+<p>compressed history plus local detail is a strong template for long-context systems.</p>
+<ul>
+<li>What to build:</li>
+</ul>
+<p>reduced prototypes for compressed-history memory and local-raw-window retrieval in the architecture lane.</p>
+<h4>Prototype later</h4>
+<p><code>Long Context Pre-Training with Lighthouse Attention</code></p>
+<ul>
+<li>Interesting, but more training-heavy than the immediate harness lanes.</li>
+</ul>
+<p><code>TriAttention</code></p>
+<ul>
+<li>Candidate for later long-context compression work once simpler compressed-history ideas are measured first.</li>
+</ul>
+<h2>Lower-priority sections from this PDF</h2>
+<p>These are useful reading but should not dominate implementation time right now:</p>
+<ul>
+<li>general architecture and model-design papers</li>
+<li>diffusion language models</li>
+<li>most RLVR papers</li>
+<li>broad benchmark papers that do not translate into a new measurement surface for this repo</li>
+</ul>
+<h2>Immediate implementation stack</h2>
+<p>If we only pick the most practical experiments from this PDF, the first stack should be:</p>
+<ol>
+<li>lexical versus vector versus hybrid retrieval for agent harnesses</li>
+<li>inline tool-output injection versus file-pointer delivery</li>
+<li>hierarchical repo context files versus no context files</li>
+<li>test-time scaling with verifier-backed candidate selection</li>
+<li>long-horizon CLI benchmark tasks</li>
+<li>long-context cache and compression simulations</li>
+</ol>
+<h2>Recommended repo outputs</h2>
+<p>This paper list should produce the following repo work:</p>
+<ul>
+<li>one canonical writeup lane for <code>LLMDevelopments.pdf</code></li>
+<li>one project roadmap for production-scale experiments</li>
+<li>one eval plan covering retrieval, context pressure, verifier loops, and long-horizon tasks</li>
+<li>one first implementation target wired into <code>projects/coding-agent-v1/</code></li>
+<li>one second implementation target wired into <code>code/architecture-advances-2026/</code></li>
+</ul>
+<h2>Decision summary</h2>
+<h3>Build now</h3>
+<ul>
+<li><code>Is Grep All You Need?</code></li>
+<li><code>Natural-Language Agent Harnesses</code></li>
+<li><code>Meta-Harness</code></li>
+<li><code>Agentic Harness Engineering</code></li>
+<li><code>Evaluating AGENTS.md</code></li>
+<li><code>LongCLI-Bench</code></li>
+<li><code>AutoHarness</code></li>
+<li><code>Coding Agents Are Effective Long-Context Processors</code></li>
+<li><code>Effective Strategies for Asynchronous Software Engineering Agents</code></li>
+<li><code>Test-Time Scaling Makes Overtraining Compute-Optimal</code></li>
+<li><code>Learning to Self-Verify</code></li>
+<li><code>PaCoRe</code></li>
+<li><code>Share More, Search Less</code></li>
+<li><code>LookaheadKV</code></li>
+<li><code>IndexCache</code></li>
+<li><code>FlashAttention-4</code> as a benchmark-and-adoption memo, not a kernel project</li>
+<li><code>DeepSeek-V4</code> as reduced long-context prototypes</li>
+</ul>
+<h3>Build later</h3>
+<ul>
+<li><code>AI for Auto-Research</code></li>
+<li>runtime architecture pattern methodology paper</li>
+<li>stop-thinking control papers</li>
+<li>Lighthouse Attention</li>
+<li>TriAttention</li>
+</ul>
+<h3>Do not prioritize for this repo right now</h3>
+<ul>
+<li>diffusion LM implementation work</li>
+<li>frontier-scale RLVR training work</li>
+<li>generic model-architecture papers without a cheap prototype path</li>
+</ul></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit e72b31e on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>

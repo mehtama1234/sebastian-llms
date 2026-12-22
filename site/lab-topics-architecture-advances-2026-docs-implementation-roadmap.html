@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>Implementation Roadmap — Sebastian LLMs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="signal-desk-ui/fonts.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Sebastian LLMs · Signal Desk</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a><a href="blog-01-why-this-lab-exists.html">LLM Lab Blog</a><a href="index.html#benchmarks">Benchmarks (9)</a><a href="index.html#harness">Harness Briefs</a><a href="index.html#labs" class="active">Labs</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <section class="hero-paper"><div class="container">
+          <p class="eyebrow">Engineering Lab &amp; Deep Note · <code>topics/architecture-advances-2026/docs/implementation-roadmap.md</code></p>
+          <h1>Implementation Roadmap</h1>
+          <div class="hero-actions"><a class="btn btn-primary" href="index.html#labs">All Labs &amp; Notes</a><button id="wp-print-btn" type="button" class="btn btn-secondary">Print / PDF</button></div>
+        </div></section>
+        <section class="section"><div class="container"><figure class="s2s-plate"><table class="s2s-titleblock" aria-label="Implementation Roadmap plate"><tr><th>DWG</th><td>SLLM-LB13-2.5D</td><th>SUBJECT</th><td>Implementation Roadmap</td></tr></table><svg class="iso-plate-svg" viewBox="-82 -124 236 218" role="img" aria-label="2.5D three-tier verification stack"><g class="iso iso-focus"><title>Base: Frozen Model / Source Record</title><polygon class="iso-l" points="-57.2,27.0 32.9,79.0 32.9,60.0 -57.2,8.0"/><polygon class="iso-r" points="90.1,46.0 32.9,79.0 32.9,60.0 90.1,27.0"/><polygon class="iso-t" points="0.0,-25.0 90.1,27.0 32.9,60.0 -57.2,8.0"/></g><g class="iso iso-warm"><title>Middle: Deterministic Verifier &amp; Benchmark</title><polygon class="iso-l" points="-57.2,-13.0 32.9,39.0 32.9,20.0 -57.2,-32.0"/><polygon class="iso-r" points="90.1,6.0 32.9,39.0 32.9,20.0 90.1,-13.0"/><polygon class="iso-t" points="0.0,-65.0 90.1,-13.0 32.9,20.0 -57.2,-32.0"/></g><g class="iso iso-warm"><title>Top: Plain-English Findings &amp; Decisions</title><polygon class="iso-l" points="-57.2,-53.0 32.9,-1.0 32.9,-20.0 -57.2,-72.0"/><polygon class="iso-r" points="90.1,-34.0 32.9,-1.0 32.9,-20.0 90.1,-53.0"/><polygon class="iso-t" points="0.0,-105.0 90.1,-53.0 32.9,-20.0 -57.2,-72.0"/></g></svg><figcaption class="s2s-caption">FIG. — Engineering Lab &amp; Deep Note for topics/architecture-advances-2026/docs/implementation-roadmap.md (Base: reproducible code &amp; tests · Middle: deterministic harness · Top: findings).</figcaption></figure><article class="wp-chapter"><p>Goal: turn the paper into a sequence of prototypeable concepts instead of a pile of architecture trivia.</p>
+<h2>Order of work</h2>
+<h3>1. KV-sharing baseline</h3>
+<p>Why first:</p>
+<ul>
+<li>smallest architectural delta</li>
+<li>easiest to reason about</li>
+<li>directly tied to long-context memory savings</li>
+</ul>
+<p>Deliverables:</p>
+<ul>
+<li>baseline transformer</li>
+<li>cross-layer KV-sharing variant</li>
+<li>memory and latency instrumentation</li>
+</ul>
+<h3>2. Attention budgeting</h3>
+<p>Why second:</p>
+<ul>
+<li>also relatively simple</li>
+<li>layer-wise systems tradeoff is easy to isolate</li>
+</ul>
+<p>Deliverables:</p>
+<ul>
+<li>hybrid local/global attention baseline</li>
+<li>per-layer query-head budget config</li>
+<li>per-layer cost accounting</li>
+</ul>
+<h3>3. Per-layer embeddings</h3>
+<p>Why third:</p>
+<ul>
+<li>different kind of efficiency lever</li>
+<li>mostly orthogonal to KV/cache work</li>
+</ul>
+<p>Deliverables:</p>
+<ul>
+<li>PLE residual path</li>
+<li>compute-versus-parameter comparison runs</li>
+</ul>
+<h3>4. Compressed attention prototypes</h3>
+<p>Why fourth:</p>
+<ul>
+<li>more complex</li>
+<li>worth doing only after simpler levers are instrumented</li>
+</ul>
+<p>Deliverables:</p>
+<ul>
+<li>latent compression baseline</li>
+<li>compressed-space attention variant</li>
+<li>optional convolutional mixing variant</li>
+</ul>
+<h3>5. DeepSeek-style advanced prototypes</h3>
+<p>Why last:</p>
+<ul>
+<li>highest implementation complexity</li>
+<li>strongest risk of confusion without earlier baselines</li>
+</ul>
+<p>Deliverables:</p>
+<ul>
+<li>small mHC experiment</li>
+<li>compressed-history memory experiment</li>
+<li>explicit &quot;not full reproduction&quot; note</li>
+</ul>
+<h2>Shared engineering requirements</h2>
+<p>Every prototype should include:</p>
+<ul>
+<li>config-driven toggles</li>
+<li>parameter count reporting</li>
+<li>KV-cache size reporting</li>
+<li>context-length scaling tests</li>
+<li>latency and memory profiling</li>
+<li>at least one quality metric against a baseline</li>
+</ul>
+<h2>Non-goals</h2>
+<ul>
+<li>replicating vendor-scale training recipes</li>
+<li>reproducing published benchmark tables</li>
+<li>mixing all ideas at once before isolated ablations exist</li>
+</ul></article></div></section>
+        </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Generated from mehtama1234/sebastian-llms at commit e72b31e on 2026-12-22.</p>
+      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+    </div>
+  </footer>
+  <script src="portal.js"></script>
+</body>
+</html>
