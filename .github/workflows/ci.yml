@@ -76,15 +76,20 @@ jobs:
       - name: Build static editorial hub (blog/build_site.py)
         run: python3 blog/build_site.py
 
-      - name: Verify zero-CDN HTML invariant
+      - name: Verify zero-CDN HTML invariant & zero broken markdown links
         run: |
           python - <<'PY'
-          import pathlib, re
+          import os, pathlib, re, subprocess
           cdn_pattern = re.compile(
               r"""(?:<link\b[^>]*href=["']https?://|<script\b[^>]*src=["']https?://|@import\s+url\(["']?https?://)""",
               re.IGNORECASE,
           )
-          targets = list(pathlib.Path("blog").glob("*.html"))
+          targets = (
+              list(pathlib.Path("blog").glob("*.html"))
+              + list(pathlib.Path("blog/site").glob("*.html"))
+              + list(pathlib.Path("site").glob("*.html"))
+              + list(pathlib.Path("site").glob("*.css"))
+          )
           app_static = pathlib.Path("app/static")
           if app_static.exists():
               targets.extend(app_static.glob("*.html"))
@@ -97,6 +102,25 @@ jobs:
           if violations:
               raise SystemExit("External CDN references found:\n" + "\n".join(violations))
           print(f"Zero-CDN invariant verified across {len(targets)} HTML/CSS files.")
+
+          md_files = subprocess.check_output(["git", "ls-files", "*.md"], text=True).splitlines()
+          link_re = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
+          broken = []
+          for mf in md_files:
+              txt = re.sub(r"```.*?```", "", pathlib.Path(mf).read_text(encoding="utf-8", errors="replace"), flags=re.S)
+              for raw in link_re.findall(txt):
+                  t = raw.strip().split()[0]
+                  if t.startswith(("http://", "https://", "mailto:", "#", "file://", "javascript:")):
+                      continue
+                  t_clean = t.split("#")[0].split("?")[0]
+                  if not t_clean:
+                      continue
+                  resolved = os.path.normpath(os.path.join(os.path.dirname(mf), t_clean))
+                  if not os.path.exists(resolved):
+                      broken.append(f"{mf} -> {t}")
+          if broken:
+              raise SystemExit("Broken relative markdown links found:\n" + "\n".join(broken))
+          print(f"Zero broken markdown links verified across {len(md_files)} tracked .md files.")
           PY
 
       - name: Verify master.db read-only delete journal mode & zero WAL sidecars
