@@ -22,7 +22,7 @@ FIELD_ATLAS_SVG = _SHEET_WRAP.format(
     title="7-FIELD SOVEREIGN AI STACK (2.5D ARCHITECTURAL MAP)",
     tag="3–5 YR COMMERCIAL ATLAS",
     caption="All 7 workspace fields stacked from hardware memory & model structure up to regulated finance governance.",
-    svg="""<svg viewBox="0 0 680 350" role="img" aria-label="2.5D Isometric 7-Field Sovereign AI Commercial Stack">
+    svg="""<svg viewBox="0 0 720 350" role="img" aria-label="2.5D Isometric 7-Field Sovereign AI Commercial Stack">
 <defs>
   <pattern id="fa-hatch" width="8" height="8" patternUnits="userSpaceOnUse">
     <path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="#7a4b2a" stroke-opacity="0.22" stroke-width="1"/>
@@ -96,7 +96,7 @@ EPOCH3_CHART_SVG = _SHEET_WRAP.format(
     title="EPOCH 1 → EPOCH 2 → EPOCH 3 TOKEN & SAFE COST DROP (2.5D BAR CHART)",
     tag="SEED=42 · HOLM P=0.0003",
     caption="Verified complete-task tokens and safe cost per Pass^3_safe across all 4 benchmark arms (epoch3_benchmark.json).",
-    svg="""<svg viewBox="0 0 680 230" role="img" aria-label="2.5D Isometric Epoch 3 Token Reduction Bar Chart">
+    svg="""<svg viewBox="0 0 725 230" role="img" aria-label="2.5D Isometric Epoch 3 Token Reduction Bar Chart">
 <defs><pattern id="e3-hatch" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M-1 8L8 -1" stroke="#7a4b2a" stroke-opacity="0.24" stroke-width="1"/></pattern></defs>
 <line x1="168" y1="22" x2="168" y2="205" stroke="#211a16" stroke-width="1.3"/>
 <text x="174" y="16" fill="#5e5045" font-family="monospace" font-size="10">MEAN COMPLETE-TASK TOKENS (ALL AUTHORSHIP, RETRIES &amp; FALLBACKS CHARGED)</text>
