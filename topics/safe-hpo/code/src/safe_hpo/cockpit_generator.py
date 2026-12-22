@@ -582,8 +582,8 @@ _HTML_TEMPLATE = """<!DOCTYPE html>
     border: 1px solid var(--border);
     background: var(--panel);
   }
-  .pill.ok { border-color: rgba(16,185,129,0.45); color: #3a2e26; }
-  .pill.missing { border-color: rgba(244,63,94,0.45); color: #7a4b2a; }
+  .pill.ok { border-color: rgba(58, 46, 38,0.45); color: #3a2e26; }
+  .pill.missing { border-color: rgba(122, 75, 42,0.45); color: #7a4b2a; }
   .provenance-bar {
     display: flex;
     flex-wrap: wrap;
@@ -625,7 +625,7 @@ _HTML_TEMPLATE = """<!DOCTYPE html>
     gap: 6px;
     padding: 12px 28px;
     border-bottom: 1px solid var(--border);
-    background: #0d1422;
+    background: #ece4d5;
     position: sticky;
     top: 0;
     z-index: 10;
@@ -648,7 +648,7 @@ _HTML_TEMPLATE = """<!DOCTYPE html>
   nav.tabs button.active {
     color: var(--accent);
     background: var(--panel);
-    border-color: rgba(56,189,248,0.4);
+    border-color: rgba(122, 75, 42,0.4);
   }
   main {
     padding: 20px 28px 44px;
@@ -727,7 +727,7 @@ _HTML_TEMPLATE = """<!DOCTYPE html>
     text-transform: uppercase;
     letter-spacing: 0.04em;
   }
-  tr:hover td { background: rgba(56,189,248,0.04); }
+  tr:hover td { background: rgba(122, 75, 42,0.04); }
   .badge {
     display: inline-block;
     padding: 2px 7px;
@@ -735,9 +735,9 @@ _HTML_TEMPLATE = """<!DOCTYPE html>
     font-size: 0.72rem;
     font-weight: 600;
   }
-  .badge-pass { background: rgba(16,185,129,0.18); color: #3a2e26; }
-  .badge-fail { background: rgba(244,63,94,0.18); color: #7a4b2a; }
-  .badge-warn { background: rgba(245,158,11,0.18); color: #8c5d33; }
+  .badge-pass { background: rgba(58, 46, 38,0.18); color: #3a2e26; }
+  .badge-fail { background: rgba(122, 75, 42,0.18); color: #7a4b2a; }
+  .badge-warn { background: rgba(140, 93, 51,0.18); color: #8c5d33; }
   .svg-wrap {
     width: 100%;
     overflow-x: auto;
@@ -1604,10 +1604,10 @@ function renderPareto() {
                   (c.scorecard.pass_hat_3_safe || 0);
         const norm = Math.max(0, Math.min(1, (Number(v) || 0) / maxV));
         const col = mode === "pass3"
-          ? `rgba(16,185,129,${0.18 + 0.72*norm})`
+          ? `rgba(58, 46, 38,${0.18 + 0.72*norm})`
           : (mode === "replays"
-              ? `rgba(56,189,248,${0.15 + 0.72*norm})`
-              : `rgba(245,158,11,${0.14 + 0.76*norm})`);
+              ? `rgba(122, 75, 42,${0.15 + 0.72*norm})`
+              : `rgba(140, 93, 51,${0.14 + 0.76*norm})`);
         const txt = mode === "switches" ? fmtNum(v, 2) + " sw/task" :
                     mode === "miss_usd" ? fmtUsd(v, 3) :
                     mode === "replays" ? String(v) + " replays" :
