@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the Sense-to-Silicon Coffee-Cream Editorial HTML Site for sebastian-llms.
+"""Build the Coffee-Cream Editorial HTML Site for sebastian-llms.
 
 Converts all LLM Lab blog chapters, Harness Design MML briefs & deep reviews,
 9 measured benchmark result reports, and topic architecture docs into CSP-safe,
@@ -8,7 +8,7 @@ IBM Plex Sans Condensed fonts and custom 2.5D isometric architectural plates on
 EVERY page.
 
 Run from sebastian-llms root:
-    python3 scripts/build_s2s_site.py
+    python3 scripts/build_guide_site.py
 """
 from __future__ import annotations
 
@@ -208,14 +208,14 @@ def svg_25d_pillars(blog_n: int, harness_n: int, bench_n: int, labs_n: int, sha:
     vw, vh = max(xs) + 28.0 - x0, key_y + 30.0 - y0
     total = blog_n + harness_n + bench_n + labs_n
     return (
-        '<figure class="s2s-plate">'
-        f'<table class="s2s-titleblock" aria-label="Sebastian-LLMs drawing plate">'
+        '<figure class="guide-plate">'
+        f'<table class="guide-titleblock" aria-label="Sebastian-LLMs drawing plate">'
         f'<tr><th>DWG</th><td>SLLM-ATLAS-2.5D</td><th>REV</th><td>{esc(sha)}</td></tr>'
         f'<tr><th>SCALE</th><td>height ∝ √pages ({total} docs)</td><th>DATE</th><td>{esc(today)}</td></tr></table>'
         f'<svg class="iso-plate-svg" viewBox="{x0:.0f} {y0:.0f} {vw:.0f} {vh:.0f}" role="img" aria-label="2.5D isometric model of sebastian-llms editorial pages">'
         + "".join(shapes)
         + "</svg>"
-        f'<figcaption class="s2s-caption">FIG. 1 — 2.5D scale model: #1 Rust = Harness Briefs ({harness_n}) · #2 Latte = Benchmark Findings ({bench_n}) · #3 Latte = LLM Lab Blog ({blog_n}) · #4 Cream = Labs &amp; Guides ({labs_n}).</figcaption>'
+        f'<figcaption class="guide-caption">FIG. 1 — 2.5D scale model: #1 Rust = Harness Briefs ({harness_n}) · #2 Latte = Benchmark Findings ({bench_n}) · #3 Latte = LLM Lab Blog ({blog_n}) · #4 Cream = Labs &amp; Guides ({labs_n}).</figcaption>'
         "</figure>"
     )
 
@@ -285,12 +285,12 @@ def svg_25d_tier_plate(dwg_id: str, title: str, caption: str, focus_idx: int = 0
         )
 
     return (
-        '<figure class="s2s-plate">'
-        f'<table class="s2s-titleblock" aria-label="{esc(title)} plate">'
+        '<figure class="guide-plate">'
+        f'<table class="guide-titleblock" aria-label="{esc(title)} plate">'
         f'<tr><th>DWG</th><td>{esc(dwg_id)}</td><th>SUBJECT</th><td>{esc(title[:48])}</td></tr></table>'
         '<svg class="iso-plate-svg" viewBox="-98 -116 286 218" role="img" aria-label="Handcrafted 2.5D architectural diagram">'
         f"{body}</svg>"
-        f'<figcaption class="s2s-caption">{esc(caption)}</figcaption>'
+        f'<figcaption class="guide-caption">{esc(caption)}</figcaption>'
         "</figure>"
     )
 
@@ -333,7 +333,7 @@ def shell(title: str, body: str, active: str, sha: str, today: str) -> str:
   <footer class="site-footer">
     <div class="container">
       <p>Generated from mehtama1234/sebastian-llms at commit {esc(sha)} on {esc(today)}.</p>
-      <p>Sense-to-Silicon coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
+      <p>coffee-cream editorial edition. Drafts follow the 5-Rung Why-Ladder + MML plain-language standard.</p>
     </div>
   </footer>
   <script src="portal.js"></script>
@@ -516,7 +516,7 @@ def build_all() -> int:
     total_pages = 1 + len(whitepaper_files) + len(blog_files) + len(bench_files) + len(harness_files) + len(lab_files)
     index_body = f"""
     <section class="hero-espresso"><div class="container">
-      <p class="eyebrow">Sebastian LLMs · Sense-to-Silicon Editorial Reader ({total_pages} Pages)</p>
+      <p class="eyebrow">Sebastian LLMs · Editorial Reader ({total_pages} Pages)</p>
       <h1>Every whitepaper, MML packet, benchmark report, blog chapter, and deep note — in one coffee-cream library.</h1>
       <p class="lead">End-to-end HTML conversion of all flagship writeups across Sovereign Agent OS, Harness Design, LLM Lab, Qwen3, RLVR, and 2026 Architecture Advances — with custom 2.5D architectural plates.</p>
       <div class="hero-actions">

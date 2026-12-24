@@ -74,7 +74,7 @@ def out_name(md_name: str) -> str:
     return "index.html" if md_name == "README.md" else md_name.replace(".md", ".html")
 
 
-from s2s_diagrams import PAGE_DIAGRAMS
+from guide_diagrams import PAGE_DIAGRAMS
 
 # Companion markdown docs linked from the whitepapers & empirical findings (rendered into site/)
 AUX_PAGES: list[tuple[str, str]] = [
@@ -222,7 +222,7 @@ def markdown_to_html(md: str, diagram_html: str = "") -> str:
                     out.append(diagram_html)
                     diagram_placed = True
                 else:
-                    out.append('<blockquote class="s2s-fig-ref"><strong>Architecture Plate:</strong> Illustrated in the handcrafted 2.5D Figure 01 above.</blockquote>')
+                    out.append('<blockquote class="guide-fig-ref"><strong>Architecture Plate:</strong> Illustrated in the handcrafted 2.5D Figure 01 above.</blockquote>')
             else:
                 out.append(f"<pre><code>{chr(10).join(code)}</code></pre>")
             continue
@@ -330,15 +330,15 @@ th,td {{ border:1px solid var(--line); padding:8px 11px; text-align:left; }}
 thead th {{ background:var(--code); color:var(--ink); font-weight:600; }}
 ul,ol {{ padding-left:22px; }}
 li {{ margin:5px 0; }}
-figure.s2s-figure {{ margin:22px 0; padding:14px 16px; background:var(--bg); border:1.4px solid var(--ink);
+figure.guide-figure {{ margin:22px 0; padding:14px 16px; background:var(--bg); border:1.4px solid var(--ink);
   border-radius:8px; box-shadow:5px 5px 0 var(--line); }}
-figure.s2s-figure svg {{ width:100%; height:auto; display:block; }}
-.s2s-fig-head {{ display:flex; justify-content:space-between; align-items:baseline; gap:16px;
+figure.guide-figure svg {{ width:100%; height:auto; display:block; }}
+.guide-fig-head {{ display:flex; justify-content:space-between; align-items:baseline; gap:16px;
   font-family:ui-monospace,Menlo,Consolas,monospace; font-size:10.5px; letter-spacing:.07em;
   color:var(--muted); padding-bottom:8px; margin-bottom:8px; border-bottom:1px solid var(--line);
   text-transform:uppercase; }}
-.s2s-fig-head span:last-child {{ flex-shrink:0; white-space:nowrap; }}
-figure.s2s-figure figcaption {{ margin-top:10px; font-size:13px; color:var(--muted); }}
+.guide-fig-head span:last-child {{ flex-shrink:0; white-space:nowrap; }}
+figure.guide-figure figcaption {{ margin-top:10px; font-size:13px; color:var(--muted); }}
 .pager {{ display:flex; justify-content:space-between; margin-top:44px; padding-top:18px;
   border-top:1px solid var(--line); font-size:14px; }}
 .pager a {{ text-decoration:none; font-weight:600; }}
@@ -478,7 +478,7 @@ def build() -> None:
     ]
     idx_parts = [
         "<h1>Complete Writeups &amp; Research Archive</h1>",
-        "<p>Every whitepaper, empirical benchmark report, frontier survey, MML brief, and lab essay in this repository — rendered end-to-end in the same <strong>Sense-to-Silicon Coffee &amp; Cream</strong> architectural sheet style with handcrafted 2.5D SVG diagrams.</p>",
+        "<p>Every whitepaper, empirical benchmark report, frontier survey, MML brief, and lab essay in this repository — rendered end-to-end in the same <strong>Coffee &amp; Cream</strong> architectural sheet style with handcrafted 2.5D SVG diagrams.</p>",
     ]
     for heading, items in groups:
         idx_parts.append(f"<h2>{html.escape(heading)}</h2><ul>")
