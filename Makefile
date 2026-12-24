@@ -17,7 +17,7 @@ test: ## Run fast unit & API test suites (matches CI)
 
 build-site: ## Rebuild the editorial hub (blog/site/) and static portal (site/)
 	PYTHONPATH="$(CURDIR)/blog" $(PYTHON) blog/build_site.py
-	$(PYTHON) scripts/build_s2s_site.py
+	$(PYTHON) scripts/build_guide_site.py
 
 audit: ## Verify zero-CDN, zero broken markdown links, pure-stdlib, and master.db invariants
 	$(PYTHON) -c 'import pathlib, sqlite3; db=pathlib.Path("topics/safe-hpo/results/master.db").resolve(); assert not (db.parent/(db.name+"-wal")).exists() and not (db.parent/(db.name+"-shm")).exists(); c=sqlite3.connect(f"file:{db}?mode=ro&immutable=1", uri=True); assert c.execute("PRAGMA journal_mode").fetchone()[0].lower()=="delete"; print("master.db OK")'

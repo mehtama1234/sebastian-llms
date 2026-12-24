@@ -14,8 +14,8 @@ Palette: Rich Coffee & Cream with ONLY occasional Rust (#9b4019) on one focal hi
 from __future__ import annotations
 
 _SHEET = (
-    '<figure class="s2s-figure">'
-    '<div class="s2s-fig-head"><span>{fig_id} · {title}</span><span>{tag}</span></div>'
+    '<figure class="guide-figure">'
+    '<div class="guide-fig-head"><span>{fig_id} · {title}</span><span>{tag}</span></div>'
     "{svg}"
     "<figcaption>{caption}</figcaption>"
     "</figure>"

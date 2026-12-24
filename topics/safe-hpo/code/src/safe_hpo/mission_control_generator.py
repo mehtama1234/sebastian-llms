@@ -2360,7 +2360,7 @@ const MISSION_DATA = __MISSION_CONTROL_PAYLOAD_JSON__;
 
     var defs =
       '<defs>' +
-        '<pattern id="s2s-hatch" width="8" height="8" patternUnits="userSpaceOnUse">' +
+        '<pattern id="guide-hatch" width="8" height="8" patternUnits="userSpaceOnUse">' +
           '<path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="#7a4b2a" stroke-opacity="0.18" stroke-width="1"></path>' +
         '</pattern>' +
         '<marker id="arrow-flow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">' +
@@ -2409,7 +2409,7 @@ const MISSION_DATA = __MISSION_CONTROL_PAYLOAD_JSON__;
       var fillBot = isSel ? "#d4a373" : "#ece4d5";
       var strokeCol = isSel ? "#7a4b2a" : "#211a16";
       var strokeW = isSel ? "1.9" : "1.2";
-      var hatchOverlay = isSel ? '<rect width="' + nodeW + '" height="' + nodeH + '" fill="url(#s2s-hatch)" pointer-events="none"></rect>' : "";
+      var hatchOverlay = isSel ? '<rect width="' + nodeW + '" height="' + nodeH + '" fill="url(#guide-hatch)" pointer-events="none"></rect>' : "";
       return (
         '<g class="atlas-node' + sel + '" data-node-id="' + esc(n.id) + '" transform="translate(' + n.x + "," + n.y + ')">' +
           '<polygon points="' + sideBot + '" fill="' + fillBot + '" stroke="' + strokeCol + '" stroke-width="1"></polygon>' +

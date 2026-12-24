@@ -1,4 +1,4 @@
-/* Sense-to-Silicon (S2S) Coffee-Cream palette ONLY — cream, paper, oat sand, espresso roast, cinnamon rust, latte peach */
+/* Drawing Set (Guide) Coffee-Cream palette ONLY — cream, paper, oat sand, espresso roast, cinnamon rust, latte peach */
 :root {
   --bg-paper: #f3ede2;
   --bg-card: #fbf7f0;
@@ -488,8 +488,8 @@ th {
   fill: var(--border-strong);
 }
 
-/* Sense-to-Silicon 2.5D Isometric Architectural Plates & Handcrafted Icons */
-.s2s-plate {
+/* Drawing Set 2.5D Isometric Architectural Plates & Handcrafted Icons */
+.guide-plate {
   margin: 18px 0 24px;
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
@@ -497,7 +497,7 @@ th {
   padding: 14px;
 }
 
-.s2s-titleblock {
+.guide-titleblock {
   width: 100%;
   border-collapse: collapse;
   font-family: var(--font-label);
@@ -505,14 +505,14 @@ th {
   margin-bottom: 10px;
 }
 
-.s2s-titleblock th,
-.s2s-titleblock td {
+.guide-titleblock th,
+.guide-titleblock td {
   border: 1px solid var(--border-strong);
   padding: 4px 8px;
   text-align: left;
 }
 
-.s2s-titleblock th {
+.guide-titleblock th {
   background: var(--bg-stone);
   width: 1%;
   white-space: nowrap;
@@ -527,7 +527,7 @@ th {
   margin: 0 auto;
 }
 
-.s2s-caption {
+.guide-caption {
   font-family: var(--font-label);
   font-size: 14px;
   color: var(--ink-secondary);
